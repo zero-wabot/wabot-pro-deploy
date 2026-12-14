@@ -1,0 +1,10 @@
+{
+  "name": "wabot-pro",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "server-deploy.mjs",
+  "scripts": {
+    "start": "node --max-old-space-size=256 server-deploy.mjs"
+  }
+}

@@ -80808,7 +80808,9 @@ var STATEMENTS = [
      details varchar(500),
      created_at timestamp NOT NULL DEFAULT now()
    )`,
-  `CREATE INDEX IF NOT EXISTS admin_audit_created_idx ON admin_audit (created_at)`
+  `CREATE INDEX IF NOT EXISTS admin_audit_created_idx ON admin_audit (created_at)`,
+  `ALTER TABLE scheduled_messages ADD COLUMN IF NOT EXISTS claimed_at timestamp`,
+  `CREATE INDEX IF NOT EXISTS scheduled_messages_claim_idx ON scheduled_messages (status, claimed_at)`
 ];
 async function ensureSchema() {
   for (const statement of STATEMENTS) {
@@ -189054,19 +189056,41 @@ router10.delete("/:id", async (req, res) => {
   await db.delete(scheduledMessagesTable).where(and(eq(scheduledMessagesTable.id, id), eq(scheduledMessagesTable.userId, userId)));
   res.json({ success: true });
 });
-setInterval(async () => {
+var SCHEDULER_ENABLED = /^(1|true|yes)$/i.test(String(process.env.SCHEDULER_ENABLED || ""));
+var SCHEDULER_INTERVAL_MS = 6e4;
+var SCHEDULER_CLAIM_STALE_SECONDS = 300;
+async function claimScheduledMessage(id) {
+  try {
+    const result = await db.execute(sql`
+      UPDATE scheduled_messages
+         SET claimed_at = now()
+       WHERE id = ${id}
+         AND status = 'pending'
+         AND (claimed_at IS NULL OR claimed_at < now() - (${SCHEDULER_CLAIM_STALE_SECONDS} * interval '1 second'))
+      RETURNING id
+    `);
+    const rows = Array.isArray(result) ? result.rows || result : result && result.rows || [];
+    return rows.length > 0;
+  } catch (err) {
+    logger.error({ err }, "scheduler claim failed");
+    return false;
+  }
+}
+if (SCHEDULER_ENABLED) setInterval(async () => {
   try {
     const now = /* @__PURE__ */ new Date();
     const pending = await db.select().from(scheduledMessagesTable).where(eq(scheduledMessagesTable.status, "pending"));
     for (const msg of pending) {
       if (msg.scheduledAt <= now) {
+        const claimed = await claimScheduledMessage(msg.id);
+        if (!claimed) continue;
         const sent = await sendWhatsAppMessage(msg.userId, msg.phoneNumber, msg.message);
         await db.update(scheduledMessagesTable).set({ status: sent ? "sent" : "failed", sentAt: sent ? /* @__PURE__ */ new Date() : null }).where(eq(scheduledMessagesTable.id, msg.id));
       }
     }
   } catch {
   }
-}, 6e4);
+}, SCHEDULER_INTERVAL_MS);
 var scheduler_default = router10;
 
 // src/routes/broadcast.ts
@@ -190389,6 +190413,14 @@ app.use((0, import_cors.default)({ origin: true, credentials: true }));
 app.use(import_express22.default.json());
 app.use(import_express22.default.urlencoded({ extended: true }));
 app.use((0, import_cookie_parser.default)());
+app.use((req, res, next) => {
+  if (String(req.path || "").startsWith("/api")) {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+  }
+  next();
+});
 app.use(authMiddleware);
 registerRoutes(app);
 var here = path2.dirname(fileURLToPath(import.meta.url));

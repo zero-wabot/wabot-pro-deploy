@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>البوت الذكي · WaBot Pro</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eef8;--mut:#93a4bf;--green:#25D366;--red:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1727;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  main{max-width:900px;margin:0 auto;padding:18px 14px 90px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+  input[type=text],input[type=password],textarea,select{width:100%;background:#0b1424;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{min-height:80px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  .switch{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:#0b1424;border:1px solid var(--line);border-radius:12px}
+  .switch input{width:20px;height:20px;accent-color:var(--green)}
+  .switch span{font-size:13.5px}
+  .days{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .days label{display:flex;align-items:center;gap:6px;margin:0;background:#0b1424;border:1px solid var(--line);padding:8px 10px;border-radius:10px;color:var(--txt);font-size:13px}
+  .days input{accent-color:var(--green)}
+  button{background:var(--green);color:#06281a;border:0;border-radius:12px;padding:11px 18px;font:600 14px system-ui;cursor:pointer}
+  button.ghost{background:#1b2740;color:var(--txt);padding:7px 12px;font-size:12.5px}
+  button:disabled{opacity:.55;cursor:default}
+  .bar{position:fixed;inset-inline:0;bottom:0;background:#0e1727;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .status{font-size:13px;color:var(--mut)}
+  .ok{color:var(--green)} .err{color:var(--red)}
+  .reply{margin-top:10px;background:#0b1424;border:1px dashed var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:14px;min-height:20px}
+  .badge{font-size:11px;background:#1b2740;color:var(--mut);border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  .empty{color:var(--mut);font-size:13px;padding:8px 0}
+  .login{max-width:420px;margin:60px auto;text-align:center}
+  .login a{color:var(--green)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 البوت الذكي</h1>
+  <span class="status" id="brainStatus"></span>
+  <a style="margin-inline-start:auto" href="/dashboard">← رجوع للوحة التحكم</a>
+</header>
+<main id="app" hidden>
+  <div class="card">
+    <h2>الذكاء الاصطناعي <span class="badge">ردود ذكية</span></h2>
+    <p class="hint">لما العميل يبعت رسالة مش من الأوامر الجاهزة، البوت يرد عليها بالمصري من بيانات عملك اللي تحت.</p>
+    <div class="switch"><input type="checkbox" id="aiEnabled"><span>تشغيل الرد الذكي</span></div>
+    <label>مسار الموديل (اتركه زي ما هو إلا لو عندك مسار تاني)</label>
+    <input type="text" id="aiEndpoint" placeholder="https://jarvis.zero-wabot.workers.dev/" />
+    <div class="row">
+      <div><label>نبرة الرد</label><input type="text" id="aiTone" placeholder="ودود ومحترم" /></div>
+      <div><label>مفتاح المسار (اختياري)</label><input type="password" id="aiApiKey" placeholder="لو المسار محتاج مفتاح" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>بيانات العمل</h2>
+    <p class="hint">البوت بيرد من البيانات دي بس. أي سعر مش مكتوب هنا، البوت هيقول إنه هيتأكد بدل ما يخترع رقم.</p>
+    <label>اسم العمل</label><input type="text" id="businessName" placeholder="مثال: نور للتصوير" />
+    <label>بنعمل إيه (وصف قصير)</label><textarea id="businessDescription" placeholder="مثال: استوديو تصوير أفراح ومنتجات"></textarea>
+    <label>الخدمات (كل خدمة في سطر)</label><textarea id="services" placeholder="تصوير أفراح&#10;تصوير منتجات&#10;فيديو"></textarea>
+    <label>الأسعار (كل سعر في سطر — البوت مش هيقول غير اللي هنا)</label><textarea id="prices" placeholder="تصوير فرح: 3000 جنيه&#10;تصوير منتجات: 800 جنيه"></textarea>
+    <div class="row">
+      <div><label>العنوان</label><input type="text" id="address" placeholder="القاهرة، مدينة نصر" /></div>
+      <div><label>تليفون العمل</label><input type="text" id="businessPhone" placeholder="01xxxxxxxxx" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>مواعيد العمل والرد خارج المواعيد</h2>
+    <p class="hint">بره المواعيد دي البوت يبعت رسالة تلقائية بدل ما يسيب العميل من غير رد.</p>
+    <div class="row">
+      <div><label>مواعيد العمل (من - لـ)</label><input type="text" id="workingHours" placeholder="10:00-20:00" /></div>
+      <div><label>المنطقة الزمنية</label>
+        <select id="timezone">
+          <option value="Africa/Cairo">القاهرة (GMT+2)</option>
+          <option value="Asia/Riyadh">الرياض (GMT+3)</option>
+          <option value="Asia/Dubai">دبي (GMT+4)</option>
+          <option value="Asia/Kuwait">الكويت (GMT+3)</option>
+          <option value="Asia/Baghdad">بغداد (GMT+3)</option>
+          <option value="Asia/Beirut">بيروت (GMT+2)</option>
+          <option value="Asia/Amman">عمّان (GMT+2)</option>
+          <option value="Africa/Casablanca">الدار البيضاء (GMT+1)</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+    </div>
+    <label>أيام العمل</label>
+    <div class="days" id="days"></div>
+    <div class="switch"><input type="checkbox" id="outOfHoursEnabled"><span>تشغيل الرد خارج المواعيد</span></div>
+    <label>سلوك البوت خارج المواعيد</label>
+    <select id="outOfHoursMode">
+      <option value="away_only">يبعت رسالة إننا مقفولين بس</option>
+      <option value="away_then_ai">يبعت الرسالة وبعدها يرد بالذكاء الاصطناعي كمان</option>
+    </select>
+    <label>نص رسالة خارج المواعيد (سيبه فاضي وهو هيكتب رسالة تلقائية بالمواعيد)</label>
+    <textarea id="outOfHoursMessage" placeholder="أهلاً بيك 👋 إحنا مقفولين دلوقتي..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>التقاط العملاء</h2>
+    <p class="hint">لما البوت ميعرفش يرد، أو العميل يطلب حد من الفريق، بيتسجل عندك هنا وبيوصلك إشعار.</p>
+    <div class="switch"><input type="checkbox" id="leadCaptureEnabled"><span>تسجيل العميل وإرسال إشعار ليّ</span></div>
+    <label>رسالة لو الموديل مش متاح</label><textarea id="fallbackMessage" placeholder="شكراً لرسالتك 🙏 استلمنا سؤالك وهنرد عليك في أقرب وقت."></textarea>
+    <label>رسالة لو العميل طلب حد من الفريق</label><textarea id="humanHandoffMessage" placeholder="تمام، هبلغ صاحب العمل يرد عليك في أقرب وقت 🙏"></textarea>
+    <label>رسالة لو سأل عن سعر مش متسجل</label><textarea id="unknownPriceMessage" placeholder="هتأكد من السعر وأرد عليك في أقرب وقت 🙏"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>جرّب البوت</h2>
+    <p class="hint">اكتب رسالة كأنك عميل، وشوف البوت هيرد إيه — من غير واتساب.</p>
+    <input type="text" id="testMsg" placeholder="مثال: بكام تصوير الفرح؟" />
+    <div style="margin-top:10px"><button id="testBtn">جرّب الرد</button></div>
+    <div class="reply" id="testReply"></div>
+  </div>
+
+  <div class="card">
+    <h2>عملاء محتاجين رد</h2>
+    <div id="leads" class="empty">جاري التحميل…</div>
+  </div>
+</main>
+<div class="login" id="loginBox" hidden>
+  <h2>سجّل دخول الأول</h2>
+  <p><a href="/login">اضغط هنا للدخول</a> وبعدها ارجع للصفحة دي.</p>
+</div>
+<div class="bar" id="bar" hidden>
+  <span class="status" id="saveStatus">جاهز</span>
+  <button id="saveBtn">حفظ الإعدادات</button>
+</div>
+<script>
+var DAYS=[["0","الأحد"],["1","الاتنين"],["2","التلات"],["3","الأربع"],["4","الخميس"],["5","الجمعة"],["6","السبت"]];
+function $(id){return document.getElementById(id)}
+function val(id){var e=$(id);return e?e.value.trim():""}
+function chk(id){var e=$(id);return e?!!e.checked:false}
+function setVal(id,v){var e=$(id);if(e)e.value=(v===null||v===undefined)?"":String(v)}
+function setChk(id,v){var e=$(id);if(e)e.checked=!!v}
+function renderDays(sel){
+  var chosen=String(sel||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
+  if(chosen.length===0)chosen=["0","1","2","3","4","5","6"];
+  $("days").innerHTML=DAYS.map(function(d){
+    return '<label><input type="checkbox" data-day="'+d[0]+'"'+(chosen.indexOf(d[0])>=0?" checked":"")+'>'+d[1]+'</label>';
+  }).join("");
+}
+function pickedDays(){
+  return Array.prototype.slice.call(document.querySelectorAll('#days input[type=checkbox]')).filter(function(i){return i.checked}).map(function(i){return i.getAttribute('data-day')}).join(",");
+}
+function fill(s){
+  setChk("aiEnabled",s.aiEnabled); setVal("aiEndpoint",s.aiEndpoint||"https://jarvis.zero-wabot.workers.dev/");
+  setVal("aiTone",s.aiTone||""); setVal("aiApiKey","");
+  setVal("businessName",s.businessName); setVal("businessDescription",s.businessDescription);
+  setVal("services",s.services); setVal("prices",s.prices); setVal("address",s.address); setVal("businessPhone",s.businessPhone);
+  setVal("workingHours",s.workingHours); setVal("timezone",s.timezone||"Africa/Cairo");
+  renderDays(s.workingDays);
+  setChk("outOfHoursEnabled",s.outOfHoursEnabled); setVal("outOfHoursMode",s.outOfHoursMode||"away_only"); setVal("outOfHoursMessage",s.outOfHoursMessage);
+  setChk("leadCaptureEnabled",s.leadCaptureEnabled);
+  setVal("fallbackMessage",s.fallbackMessage); setVal("humanHandoffMessage",s.humanHandoffMessage); setVal("unknownPriceMessage",s.unknownPriceMessage);
+}
+function collect(){
+  var body={
+    aiEnabled:chk("aiEnabled"), aiEndpoint:val("aiEndpoint"), aiTone:val("aiTone"),
+    businessName:val("businessName"), businessDescription:val("businessDescription"),
+    services:val("services"), prices:val("prices"), address:val("address"), businessPhone:val("businessPhone"),
+    workingHours:val("workingHours"), workingDays:pickedDays(), timezone:val("timezone"),
+    outOfHoursEnabled:chk("outOfHoursEnabled"), outOfHoursMode:val("outOfHoursMode"), outOfHoursMessage:val("outOfHoursMessage"),
+    leadCaptureEnabled:chk("leadCaptureEnabled"), fallbackMessage:val("fallbackMessage"),
+    humanHandoffMessage:val("humanHandoffMessage"), unknownPriceMessage:val("unknownPriceMessage")
+  };
+  var k=val("aiApiKey");
+  if(k) body.aiApiKey=k;
+  return body;
+}
+function load(){
+  fetch("/api/bot-settings",{credentials:"include"}).then(function(r){
+    if(r.status===401){throw new Error("auth")}
+    return r.json();
+  }).then(function(s){
+    $("app").hidden=false; $("bar").hidden=false; fill(s); loadLeads(); loadBrain();
+  }).catch(function(e){
+    if(String(e.message)==="auth"){ $("loginBox").hidden=false; return; }
+    $("saveStatus").textContent="تعذر التحميل: "+e.message; $("saveStatus").className="status err";
+  });
+}
+function loadBrain(){
+  fetch("/api/bot/brain",{credentials:"include"}).then(function(r){return r.json()}).then(function(b){
+    if(!b.configured)return;
+    var el=$("brainStatus");
+    el.textContent=(b.open?"🟢 مفتوح دلوقتي":"🔴 مقفول دلوقتي")+" · الساعة عندك "+b.localTime;
+  }).catch(function(){});
+}
+function loadLeads(){
+  fetch("/api/bot/leads",{credentials:"include"}).then(function(r){return r.json()}).then(function(d){
+    var rows=(d.leads||[]);
+    if(!rows.length){$("leads").className="empty";$("leads").textContent="مفيش عملاء مستنيين رد دلوقتي.";return;}
+    var html='<table><thead><tr><th>العميل</th><th>السؤال</th><th>الوقت</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(c){
+      var when=c.leadAt?new Date(c.leadAt).toLocaleString("ar-EG"):"—";
+      html+='<tr><td>'+(c.name||"")+'<br><span style="color:#93a4bf">'+c.phoneNumber+'</span></td><td>'+String(c.leadQuestion||"").replace(/</g,"&lt;")+'</td><td>'+when+'</td><td><button class="ghost" data-resolve="'+c.phoneNumber+'">تم الرد</button></td></tr>';
+    });
+    html+='</tbody></table>';
+    $("leads").className="";$("leads").innerHTML=html;
+    Array.prototype.slice.call($("leads").querySelectorAll("[data-resolve]")).forEach(function(b){
+      b.onclick=function(){
+        fetch("/api/bot/leads/"+encodeURIComponent(b.getAttribute("data-resolve"))+"/resolve",{method:"POST",credentials:"include"}).then(loadLeads);
+      };
+    });
+  }).catch(function(){});
+}
+$("saveBtn").onclick=function(){
+  var btn=this; btn.disabled=true; $("saveStatus").textContent="جاري الحفظ…"; $("saveStatus").className="status";
+  fetch("/api/bot-settings",{method:"PUT",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(collect())})
+  .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+  .then(function(s){ fill(s); $("saveStatus").textContent="✅ اتحفظ"; $("saveStatus").className="status ok"; loadBrain(); })
+  .catch(function(e){ $("saveStatus").textContent="❌ مفيش حفظ: "+e.message; $("saveStatus").className="status err"; })
+  .then(function(){ btn.disabled=false; });
+};
+$("testBtn").onclick=function(){
+  var m=val("testMsg"); if(!m)return;
+  var out=$("testReply"); out.textContent="جاري التفكير…";
+  fetch("/api/bot/ai-test",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({message:m})})
+  .then(function(r){return r.json()}).then(function(d){
+    var label={ai:"رد ذكاء اصطناعي",away:"رد خارج المواعيد",fallback:"رد احتياطي",handoff:"تحويل لصاحب العمل",price_unknown:"سعر غير متسجل",none:"مفيش رد"}[d.action]||d.action;
+    out.textContent=(d.reply||"(مفيش رد)")+"\n\n— "+label+(d.ms?" · "+d.ms+"ms":"")+(d.lead?" · اتسجل كعميل محتاج رد":"");
+  }).catch(function(e){ out.textContent="خطأ: "+e.message; });
+};
+load();
+</script>
+</body>
+</html>

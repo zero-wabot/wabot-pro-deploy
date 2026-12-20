@@ -80542,7 +80542,11 @@ var contactsTable = pgTable("contacts", {
   phoneNumber: varchar("phone_number", { length: 50 }).notNull(),
   name: varchar("name", { length: 255 }),
   messageCount: integer("message_count").notNull().default(0),
-  lastSeen: timestamp("last_seen")
+  lastSeen: timestamp("last_seen"),
+  isLead: boolean("is_lead").notNull().default(false),
+  leadQuestion: text("lead_question"),
+  leadAt: timestamp("lead_at"),
+  awaySentAt: timestamp("away_sent_at")
 });
 var insertContactSchema = createInsertSchema(contactsTable);
 
@@ -80580,6 +80584,25 @@ var botSettingsTable = pgTable("bot_settings", {
   language: varchar("language", { length: 10 }).notNull().default("ar"),
   notifyOnNewContact: boolean("notify_on_new_contact").notNull().default(false),
   blockUnknown: boolean("block_unknown").notNull().default(false),
+  aiEnabled: boolean("ai_enabled").notNull().default(true),
+  aiEndpoint: varchar("ai_endpoint", { length: 300 }).notNull().default("https://jarvis.zero-wabot.workers.dev/"),
+  aiApiKey: varchar("ai_api_key", { length: 300 }),
+  aiTone: varchar("ai_tone", { length: 60 }).default("ودود ومحترم"),
+  businessName: varchar("business_name", { length: 200 }),
+  businessDescription: text("business_description"),
+  services: text("services"),
+  prices: text("prices"),
+  address: varchar("address", { length: 300 }),
+  businessPhone: varchar("business_phone", { length: 50 }),
+  workingHours: varchar("working_hours", { length: 100 }),
+  workingDays: varchar("working_days", { length: 60 }),
+  outOfHoursEnabled: boolean("out_of_hours_enabled").notNull().default(true),
+  outOfHoursMode: varchar("out_of_hours_mode", { length: 20 }).notNull().default("away_only"),
+  outOfHoursMessage: text("out_of_hours_message"),
+  leadCaptureEnabled: boolean("lead_capture_enabled").notNull().default(true),
+  fallbackMessage: text("fallback_message"),
+  humanHandoffMessage: text("human_handoff_message"),
+  unknownPriceMessage: text("unknown_price_message"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull()
 });
@@ -80811,7 +80834,32 @@ var STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS admin_audit_created_idx ON admin_audit (created_at)`,
   `ALTER TABLE scheduled_messages ADD COLUMN IF NOT EXISTS claimed_at timestamp`,
   `UPDATE scheduled_messages SET status = 'queued' WHERE status = 'pending'`,
-  `CREATE INDEX IF NOT EXISTS scheduled_messages_claim_idx ON scheduled_messages (status, claimed_at)`
+  `CREATE INDEX IF NOT EXISTS scheduled_messages_claim_idx ON scheduled_messages (status, claimed_at)`,
+  // --- bot brain: AI replies, business context, out-of-hours, leads ---
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_enabled boolean NOT NULL DEFAULT true`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_endpoint varchar(300) NOT NULL DEFAULT 'https://jarvis.zero-wabot.workers.dev/'`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_api_key varchar(300)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_tone varchar(60) DEFAULT 'ودود ومحترم'`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_name varchar(200)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_description text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS services text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS prices text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS address varchar(300)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_phone varchar(50)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS working_hours varchar(100)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS working_days varchar(60)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS out_of_hours_enabled boolean NOT NULL DEFAULT true`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS out_of_hours_mode varchar(20) NOT NULL DEFAULT 'away_only'`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS out_of_hours_message text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS lead_capture_enabled boolean NOT NULL DEFAULT true`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS fallback_message text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS human_handoff_message text`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS unknown_price_message text`,
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS is_lead boolean NOT NULL DEFAULT false`,
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS lead_question text`,
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS lead_at timestamp`,
+  `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS away_sent_at timestamp`,
+  `CREATE INDEX IF NOT EXISTS contacts_lead_idx ON contacts (user_id, is_lead)`
 ];
 async function ensureSchema() {
   for (const statement of STATEMENTS) {
@@ -188137,6 +188185,295 @@ function getHelpMenu(prefix) {
   ].join("\n");
 }
 
+// src/lib/botBrain.ts
+// ===== الوضع الذكي: رد بالذكاء الاصطناعي من بيانات صاحب العمل + التقاط العملاء + رد خارج المواعيد =====
+var DEFAULT_AI_ENDPOINT = "https://jarvis.zero-wabot.workers.dev/";
+var settingsCache = /* @__PURE__ */ new Map();
+var aiRate = /* @__PURE__ */ new Map();
+var HUMAN_WORDS = ["موظف", "بشري", "انسان", "إنسان", "حد من الفريق", "كلمني مع حد", "اتكلم مع حد", "أتكلم مع حد", "مسؤول", "المسؤول", "صاحب المكان", "صاحب العمل", "حد يكلمني", "اتصل بيا", "كلموني", "محتاج حد"];
+var PRICE_WORDS = ["بكام", "بكم", "كام", "سعر", "السعر", "أسعار", "اسعار", "تكلفة", "التكلفة", "price", "cost"];
+var NEEDS_HUMAN_MARKERS = ["هتأكد", "هتوصل", "هوصل", "هبلغ", "مش متأكد", "مش عارف", "معرفش", "مش موجود عندي"];
+async function loadBotSettings(userId) {
+  const hit = settingsCache.get(userId);
+  if (hit && Date.now() - hit.at < 3e4) return hit.row;
+  try {
+    const rows = await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId));
+    let row = rows[0];
+    if (!row) {
+      const inserted = await db.insert(botSettingsTable).values({ userId }).onConflictDoNothing().returning();
+      row = inserted[0] ?? (await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId)))[0];
+    }
+    if (row) settingsCache.set(userId, { at: Date.now(), row });
+    return row ?? null;
+  } catch (err) {
+    console.error("[botBrain] load settings failed", err);
+    return hit ? hit.row : null;
+  }
+}
+function clearBotSettingsCache(userId) {
+  settingsCache.delete(userId);
+}
+function tzParts(date, tz) {
+  try {
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz || "UTC",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    });
+    const parts = fmt.formatToParts(date);
+    const get = (t) => parts.find((p) => p.type === t)?.value ?? "";
+    const days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    const weekday = days[get("weekday")] ?? 0;
+    let hour = parseInt(get("hour"), 10);
+    if (hour === 24) hour = 0;
+    const minute = parseInt(get("minute"), 10) || 0;
+    return { weekday, minutes: hour * 60 + minute, label: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}` };
+  } catch {
+    const d = date;
+    return { weekday: d.getUTCDay(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), label: `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}` };
+  }
+}
+function parseHm(text) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(text || "").trim());
+  if (!m) return null;
+  const h = parseInt(m[1], 10);
+  const mi = parseInt(m[2], 10);
+  if (h > 23 || mi > 59) return null;
+  return h * 60 + mi;
+}
+function isWithinWorkingHours(settings, date) {
+  const hours = String(settings.workingHours || "").trim();
+  const daysRaw = String(settings.workingDays || "").trim();
+  const parts = tzParts(date, settings.timezone);
+  if (daysRaw) {
+    const allowed = daysRaw.split(",").map((d) => parseInt(d.trim(), 10)).filter((d) => Number.isFinite(d));
+    if (allowed.length > 0 && !allowed.includes(parts.weekday)) return { open: false, reason: "day_off", parts };
+  }
+  if (!hours) return { open: true, reason: "no_hours", parts };
+  const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/.exec(hours);
+  if (!m) return { open: true, reason: "bad_hours", parts };
+  const start = parseHm(m[1]);
+  const end = parseHm(m[2]);
+  if (start === null || end === null) return { open: true, reason: "bad_hours", parts };
+  if (start === end) return { open: true, reason: "all_day", parts };
+  const open = start < end ? parts.minutes >= start && parts.minutes < end : parts.minutes >= start || parts.minutes < end;
+  return { open, reason: open ? "open" : "closed", parts };
+}
+function workingHoursText(settings) {
+  const hours = String(settings.workingHours || "").trim();
+  const daysRaw = String(settings.workingDays || "").trim();
+  const dayNames = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+  let days = "";
+  if (daysRaw) {
+    const allowed = daysRaw.split(",").map((d) => parseInt(d.trim(), 10)).filter((d) => Number.isFinite(d) && d >= 0 && d <= 6);
+    if (allowed.length && allowed.length < 7) days = allowed.sort((a, b) => a - b).map((d) => dayNames[d]).join(" و");
+  }
+  if (!hours) return days || "";
+  return [days ? `من ${days}` : "", hours.replace("-", " لـ ")].filter(Boolean).join(" ");
+}
+function composeAiPrompt(settings, history, message) {
+  const name = String(settings.businessName || "").trim() || "صاحب العمل";
+  const facts = [];
+  if (settings.businessDescription) facts.push(`- بنعمل: ${settings.businessDescription}`);
+  if (settings.services) facts.push(`- الخدمات: ${settings.services}`);
+  if (settings.prices) facts.push(`- الأسعار: ${settings.prices}`);
+  if (settings.address) facts.push(`- العنوان: ${settings.address}`);
+  if (settings.businessPhone) facts.push(`- التليفون: ${settings.businessPhone}`);
+  const hours = workingHoursText(settings);
+  if (hours) facts.push(`- مواعيد العمل: ${hours}`);
+  if (facts.length === 0) facts.push("- (لسه صاحب العمل مضايفش تفاصيل)");
+  const lines = [];
+  lines.push(`انت مساعد خدمة العملاء على واتساب لـ "${name}". بترد على عملاء ${name} بالمصري.`);
+  lines.push("");
+  lines.push("معلومات العمل (دي المصدر الوحيد للحقائق):");
+  lines.push(...facts);
+  lines.push("");
+  lines.push("قواعد لازم تلتزم بيها:");
+  lines.push("1. ردود قصيرة (سطرين لتلاتة)، مصري بسيط، من غير مقدمات طويلة.");
+  lines.push("2. الأسعار: استخدم بس الأسعار المكتوبة فوق. لو السعر مش مكتوب، قول \"هتأكد من السعر وأرد عليك\" ومتقولش أي رقم من عندك.");
+  lines.push("3. لو السؤال مش موجود في المعلومات، قول \"هوصل سؤالك لصاحب العمل وهيرد عليك\".");
+  lines.push("4. متطلبش من العميل بيانات شخصية، ومتقولش انك ذكاء اصطناعي أو بوت.");
+  lines.push("5. لو العميل عايز يكلم حد من الفريق، قول \"تمام، هبلغ صاحب العمل يرد عليك\".");
+  if (settings.aiTone) lines.push(`6. النبرة: ${settings.aiTone}.`);
+  if (history && history.length) {
+    lines.push("");
+    lines.push("آخر رسايل العميل في المحادثة:");
+    for (const h of history) lines.push(`${h.from === "customer" ? "العميل" : "البوت"}: ${String(h.text).slice(0, 300)}`);
+  }
+  lines.push("");
+  lines.push(`رسالة العميل دلوقتي: ${message}`);
+  return lines.join("\n");
+}
+async function callAiModel(settings, prompt) {
+  const endpoint = String(settings.aiEndpoint || "").trim() || DEFAULT_AI_ENDPOINT;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12e3);
+  try {
+    const headers = { "content-type": "application/json" };
+    if (settings.aiApiKey) headers["authorization"] = `Bearer ${String(settings.aiApiKey).trim()}`;
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ message: prompt, prompt }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+    const data = await res.json().catch(() => null);
+    const text = String(data?.reply ?? data?.response ?? data?.text ?? data?.message ?? "").trim();
+    if (!text) return { ok: false, error: "empty reply" };
+    return { ok: true, text: text.slice(0, 1200) };
+  } catch (err) {
+    clearTimeout(timer);
+    return { ok: false, error: err instanceof Error ? err.message : "request failed" };
+  }
+}
+async function recentHistory(userId, phoneNumber, limit = 6) {
+  try {
+    const rows = await db.select().from(messagesTable).where(and(eq(messagesTable.userId, userId), eq(messagesTable.phoneNumber, phoneNumber))).orderBy(desc(messagesTable.timestamp)).limit(limit);
+    return rows.reverse().map((r) => ({ from: r.direction === "incoming" ? "customer" : "bot", text: r.content }));
+  } catch {
+    return [];
+  }
+}
+function isPriceQuestion(text) {
+  const t = String(text || "").toLowerCase();
+  return PRICE_WORDS.some((w) => t.includes(w.toLowerCase()));
+}
+function wantsHuman(text) {
+  const t = String(text || "");
+  return HUMAN_WORDS.some((w) => t.includes(w));
+}
+function aiBudgetOk(userId) {
+  const now = Date.now();
+  const bucket = aiRate.get(userId) ?? [];
+  const fresh = bucket.filter((t) => now - t < 6e4);
+  if (fresh.length >= 12) {
+    aiRate.set(userId, fresh);
+    return false;
+  }
+  fresh.push(now);
+  aiRate.set(userId, fresh);
+  return true;
+}
+async function captureLead(userId, contactId, phoneNumber, contactName, question, reason) {
+  try {
+    await db.update(contactsTable).set({ isLead: true, leadQuestion: String(question || "").slice(0, 1000), leadAt: /* @__PURE__ */ new Date() }).where(eq(contactsTable.id, contactId)).catch(() => {
+    });
+    await notify(userId, {
+      type: "lead.new",
+      title: `عميل محتاج رد: ${contactName || phoneNumber}`,
+      body: `السؤال: ${String(question || "").slice(0, 400)}${reason ? ` (${reason})` : ""}`,
+      link: "/bot-settings"
+    });
+  } catch (err) {
+    console.error("[botBrain] lead capture failed", err);
+  }
+}
+async function decideBotReply(userId, opts) {
+  const settings = await loadBotSettings(userId);
+  const text = String(opts.text || "").trim();
+  const result = { action: "none", reply: "", lead: false, outOfHours: false, reason: "", settings };
+  if (!settings) return result;
+  if (settings.autoReplyEnabled === false) {
+    result.reason = "auto_reply_off";
+    return result;
+  }
+  const hours = isWithinWorkingHours(settings, /* @__PURE__ */ new Date());
+  result.outOfHours = !hours.open;
+  if (result.outOfHours && settings.outOfHoursEnabled !== false && !opts.skipOutOfHours) {
+    result.outOfHoursMessage = String(settings.outOfHoursMessage || "").trim() || `أهلاً بيك 👋 إحنا مقفولين دلوقتي${workingHoursText(settings) ? ` (${workingHoursText(settings)})` : ""}. سيب رسالتك وهنرد عليك أول ما نفتح.`;
+    if (String(settings.outOfHoursMode || "away_only") === "away_only") {
+      result.action = "away";
+      result.reply = result.outOfHoursMessage;
+      result.reason = "out_of_hours";
+      return result;
+    }
+  }
+  if (settings.aiEnabled === false) {
+    result.action = "fallback";
+    result.reply = String(settings.fallbackMessage || "").trim() || "شكراً لرسالتك 🙏 استلمنا سؤالك وهنرد عليك في أقرب وقت.";
+    result.reason = "ai_off";
+    return result;
+  }
+  if (wantsHuman(text)) {
+    result.action = "handoff";
+    result.reply = String(settings.humanHandoffMessage || "").trim() || "تمام، هبلغ صاحب العمل يرد عليك في أقرب وقت 🙏";
+    result.lead = true;
+    result.reason = "asked_for_human";
+    return result;
+  }
+  const hasPrices = String(settings.prices || "").trim().length > 0;
+  if (isPriceQuestion(text) && !hasPrices) {
+    result.action = "price_unknown";
+    result.reply = String(settings.unknownPriceMessage || "").trim() || "هتأكد من السعر وأرد عليك في أقرب وقت 🙏";
+    result.lead = true;
+    result.reason = "price_not_set";
+    return result;
+  }
+  if (!aiBudgetOk(userId)) {
+    result.action = "fallback";
+    result.reply = String(settings.fallbackMessage || "").trim() || "شكراً لرسالتك 🙏 استلمنا سؤالك وهنرد عليك في أقرب وقت.";
+    result.reason = "rate_limited";
+    return result;
+  }
+  const history = await recentHistory(userId, opts.phoneNumber || "", 6);
+  const prompt = composeAiPrompt(settings, history, text);
+  const ai = await callAiModel(settings, prompt);
+  if (!ai.ok) {
+    result.action = "fallback";
+    result.reply = String(settings.fallbackMessage || "").trim() || "شكراً لرسالتك 🙏 استلمنا سؤالك وهنرد عليك في أقرب وقت.";
+    result.lead = settings.leadCaptureEnabled !== false;
+    result.reason = `ai_failed: ${ai.error}`;
+    return result;
+  }
+  result.action = "ai";
+  result.reply = ai.text;
+  const needsHuman = NEEDS_HUMAN_MARKERS.some((m) => ai.text.includes(m));
+  if (needsHuman && settings.leadCaptureEnabled !== false) {
+    result.lead = true;
+    result.reason = "ai_needs_human";
+  }
+  return result;
+}
+async function logBotMessage(userId, phoneNumber, contactName, text) {
+  await db.insert(messagesTable).values({
+    userId,
+    phoneNumber,
+    contactName,
+    direction: "outgoing",
+    content: text,
+    isRead: true
+  }).catch(() => {
+  });
+}
+async function handleBotBrain(userId, sock, from, cleanPhone, contactName, content) {
+  try {
+    const decision = await decideBotReply(userId, { text: content, phoneNumber: cleanPhone });
+    if (decision.action === "none" || !decision.reply) return;
+    if (decision.action === "away") {
+      const contactId = `${userId}:${cleanPhone}`;
+      const rows = await db.select({ awaySentAt: contactsTable.awaySentAt }).from(contactsTable).where(eq(contactsTable.id, contactId)).catch(() => []);
+      const last = rows[0]?.awaySentAt ? new Date(rows[0].awaySentAt).getTime() : 0;
+      if (Date.now() - last < 6 * 60 * 60 * 1e3) return;
+      await sock.sendMessage(from, { text: decision.reply });
+      await logBotMessage(userId, cleanPhone, contactName, decision.reply);
+      await db.update(contactsTable).set({ awaySentAt: /* @__PURE__ */ new Date() }).where(eq(contactsTable.id, contactId)).catch(() => {
+      });
+      return;
+    }
+    await sock.sendMessage(from, { text: decision.reply });
+    await logBotMessage(userId, cleanPhone, contactName, decision.reply);
+    if (decision.lead && decision.settings?.leadCaptureEnabled !== false) {
+      await captureLead(userId, `${userId}:${cleanPhone}`, cleanPhone, contactName, content, decision.reason);
+    }
+  } catch (err) {
+    console.error("[botBrain] reply failed", err);
+  }
+}
+
 // src/lib/whatsappService.ts
 var AUTH_BASE_DIR = path.join(process.cwd(), ".wa-auth");
 var sessions = /* @__PURE__ */ new Map();
@@ -188613,6 +188950,7 @@ async function handleIncomingMessage(userId, sock, from, contactName, content) {
     and(eq(commandsTable.userId, userId), eq(commandsTable.isActive, true))
   ).catch(() => []);
   const lowerContent = content.toLowerCase().trim();
+  let botHandled = false;
   for (const cmd of commands) {
     const trigger = cmd.trigger.toLowerCase().trim();
     if (lowerContent === trigger || lowerContent.startsWith(trigger + " ")) {
@@ -188628,9 +188966,12 @@ async function handleIncomingMessage(userId, sock, from, contactName, content) {
       });
       await db.update(commandsTable).set({ usageCount: sql`${commandsTable.usageCount} + 1` }).where(eq(commandsTable.id, cmd.id)).catch(() => {
       });
+      botHandled = true;
       break;
     }
   }
+  if (botHandled) return;
+  await handleBotBrain(userId, sock, from, cleanPhone, contactName, content);
 }
 async function startBotConnection(userId, isManual = false) {
   const session = getSession2(userId);
@@ -188805,6 +189146,55 @@ router3.get("/qr", (req, res) => {
   const userId = req.accountId;
   const qr = getQRCode(userId);
   res.json({ qr });
+});
+router3.post("/ai-test", async (req, res) => {
+  const userId = req.accountId;
+  const message = String(req.body?.message ?? "").trim();
+  if (!message) {
+    res.status(400).json({ error: "اكتب رسالة الأول" });
+    return;
+  }
+  const started = Date.now();
+  const decision = await decideBotReply(userId, { text: message, phoneNumber: String(req.body?.phone ?? "test"), skipOutOfHours: true });
+  res.json({
+    reply: decision.reply,
+    action: decision.action,
+    reason: decision.reason,
+    lead: decision.lead,
+    outOfHours: decision.outOfHours,
+    ms: Date.now() - started
+  });
+});
+router3.get("/leads", async (req, res) => {
+  const userId = req.accountId;
+  const rows = await db.select().from(contactsTable).where(and(eq(contactsTable.userId, userId), eq(contactsTable.isLead, true))).orderBy(desc(contactsTable.leadAt)).limit(100);
+  res.json({ leads: rows });
+});
+router3.post("/leads/:phone/resolve", async (req, res) => {
+  const userId = req.accountId;
+  const phone = String(req.params["phone"] ?? "");
+  await db.update(contactsTable).set({ isLead: false }).where(and(eq(contactsTable.userId, userId), eq(contactsTable.phoneNumber, phone)));
+  res.json({ success: true });
+});
+router3.get("/brain", async (req, res) => {
+  const userId = req.accountId;
+  const settings = await loadBotSettings(userId);
+  if (!settings) {
+    res.json({ configured: false });
+    return;
+  }
+  const hours = isWithinWorkingHours(settings, /* @__PURE__ */ new Date());
+  res.json({
+    configured: true,
+    open: hours.open,
+    reason: hours.reason,
+    localTime: hours.parts?.label ?? null,
+    workingHours: settings.workingHours ?? null,
+    workingDays: settings.workingDays ?? null,
+    timezone: settings.timezone,
+    aiEnabled: settings.aiEnabled,
+    endpoint: settings.aiEndpoint
+  });
 });
 var bot_default = router3;
 
@@ -189218,16 +189608,22 @@ var router13 = (0, import_express13.Router)();
 router13.get("/", async (req, res) => {
   const userId = String(req.accountId);
   const rows = await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId));
+  const shape = (row) => ({ ...row, aiApiKey: row?.aiApiKey ? "********" : "", aiApiKeySet: Boolean(row?.aiApiKey) });
   if (!rows[0]) {
     const [defaults2] = await db.insert(botSettingsTable).values({ userId }).returning();
-    res.json(defaults2);
+    res.json(shape(defaults2));
     return;
   }
-  res.json(rows[0]);
+  res.json(shape(rows[0]));
 });
 router13.put("/", async (req, res) => {
   const userId = String(req.accountId);
-  const { welcomeMessage, awayMessage, autoReplyEnabled, prefix, timezone, language, notifyOnNewContact, blockUnknown } = req.body;
+  const {
+    welcomeMessage, awayMessage, autoReplyEnabled, prefix, timezone, language, notifyOnNewContact, blockUnknown,
+    aiEnabled, aiEndpoint, aiApiKey, aiTone, businessName, businessDescription, services, prices,
+    address, businessPhone, workingHours, workingDays, outOfHoursEnabled, outOfHoursMode,
+    outOfHoursMessage, leadCaptureEnabled, fallbackMessage, humanHandoffMessage, unknownPriceMessage
+  } = req.body;
   const existing = await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId));
   if (!existing[0]) {
     await db.insert(botSettingsTable).values({ userId });
@@ -189241,8 +189637,28 @@ router13.put("/", async (req, res) => {
     ...language !== void 0 && { language: String(language) },
     ...notifyOnNewContact !== void 0 && { notifyOnNewContact: Boolean(notifyOnNewContact) },
     ...blockUnknown !== void 0 && { blockUnknown: Boolean(blockUnknown) },
+    ...aiEnabled !== void 0 && { aiEnabled: Boolean(aiEnabled) },
+    ...aiEndpoint !== void 0 && { aiEndpoint: String(aiEndpoint).trim().slice(0, 300) || DEFAULT_AI_ENDPOINT },
+    ...aiApiKey !== void 0 && { aiApiKey: String(aiApiKey).trim() ? String(aiApiKey).trim().slice(0, 300) : null },
+    ...aiTone !== void 0 && { aiTone: String(aiTone).slice(0, 60) },
+    ...businessName !== void 0 && { businessName: String(businessName).slice(0, 200) },
+    ...businessDescription !== void 0 && { businessDescription: String(businessDescription).slice(0, 4000) },
+    ...services !== void 0 && { services: String(services).slice(0, 4000) },
+    ...prices !== void 0 && { prices: String(prices).slice(0, 4000) },
+    ...address !== void 0 && { address: String(address).slice(0, 300) },
+    ...businessPhone !== void 0 && { businessPhone: String(businessPhone).slice(0, 50) },
+    ...workingHours !== void 0 && { workingHours: String(workingHours).trim().slice(0, 100) },
+    ...workingDays !== void 0 && { workingDays: String(workingDays).trim().slice(0, 60) },
+    ...outOfHoursEnabled !== void 0 && { outOfHoursEnabled: Boolean(outOfHoursEnabled) },
+    ...outOfHoursMode !== void 0 && { outOfHoursMode: String(outOfHoursMode) === "away_then_ai" ? "away_then_ai" : "away_only" },
+    ...outOfHoursMessage !== void 0 && { outOfHoursMessage: String(outOfHoursMessage).slice(0, 2000) },
+    ...leadCaptureEnabled !== void 0 && { leadCaptureEnabled: Boolean(leadCaptureEnabled) },
+    ...fallbackMessage !== void 0 && { fallbackMessage: String(fallbackMessage).slice(0, 2000) },
+    ...humanHandoffMessage !== void 0 && { humanHandoffMessage: String(humanHandoffMessage).slice(0, 2000) },
+    ...unknownPriceMessage !== void 0 && { unknownPriceMessage: String(unknownPriceMessage).slice(0, 2000) },
     updatedAt: /* @__PURE__ */ new Date()
   }).where(eq(botSettingsTable.userId, userId)).returning();
+  clearBotSettingsCache(userId);
   res.json(updated);
 });
 var botSettings_default = router13;
@@ -190427,6 +190843,9 @@ registerRoutes(app);
 var here = path2.dirname(fileURLToPath(import.meta.url));
 app.use("/assets", import_express22.default.static(here, { maxAge: "1h" }));
 app.use(import_express22.default.static(here, { maxAge: "1h" }));
+app.get("/bot-settings", (_req, res) => {
+  res.sendFile(path2.join(here, "bot-settings.html"));
+});
 app.get(/.*/, (_req, res) => {
   res.sendFile(path2.join(here, "index.html"));
 });

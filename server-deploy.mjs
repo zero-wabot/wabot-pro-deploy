@@ -189196,6 +189196,39 @@ router3.get("/brain", async (req, res) => {
     endpoint: settings.aiEndpoint
   });
 });
+router3.post("/simulate", async (req, res) => {
+  const userId = req.accountId;
+  const message = String(req.body?.message ?? "").trim();
+  if (!message) {
+    res.status(400).json({ error: "اكتب رسالة الأول" });
+    return;
+  }
+  const SIM_PHONE = "000000000000";
+  const sent = [];
+  const fakeSock = { sendMessage: async (_to, payload) => {
+    sent.push(String(payload?.text ?? ""));
+    return { key: { id: "sim" } };
+  } };
+  await handleBotBrain(userId, fakeSock, `${SIM_PHONE}@s.whatsapp.net`, SIM_PHONE, "تجربة البوت", message);
+  const leadRows = await db.select().from(contactsTable).where(and(eq(contactsTable.userId, userId), eq(contactsTable.phoneNumber, SIM_PHONE))).catch(() => []);
+  const noteRows = await db.select().from(notificationsTable).where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.type, "lead.new"))).catch(() => []);
+  const matched = noteRows.filter((n) => String(n.body || "").includes(message.slice(0, 40)));
+  const lead = leadRows[0] ?? null;
+  await db.delete(messagesTable).where(and(eq(messagesTable.userId, userId), eq(messagesTable.phoneNumber, SIM_PHONE))).catch(() => {
+  });
+  await db.delete(contactsTable).where(and(eq(contactsTable.userId, userId), eq(contactsTable.phoneNumber, SIM_PHONE))).catch(() => {
+  });
+  for (const n of matched) {
+    await db.delete(notificationsTable).where(eq(notificationsTable.id, n.id)).catch(() => {
+    });
+  }
+  res.json({
+    sent,
+    leadCaptured: Boolean(lead && lead.isLead),
+    leadQuestion: lead?.leadQuestion ?? null,
+    notificationSent: matched.length > 0
+  });
+});
 var bot_default = router3;
 
 // src/routes/messages.ts

@@ -118,7 +118,7 @@
     <h2>جرّب البوت</h2>
     <p class="hint">اكتب رسالة كأنك عميل، وشوف البوت هيرد إيه — من غير واتساب.</p>
     <input type="text" id="testMsg" placeholder="مثال: بكام تصوير الفرح؟" />
-    <div style="margin-top:10px"><button id="testBtn">جرّب الرد</button></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button id="testBtn">جرّب الرد</button><button class="ghost" id="simBtn">محاكاة كاملة (تسجيل عميل + إشعار)</button></div>
     <div class="reply" id="testReply"></div>
   </div>
 
@@ -228,6 +228,20 @@ $("testBtn").onclick=function(){
   .then(function(r){return r.json()}).then(function(d){
     var label={ai:"رد ذكاء اصطناعي",away:"رد خارج المواعيد",fallback:"رد احتياطي",handoff:"تحويل لصاحب العمل",price_unknown:"سعر غير متسجل",none:"مفيش رد"}[d.action]||d.action;
     out.textContent=(d.reply||"(مفيش رد)")+"\n\n— "+label+(d.ms?" · "+d.ms+"ms":"")+(d.lead?" · اتسجل كعميل محتاج رد":"");
+  }).catch(function(e){ out.textContent="خطأ: "+e.message; });
+};
+$("simBtn").onclick=function(){
+  var m=val("testMsg"); if(!m){$("testReply").textContent="اكتب رسالة الأول";return;}
+  var out=$("testReply"); out.textContent="جاري المحاكاة…";
+  fetch("/api/bot/simulate",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({message:m})})
+  .then(function(r){return r.json()}).then(function(d){
+    var lines=["الرسالة اللي البوت هيبعتها:"].concat((d.sent||[]).length?(d.sent||[]):["(مفيش رد)"]);
+    lines.push("");
+    lines.push("اتسجل كعميل محتاج رد: "+(d.leadCaptured?"أيوه":"لأ"));
+    lines.push("إشعار لصاحب العمل: "+(d.notificationSent?"اتبعت":"مفيش"));
+    if(d.leadQuestion)lines.push("السؤال المسجل: "+d.leadQuestion);
+    out.textContent=lines.join("\n");
+    loadLeads();
   }).catch(function(e){ out.textContent="خطأ: "+e.message; });
 };
 load();

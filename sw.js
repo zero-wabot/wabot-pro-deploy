@@ -1,5 +1,5 @@
 // Minimal service worker: keeps the app shell available offline.
-const CACHE = 'wabot-shell-v1';
+const CACHE = 'wabot-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (e) => {

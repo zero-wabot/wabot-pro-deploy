@@ -1,11 +1,3311 @@
-import { createRequire as __cr } from 'node:module';
-import __bp from 'node:path';
-import __bu from 'node:url';
-globalThis.require = __cr(import.meta.url);
-globalThis.__filename = __bu.fileURLToPath(import.meta.url);
-globalThis.__dirname = __bp.dirname(globalThis.__filename);
-var x=(e=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(e,{get:(t,r)=>(typeof require<"u"?require:t)[r]}):e)(function(e){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+e+'" is not supported')});var g=(e,t)=>()=>(t||e((t={exports:{}}).exports,t),t.exports);var Oe=g(y=>{"use strict";Object.defineProperty(y,"__esModule",{value:!0});var Zr=x("tty");function Xr(e){if(e&&e.__esModule)return e;var t=Object.create(null);return e&&Object.keys(e).forEach(function(r){if(r!=="default"){var n=Object.getOwnPropertyDescriptor(e,r);Object.defineProperty(t,r,n.get?n:{enumerable:!0,get:function(){return e[r]}})}}),t.default=e,Object.freeze(t)}var Ee=Xr(Zr),{env:N={},argv:nt=[],platform:Qr=""}=typeof process>"u"?{}:process,en="NO_COLOR"in N||nt.includes("--no-color"),tn="FORCE_COLOR"in N||nt.includes("--color"),rn=Qr==="win32",it=N.TERM==="dumb",nn=Ee&&Ee.isatty&&Ee.isatty(1)&&N.TERM&&!it,on="CI"in N&&("GITHUB_ACTIONS"in N||"GITLAB_CI"in N||"CIRCLECI"in N),ot=!en&&(tn||rn&&!it||nn||on),st=(e,t,r,n,i=t.substring(0,e)+n,o=t.substring(e+r.length),s=o.indexOf(r))=>i+(s<0?o:st(s,o,r,n)),sn=(e,t,r,n,i)=>e<0?r+t+n:r+st(e,t,n,i)+n,un=(e,t,r=e,n=e.length+1)=>i=>i||!(i===""||i===void 0)?sn((""+i).indexOf(t,n),i,e,t,r):"",m=(e,t,r)=>un(`\x1B[${e}m`,`\x1B[${t}m`,r),rt={reset:m(0,0),bold:m(1,22,"\x1B[22m\x1B[1m"),dim:m(2,22,"\x1B[22m\x1B[2m"),italic:m(3,23),underline:m(4,24),inverse:m(7,27),hidden:m(8,28),strikethrough:m(9,29),black:m(30,39),red:m(31,39),green:m(32,39),yellow:m(33,39),blue:m(34,39),magenta:m(35,39),cyan:m(36,39),white:m(37,39),gray:m(90,39),bgBlack:m(40,49),bgRed:m(41,49),bgGreen:m(42,49),bgYellow:m(43,49),bgBlue:m(44,49),bgMagenta:m(45,49),bgCyan:m(46,49),bgWhite:m(47,49),blackBright:m(90,39),redBright:m(91,39),greenBright:m(92,39),yellowBright:m(93,39),blueBright:m(94,39),magentaBright:m(95,39),cyanBright:m(96,39),whiteBright:m(97,39),bgBlackBright:m(100,49),bgRedBright:m(101,49),bgGreenBright:m(102,49),bgYellowBright:m(103,49),bgBlueBright:m(104,49),bgMagentaBright:m(105,49),bgCyanBright:m(106,49),bgWhiteBright:m(107,49)},ut=({useColor:e=ot}={})=>e?rt:Object.keys(rt).reduce((t,r)=>({...t,[r]:String}),{}),{reset:fn,bold:cn,dim:ln,italic:an,underline:hn,inverse:dn,hidden:yn,strikethrough:pn,black:gn,red:mn,green:bn,yellow:wn,blue:_n,magenta:Ln,cyan:En,white:On,gray:Sn,bgBlack:Bn,bgRed:vn,bgGreen:Cn,bgYellow:xn,bgBlue:Mn,bgMagenta:Tn,bgCyan:Dn,bgWhite:jn,blackBright:An,redBright:qn,greenBright:Pn,yellowBright:Nn,blueBright:Fn,magentaBright:Rn,cyanBright:In,whiteBright:Wn,bgBlackBright:Kn,bgRedBright:$n,bgGreenBright:kn,bgYellowBright:Gn,bgBlueBright:zn,bgMagentaBright:Un,bgCyanBright:Yn,bgWhiteBright:Hn}=ut();y.bgBlack=Bn;y.bgBlackBright=Kn;y.bgBlue=Mn;y.bgBlueBright=zn;y.bgCyan=Dn;y.bgCyanBright=Yn;y.bgGreen=Cn;y.bgGreenBright=kn;y.bgMagenta=Tn;y.bgMagentaBright=Un;y.bgRed=vn;y.bgRedBright=$n;y.bgWhite=jn;y.bgWhiteBright=Hn;y.bgYellow=xn;y.bgYellowBright=Gn;y.black=gn;y.blackBright=An;y.blue=_n;y.blueBright=Fn;y.bold=cn;y.createColors=ut;y.cyan=En;y.cyanBright=In;y.dim=ln;y.gray=Sn;y.green=bn;y.greenBright=Pn;y.hidden=yn;y.inverse=dn;y.isColorSupported=ot;y.italic=an;y.magenta=Ln;y.magentaBright=Rn;y.red=mn;y.redBright=qn;y.reset=fn;y.strikethrough=pn;y.underline=hn;y.white=On;y.whiteBright=Wn;y.yellow=wn;y.yellowBright=Nn});var lt=g((Ys,ct)=>{ct.exports=ft;function ft(e,t){if(e&&t)return ft(e)(t);if(typeof e!="function")throw new TypeError("need wrapper function");return Object.keys(e).forEach(function(n){r[n]=e[n]}),r;function r(){for(var n=new Array(arguments.length),i=0;i<n.length;i++)n[i]=arguments[i];var o=e.apply(this,n),s=n[n.length-1];return typeof o=="function"&&o!==s&&Object.keys(s).forEach(function(u){o[u]=s[u]}),o}}});var Be=g((Hs,Se)=>{var at=lt();Se.exports=at(ne);Se.exports.strict=at(ht);ne.proto=ne(function(){Object.defineProperty(Function.prototype,"once",{value:function(){return ne(this)},configurable:!0}),Object.defineProperty(Function.prototype,"onceStrict",{value:function(){return ht(this)},configurable:!0})});function ne(e){var t=function(){return t.called?t.value:(t.called=!0,t.value=e.apply(this,arguments))};return t.called=!1,t}function ht(e){var t=function(){if(t.called)throw new Error(t.onceError);return t.called=!0,t.value=e.apply(this,arguments)},r=e.name||"Function wrapped with `once`";return t.onceError=r+" shouldn't be called more than once",t.called=!1,t}});var pt=g((Vs,yt)=>{var Vn=Be(),Jn=function(){},Zn=global.Bare?queueMicrotask:process.nextTick.bind(process),Xn=function(e){return e.setHeader&&typeof e.abort=="function"},Qn=function(e){return e.stdio&&Array.isArray(e.stdio)&&e.stdio.length===3},dt=function(e,t,r){if(typeof t=="function")return dt(e,null,t);t||(t={}),r=Vn(r||Jn);var n=e._writableState,i=e._readableState,o=t.readable||t.readable!==!1&&e.readable,s=t.writable||t.writable!==!1&&e.writable,u=!1,c=function(){e.writable||f()},f=function(){s=!1,o||r.call(e)},l=function(){o=!1,s||r.call(e)},a=function(p){r.call(e,p?new Error("exited with error code: "+p):null)},d=function(p){r.call(e,p)},b=function(){Zn(S)},S=function(){if(!u){if(o&&!(i&&i.ended&&!i.destroyed))return r.call(e,new Error("premature close"));if(s&&!(n&&n.ended&&!n.destroyed))return r.call(e,new Error("premature close"))}},_=function(){e.req.on("finish",f)};return Xn(e)?(e.on("complete",f),e.on("abort",b),e.req?_():e.on("request",_)):s&&!n&&(e.on("end",c),e.on("close",c)),Qn(e)&&e.on("exit",a),e.on("end",l),e.on("finish",f),t.error!==!1&&e.on("error",d),e.on("close",b),function(){u=!0,e.removeListener("complete",f),e.removeListener("abort",b),e.removeListener("request",_),e.req&&e.req.removeListener("finish",f),e.removeListener("end",c),e.removeListener("close",c),e.removeListener("finish",f),e.removeListener("exit",a),e.removeListener("end",l),e.removeListener("error",d),e.removeListener("close",b)}};yt.exports=dt});var bt=g((Js,mt)=>{var ei=Be(),ti=pt(),ie;try{ie=x("fs")}catch{}var Z=function(){},ri=typeof process>"u"?!1:/^v?\.0/.test(process.version),oe=function(e){return typeof e=="function"},ni=function(e){return!ri||!ie?!1:(e instanceof(ie.ReadStream||Z)||e instanceof(ie.WriteStream||Z))&&oe(e.close)},ii=function(e){return e.setHeader&&oe(e.abort)},oi=function(e,t,r,n){n=ei(n);var i=!1;e.on("close",function(){i=!0}),ti(e,{readable:t,writable:r},function(s){if(s)return n(s);i=!0,n()});var o=!1;return function(s){if(!i&&!o){if(o=!0,ni(e))return e.close(Z);if(ii(e))return e.abort();if(oe(e.destroy))return e.destroy();n(s||new Error("stream was destroyed"))}}},gt=function(e){e()},si=function(e,t){return e.pipe(t)},ui=function(){var e=Array.prototype.slice.call(arguments),t=oe(e[e.length-1]||Z)&&e.pop()||Z;if(Array.isArray(e[0])&&(e=e[0]),e.length<2)throw new Error("pump requires two streams per minimum");var r,n=e.map(function(i,o){var s=o<e.length-1,u=o>0;return oi(i,s,u,function(c){r||(r=c),c&&n.forEach(gt),!s&&(n.forEach(gt),t(r))})});return e.reduce(si)};mt.exports=ui});var Et=g((Zs,Lt)=>{"use strict";var{Transform:fi}=x("stream"),{StringDecoder:ci}=x("string_decoder"),F=Symbol("last"),se=Symbol("decoder");function li(e,t,r){let n;if(this.overflow){if(n=this[se].write(e).split(this.matcher),n.length===1)return r();n.shift(),this.overflow=!1}else this[F]+=this[se].write(e),n=this[F].split(this.matcher);this[F]=n.pop();for(let i=0;i<n.length;i++)try{_t(this,this.mapper(n[i]))}catch(o){return r(o)}if(this.overflow=this[F].length>this.maxLength,this.overflow&&!this.skipOverflow){r(new Error("maximum buffer reached"));return}r()}function ai(e){if(this[F]+=this[se].end(),this[F])try{_t(this,this.mapper(this[F]))}catch(t){return e(t)}e()}function _t(e,t){t!==void 0&&e.push(t)}function wt(e){return e}function hi(e,t,r){switch(e=e||/\r?\n/,t=t||wt,r=r||{},arguments.length){case 1:typeof e=="function"?(t=e,e=/\r?\n/):typeof e=="object"&&!(e instanceof RegExp)&&!e[Symbol.split]&&(r=e,e=/\r?\n/);break;case 2:typeof e=="function"?(r=t,t=e,e=/\r?\n/):typeof t=="object"&&(r=t,t=wt)}r=Object.assign({},r),r.autoDestroy=!0,r.transform=li,r.flush=ai,r.readableObjectMode=!0;let n=new fi(r);return n[F]="",n[se]=new ci("utf8"),n.matcher=e,n.mapper=t,n.maxLength=r.maxLength,n.skipOverflow=r.skipOverflow||!1,n.overflow=!1,n._destroy=function(i,o){this._writableState.errorEmitted=!1,o(i)},n}Lt.exports=hi});var Ct=g((Xs,vt)=>{"use strict";var Ot=Symbol.for("pino.metadata"),di=Et(),{Duplex:yi}=x("stream"),{parentPort:St,workerData:Bt}=x("worker_threads");function pi(){let e,t,r=new Promise((n,i)=>{e=n,t=i});return r.resolve=e,r.reject=t,r}vt.exports=function(t,r={}){let n=r.expectPinoConfig===!0&&Bt?.workerData?.pinoWillSendConfig===!0,i=r.parse==="lines",o=typeof r.parseLine=="function"?r.parseLine:JSON.parse,s=r.close||gi,u=di(function(f){let l;try{l=o(f)}catch(a){this.emit("unknown",f,a);return}if(l===null){this.emit("unknown",f,"Null value ignored");return}return typeof l!="object"&&(l={data:l,time:Date.now()}),u[Ot]&&(u.lastTime=l.time,u.lastLevel=l.level,u.lastObj=l),i?f:l},{autoDestroy:!0});if(u._destroy=function(f,l){let a=s(f,l);a&&typeof a.then=="function"&&a.then(l,l)},r.expectPinoConfig===!0&&Bt?.workerData?.pinoWillSendConfig!==!0&&setImmediate(()=>{u.emit("error",new Error("This transport is not compatible with the current version of pino. Please upgrade pino to the latest version."))}),r.metadata!==!1&&(u[Ot]=!0,u.lastTime=0,u.lastLevel=0,u.lastObj=null),n){let f={},l=pi();return St.on("message",function a(d){d.code==="PINO_CONFIG"&&(f=d.config,l.resolve(),St.off("message",a))}),Object.defineProperties(u,{levels:{get(){return f.levels}},messageKey:{get(){return f.messageKey}},errorKey:{get(){return f.errorKey}}}),l.then(c)}return c();function c(){let f=t(u);if(f&&typeof f.catch=="function")f.catch(l=>{u.destroy(l)}),f=null;else if(r.enablePipelining&&f)return yi.from({writable:u,readable:f});return u}};function gi(e,t){process.nextTick(t,e)}});var q=g((Qs,xt)=>{"use strict";xt.exports={DATE_FORMAT:"yyyy-mm-dd HH:MM:ss.l o",DATE_FORMAT_SIMPLE:"HH:MM:ss.l",ERROR_LIKE_KEYS:["err","error"],MESSAGE_KEY:"msg",LEVEL_KEY:"level",LEVEL_LABEL:"levelLabel",TIMESTAMP_KEY:"time",LEVELS:{default:"USERLVL",60:"FATAL",50:"ERROR",40:"WARN",30:"INFO",20:"DEBUG",10:"TRACE"},LEVEL_NAMES:{fatal:60,error:50,warn:40,info:30,debug:20,trace:10},LOGGER_KEYS:["pid","hostname","name","level","time","timestamp","caller"]}});var ue=g((eu,Dt)=>{"use strict";Dt.exports=mi;var{LEVELS:Mt,LEVEL_NAMES:Tt}=q();function mi(e,t,r){let n=e?t||Mt:Object.assign({},Mt,t),i=e?r||Tt:Object.assign({},Tt,r);return function(o){let s="default";return Number.isInteger(+o)?s=Object.prototype.hasOwnProperty.call(n,o)?o:s:s=Object.prototype.hasOwnProperty.call(i,o.toLowerCase())?i[o.toLowerCase()]:s,[n[s],s]}}});var Me=g((tu,Pt)=>{"use strict";var A=e=>e,fe={default:A,60:A,50:A,40:A,30:A,20:A,10:A,message:A,greyMessage:A,property:A},{createColors:jt}=Oe(),bi=ue(),Q=jt({useColor:!0}),{white:ve,bgRed:wi,red:_i,yellow:Li,green:Ei,blue:Oi,gray:Ce,cyan:At,magenta:qt}=Q,X={default:ve,60:wi,50:_i,40:Li,30:Ei,20:Oi,10:Ce,message:At,greyMessage:Ce,property:qt};function Si(e){return e.reduce(function(t,[r,n]){return t[r]=typeof Q[n]=="function"?Q[n]:ve,t},{default:ve,message:At,greyMessage:Ce,property:qt})}function xe(e){return function(t,r,{customLevels:n,customLevelNames:i}={}){let[o,s]=bi(e,n,i)(t);return Object.prototype.hasOwnProperty.call(r,s)?r[s](o):r.default(o)}}function Bi(e){let t=xe(e),r=function(n,i){return t(n,fe,i)};return r.message=fe.message,r.greyMessage=fe.greyMessage,r.property=fe.property,r.colors=jt({useColor:!1}),r}function vi(e){let t=xe(e),r=function(n,i){return t(n,X,i)};return r.message=X.message,r.property=X.property,r.greyMessage=X.greyMessage,r.colors=Q,r}function Ci(e,t){let r=Si(e),n=t?r:Object.assign({},X,r),i=xe(t),o=function(s,u){return i(s,n,u)};return o.colors=Q,o.message=o.message||n.message,o.property=o.property||n.property,o.greyMessage=o.greyMessage||n.greyMessage,o}Pt.exports=function(t=!1,r,n){return t&&r!==void 0?Ci(r,n):t?vi(n):Bi(n)}});var Nt=g((ru,Te)=>{"use strict";if(typeof SharedArrayBuffer<"u"&&typeof Atomics<"u"){let t=function(r){if((r>0&&r<1/0)===!1)throw typeof r!="number"&&typeof r!="bigint"?TypeError("sleep: ms must be a number"):RangeError("sleep: ms must be a number that is greater than 0 but less than Infinity");Atomics.wait(e,0,0,Number(r))},e=new Int32Array(new SharedArrayBuffer(4));Te.exports=t}else{let e=function(t){if((t>0&&t<1/0)===!1)throw typeof t!="number"&&typeof t!="bigint"?TypeError("sleep: ms must be a number"):RangeError("sleep: ms must be a number that is greater than 0 but less than Infinity");let n=Date.now()+Number(t);for(;n>Date.now(););};Te.exports=e}});var Gt=g((nu,kt)=>{"use strict";var E=x("fs"),xi=x("events"),Mi=x("util").inherits,Ft=x("path"),je=Nt(),Ti=x("assert"),ce=100,le=Buffer.allocUnsafe(0),Di=16*1024,Rt="buffer",It="utf8",[ji,Ai]=(process.versions.node||"0.0").split(".").map(Number),qi=ji>=22&&Ai>=7;function Wt(e,t){t._opening=!0,t._writing=!0,t._asyncDrainScheduled=!1;function r(o,s){if(o){t._reopening=!1,t._writing=!1,t._opening=!1,t.sync?process.nextTick(()=>{t.listenerCount("error")>0&&t.emit("error",o)}):t.emit("error",o);return}let u=t._reopening;t.fd=s,t.file=e,t._reopening=!1,t._opening=!1,t._writing=!1,t.sync?process.nextTick(()=>t.emit("ready")):t.emit("ready"),!t.destroyed&&(!t._writing&&t._len>t.minLength||t._flushPending?t._actualWrite():u&&process.nextTick(()=>t.emit("drain")))}let n=t.append?"a":"w",i=t.mode;if(t.sync)try{t.mkdir&&E.mkdirSync(Ft.dirname(e),{recursive:!0});let o=E.openSync(e,n,i);r(null,o)}catch(o){throw r(o),o}else t.mkdir?E.mkdir(Ft.dirname(e),{recursive:!0},o=>{if(o)return r(o);E.open(e,n,i,r)}):E.open(e,n,i,r)}function M(e){if(!(this instanceof M))return new M(e);let{fd:t,dest:r,minLength:n,maxLength:i,maxWrite:o,periodicFlush:s,sync:u,append:c=!0,mkdir:f,retryEAGAIN:l,fsync:a,contentMode:d,mode:b}=e||{};t=t||r,this._len=0,this.fd=-1,this._bufs=[],this._lens=[],this._writing=!1,this._ending=!1,this._reopening=!1,this._asyncDrainScheduled=!1,this._flushPending=!1,this._hwm=Math.max(n||0,16387),this.file=null,this.destroyed=!1,this.minLength=n||0,this.maxLength=i||0,this.maxWrite=o||Di,this._periodicFlush=s||0,this._periodicFlushTimer=void 0,this.sync=u||!1,this.writable=!0,this._fsync=a||!1,this.append=c||!1,this.mode=b,this.retryEAGAIN=l||(()=>!0),this.mkdir=f||!1;let S,_;if(d===Rt)this._writingBuf=le,this.write=Fi,this.flush=Ii,this.flushSync=Ki,this._actualWrite=ki,S=()=>E.writeSync(this.fd,this._writingBuf),_=()=>E.write(this.fd,this._writingBuf,this.release);else if(d===void 0||d===It)this._writingBuf="",this.write=Ni,this.flush=Ri,this.flushSync=Wi,this._actualWrite=$i,S=()=>Buffer.isBuffer(this._writingBuf)?E.writeSync(this.fd,this._writingBuf):E.writeSync(this.fd,this._writingBuf,"utf8"),_=()=>Buffer.isBuffer(this._writingBuf)?E.write(this.fd,this._writingBuf,this.release):E.write(this.fd,this._writingBuf,"utf8",this.release);else throw new Error(`SonicBoom supports "${It}" and "${Rt}", but passed ${d}`);if(typeof t=="number")this.fd=t,process.nextTick(()=>this.emit("ready"));else if(typeof t=="string")Wt(t,this);else throw new Error("SonicBoom supports only file descriptors and files");if(this.minLength>=this.maxWrite)throw new Error(`minLength should be smaller than maxWrite (${this.maxWrite})`);this.release=(p,w)=>{if(p){if((p.code==="EAGAIN"||p.code==="EBUSY")&&this.retryEAGAIN(p,this._writingBuf.length,this._len-this._writingBuf.length))if(this.sync)try{je(ce),this.release(void 0,0)}catch(B){this.release(B)}else setTimeout(_,ce);else this._writing=!1,this.emit("error",p);return}this.emit("write",w);let L=De(this._writingBuf,this._len,w);if(this._len=L.len,this._writingBuf=L.writingBuf,this._writingBuf.length){if(!this.sync){_();return}try{do{let B=S(),v=De(this._writingBuf,this._len,B);this._len=v.len,this._writingBuf=v.writingBuf}while(this._writingBuf.length)}catch(B){this.release(B);return}}this._fsync&&E.fsyncSync(this.fd);let O=this._len;this._reopening?(this._writing=!1,this._reopening=!1,this.reopen()):O>this.minLength?this._actualWrite():this._ending?O>0?this._actualWrite():(this._writing=!1,ae(this)):(this._writing=!1,this.sync?this._asyncDrainScheduled||(this._asyncDrainScheduled=!0,process.nextTick(Pi,this)):this.emit("drain"))},this.on("newListener",function(p){p==="drain"&&(this._asyncDrainScheduled=!1)}),this._periodicFlush!==0&&(this._periodicFlushTimer=setInterval(()=>this.flush(null),this._periodicFlush),this._periodicFlushTimer.unref())}function De(e,t,r){return typeof e=="string"&&(e=Buffer.from(e)),t=Math.max(t-r,0),e=e.subarray(r),{writingBuf:e,len:t}}function Pi(e){e.listenerCount("drain")>0&&(e._asyncDrainScheduled=!1,e.emit("drain"))}Mi(M,xi);function Kt(e,t){return e.length===0?le:e.length===1?e[0]:Buffer.concat(e,t)}function Ni(e){if(this.destroyed)throw new Error("SonicBoom destroyed");e=""+e;let t=Buffer.byteLength(e),r=this._len+t,n=this._bufs;return this.maxLength&&r>this.maxLength?(this.emit("drop",e),this._len<this._hwm):(n.length===0||Buffer.byteLength(n[n.length-1])+t>this.maxWrite?n.push(e):n[n.length-1]+=e,this._len=r,!this._writing&&this._len>=this.minLength&&this._actualWrite(),this._len<this._hwm)}function Fi(e){if(this.destroyed)throw new Error("SonicBoom destroyed");let t=this._len+e.length,r=this._bufs,n=this._lens;return this.maxLength&&t>this.maxLength?(this.emit("drop",e),this._len<this._hwm):(r.length===0||n[n.length-1]+e.length>this.maxWrite?(r.push([e]),n.push(e.length)):(r[r.length-1].push(e),n[n.length-1]+=e.length),this._len=t,!this._writing&&this._len>=this.minLength&&this._actualWrite(),this._len<this._hwm)}function $t(e){this._flushPending=!0;let t=()=>{if(this._fsync)this._flushPending=!1,e();else try{E.fsync(this.fd,n=>{this._flushPending=!1,e(n)})}catch(n){e(n)}this.off("error",r)},r=n=>{this._flushPending=!1,e(n),this.off("drain",t)};this.once("drain",t),this.once("error",r)}function Ri(e){if(e!=null&&typeof e!="function")throw new Error("flush cb must be a function");if(this.destroyed){let t=new Error("SonicBoom destroyed");if(e){e(t);return}throw t}if(this.minLength<=0){e?.();return}e&&$t.call(this,e),!this._writing&&(this._bufs.length===0&&this._bufs.push(""),this._actualWrite())}function Ii(e){if(e!=null&&typeof e!="function")throw new Error("flush cb must be a function");if(this.destroyed){let t=new Error("SonicBoom destroyed");if(e){e(t);return}throw t}if(this.minLength<=0){e?.();return}e&&$t.call(this,e),!this._writing&&(this._bufs.length===0&&(this._bufs.push([]),this._lens.push(0)),this._actualWrite())}M.prototype.reopen=function(e){if(this.destroyed)throw new Error("SonicBoom destroyed");if(this._opening){this.once("ready",()=>{this.reopen(e)});return}if(this._ending)return;if(!this.file)throw new Error("Unable to reopen a file descriptor, you must pass a file to SonicBoom");if(e&&(this.file=e),this._reopening=!0,this._writing)return;let t=this.fd;this.once("ready",()=>{t!==this.fd&&E.close(t,r=>{if(r)return this.emit("error",r)})}),Wt(this.file,this)};M.prototype.end=function(){if(this.destroyed)throw new Error("SonicBoom destroyed");if(this._opening){this.once("ready",()=>{this.end()});return}this._ending||(this._ending=!0,!this._writing&&(this._len>0&&this.fd>=0?this._actualWrite():ae(this)))};function Wi(){if(this.destroyed)throw new Error("SonicBoom destroyed");if(this.fd<0)throw new Error("sonic boom is not ready yet");!this._writing&&this._writingBuf.length>0&&(this._bufs.unshift(this._writingBuf),this._writingBuf="");let e="";for(;this._bufs.length||e.length;){e.length<=0&&(e=this._bufs[0]);try{let t=Buffer.isBuffer(e)?E.writeSync(this.fd,e):E.writeSync(this.fd,e,"utf8"),r=De(e,this._len,t);e=r.writingBuf,this._len=r.len,e.length<=0&&this._bufs.shift()}catch(t){if((t.code==="EAGAIN"||t.code==="EBUSY")&&!this.retryEAGAIN(t,e.length,this._len-e.length))throw t;je(ce)}}try{E.fsyncSync(this.fd)}catch{}}function Ki(){if(this.destroyed)throw new Error("SonicBoom destroyed");if(this.fd<0)throw new Error("sonic boom is not ready yet");!this._writing&&this._writingBuf.length>0&&(this._bufs.unshift([this._writingBuf]),this._writingBuf=le);let e=le;for(;this._bufs.length||e.length;){e.length<=0&&(e=Kt(this._bufs[0],this._lens[0]));try{let t=E.writeSync(this.fd,e);e=e.subarray(t),this._len=Math.max(this._len-t,0),e.length<=0&&(this._bufs.shift(),this._lens.shift())}catch(t){if((t.code==="EAGAIN"||t.code==="EBUSY")&&!this.retryEAGAIN(t,e.length,this._len-e.length))throw t;je(ce)}}}M.prototype.destroy=function(){this.destroyed||ae(this)};function $i(){let e=this.release;if(this._writing=!0,this._writingBuf=this._writingBuf.length?this._writingBuf:this._bufs.shift()||"",this.sync)try{let t=Buffer.isBuffer(this._writingBuf)?E.writeSync(this.fd,this._writingBuf):E.writeSync(this.fd,this._writingBuf,"utf8");e(null,t)}catch(t){e(t)}else E.write(this.fd,this._writingBuf,e)}function ki(){let e=this.release;if(this._writing=!0,this._writingBuf=this._writingBuf.length?this._writingBuf:Kt(this._bufs.shift(),this._lens.shift()),this.sync)try{let t=E.writeSync(this.fd,this._writingBuf);e(null,t)}catch(t){e(t)}else qi&&(this._writingBuf=Buffer.from(this._writingBuf)),E.write(this.fd,this._writingBuf,e)}function ae(e){if(e.fd===-1){e.once("ready",ae.bind(null,e));return}e._periodicFlushTimer!==void 0&&clearInterval(e._periodicFlushTimer),e.destroyed=!0,e._bufs=[],e._lens=[],Ti(typeof e.fd=="number",`sonic.fd must be a number, got ${typeof e.fd}`);try{E.fsync(e.fd,t)}catch{}function t(){e.fd!==1&&e.fd!==2?E.close(e.fd,r):r()}function r(n){if(n){e.emit("error",n);return}e._ending&&!e._writing&&e.emit("finish"),e.emit("close")}}M.SonicBoom=M;M.default=M;kt.exports=M});var Ae=g((iu,zt)=>{"use strict";zt.exports=function(){}});var Zt=g((ou,Jt)=>{"use strict";var T={exit:[],beforeExit:[]},Ut={exit:Ui,beforeExit:Yi},G;function Gi(){G===void 0&&(G=new FinalizationRegistry(Hi))}function zi(e){T[e].length>0||process.on(e,Ut[e])}function Yt(e){T[e].length>0||(process.removeListener(e,Ut[e]),T.exit.length===0&&T.beforeExit.length===0&&(G=void 0))}function Ui(){Ht("exit")}function Yi(){Ht("beforeExit")}function Ht(e){for(let t of T[e]){let r=t.deref(),n=t.fn;r!==void 0&&n(r,e)}T[e]=[]}function Hi(e){for(let t of["exit","beforeExit"]){let r=T[t].indexOf(e);T[t].splice(r,r+1),Yt(t)}}function Vt(e,t,r){if(t===void 0)throw new Error("the object can't be undefined");zi(e);let n=new WeakRef(t);n.fn=r,Gi(),G.register(t,n),T[e].push(n)}function Vi(e,t){Vt("exit",e,t)}function Ji(e,t){Vt("beforeExit",e,t)}function Zi(e){if(G!==void 0){G.unregister(e);for(let t of["exit","beforeExit"])T[t]=T[t].filter(r=>{let n=r.deref();return n&&n!==e}),Yt(t)}}Jt.exports={register:Vi,registerBeforeExit:Ji,unregister:Zi}});var Qt=g((su,Xt)=>{"use strict";Xt.exports=eo;var{isMainThread:Xi}=x("node:worker_threads"),Qi=Gt(),he=Ae();function eo(e){let t=new Qi(e);return t.on("error",r),!e.sync&&Xi&&to(t),t;function r(n){if(n.code==="EPIPE"){t.write=he,t.end=he,t.flushSync=he,t.destroy=he;return}t.removeListener("error",r)}}function to(e){if(global.WeakRef&&global.WeakMap&&global.FinalizationRegistry){let t=Zt();t.register(e,ro),e.on("close",function(){t.unregister(e)})}}function ro(e,t){e.destroyed||(t==="beforeExit"?(e.flush(),e.on("drain",function(){e.end()})):e.flushSync())}});var de=g((uu,er)=>{"use strict";er.exports=no;function no(e){return e instanceof Date&&!Number.isNaN(e.getTime())}});var qe=g((fu,tr)=>{"use strict";tr.exports=oo;var io=de();function oo(e){let t=new Date(e);return io(t)||(t=new Date(+e)),t}});var ye=g((cu,rr)=>{"use strict";rr.exports=so;function so(e){let t=[],r=!1,n="";for(let i=0;i<e.length;i++){let o=e.charAt(i);if(o==="\\"){r=!0;continue}if(r){r=!1,n+=o;continue}if(o==="."){t.push(n),n="";continue}n+=o}return n.length&&t.push(n),t}});var z=g((lu,nr)=>{"use strict";nr.exports=fo;var uo=ye();function fo(e,t){let r=Array.isArray(t)?t:uo(t);for(let n of r){if(!Object.prototype.hasOwnProperty.call(e,n))return;e=e[n]}return e}});var Pe=g((au,ir)=>{"use strict";ir.exports=ao;var co=z(),lo=ye();function ao(e,t){let r=lo(t),n=r.pop();e=co(e,r),e!==null&&typeof e=="object"&&Object.prototype.hasOwnProperty.call(e,n)&&delete e[n]}});var lr=g(ge=>{"use strict";var ho=Function.prototype.toString,yo=Object.prototype.toString;function sr(e){if(!e)return Object.create(null);let t=e.constructor;if(t===Object)return e===Object.prototype?{}:Object.create(e);if(t&&~ho.call(t).indexOf("[native code]"))try{return new t}catch{}return Object.create(e)}function po(e){let t=e[Symbol.toStringTag];if(t)return t;let r=yo.call(e);return r.substring(8,r.length-1)}var{hasOwnProperty:go,propertyIsEnumerable:mo}=Object.prototype;function or(e,t,r,n){let i=Object.getOwnPropertyDescriptor(e,r)||{configurable:!0,enumerable:!0,value:e[r],writable:!0},o=i.get||i.set?i:{configurable:i.configurable,enumerable:i.enumerable,value:n.copier(i.value,n),writable:i.writable};try{Object.defineProperty(t,r,o)}catch{t[r]=o.get?o.get():o.value}}function pe(e,t,r){let n=Object.getOwnPropertyNames(e);for(let o=0;o<n.length;++o)or(e,t,n[o],r);let i=Object.getOwnPropertySymbols(e);for(let o=0;o<i.length;++o)or(e,t,i[o],r);return t}function bo(e,t){let r=new t.Constructor;t.cache.set(e,r);for(let n=0;n<e.length;++n)r[n]=t.copier(e[n],t);return r}function wo(e,t){let r=new t.Constructor;return t.cache.set(e,r),pe(e,r,t)}function ur(e,t){return e.slice(0)}function _o(e,t){return e.slice(0,e.size,e.type)}function Lo(e,t){return new t.Constructor(ur(e.buffer))}function Eo(e,t){return new t.Constructor(e.getTime())}function fr(e,t){let r=new t.Constructor;return t.cache.set(e,r),e.forEach((n,i)=>{r.set(i,t.copier(n,t))}),r}function Oo(e,t){return pe(e,fr(e,t),t)}function So(e,t){let r=sr(t.prototype);t.cache.set(e,r);for(let i in e)go.call(e,i)&&(r[i]=t.copier(e[i],t));let n=Object.getOwnPropertySymbols(e);for(let i=0;i<n.length;++i){let o=n[i];mo.call(e,o)&&(r[o]=t.copier(e[o],t))}return r}function Bo(e,t){let r=sr(t.prototype);return t.cache.set(e,r),pe(e,r,t)}function Ne(e,t){return new t.Constructor(e.valueOf())}function vo(e,t){let r=new t.Constructor(e.source,e.flags);return r.lastIndex=e.lastIndex,r}function U(e,t){return e}function cr(e,t){let r=new t.Constructor;return t.cache.set(e,r),e.forEach(n=>{r.add(t.copier(n,t))}),r}function Co(e,t){return pe(e,cr(e,t),t)}function xo(){return new WeakMap}function Mo({createCache:e,methods:t,strict:r}){let n={array:r?wo:bo,arrayBuffer:ur,asyncGenerator:U,blob:_o,dataView:Lo,date:Eo,error:U,generator:U,map:r?Oo:fr,object:r?Bo:So,regExp:vo,set:r?Co:cr},i=t?Object.assign(n,t):n,o=To(i),s=e||xo;if(!o.Object||!o.Array)throw new Error("An object and array copier must be provided.");return{createCache:s,copiers:o,methods:i,strict:!!r}}function To(e){return{Arguments:e.object,Array:e.array,ArrayBuffer:e.arrayBuffer,AsyncGenerator:e.asyncGenerator,Blob:e.blob,Boolean:Ne,DataView:e.dataView,Date:e.date,Error:e.error,Float32Array:e.arrayBuffer,Float64Array:e.arrayBuffer,Generator:e.generator,Int8Array:e.arrayBuffer,Int16Array:e.arrayBuffer,Int32Array:e.arrayBuffer,Map:e.map,Number:Ne,Object:e.object,Promise:U,RegExp:e.regExp,Set:e.set,String:Ne,WeakMap:U,WeakSet:U,Uint8Array:e.arrayBuffer,Uint8ClampedArray:e.arrayBuffer,Uint16Array:e.arrayBuffer,Uint32Array:e.arrayBuffer,Uint64Array:e.arrayBuffer}}function Fe(e={}){let{createCache:t,copiers:r}=Mo(e),{Array:n,Object:i}=r;function o(s,u){if(u.prototype=u.Constructor=void 0,!s||typeof s!="object")return s;if(u.cache.has(s))return u.cache.get(s);if(u.prototype=Object.getPrototypeOf(s),u.Constructor=u.prototype&&u.prototype.constructor,!u.Constructor||u.Constructor===Object)return i(s,u);if(Array.isArray(s))return n(s,u);let c=r[po(s)];return c?c(s,u):typeof s.then=="function"?s:i(s,u)}return function(u){return o(u,{Constructor:void 0,cache:t(),copier:o,prototype:void 0})}}var Do=Fe({strict:!0}),jo=Fe();ge.copy=jo;ge.copyStrict=Do;ge.createCopier=Fe});var Re=g((du,ar)=>{"use strict";ar.exports=No;var{createCopier:Ao}=lr(),qo=Ao({}),Po=Pe();function No({log:e,context:t}){let{ignoreKeys:r,includeKeys:n}=t,i=qo(e);if(n){let o={};return n.forEach(s=>{o[s]=i[s]}),o}return r.forEach(o=>{Po(i,o)}),i}});var dr=g((Ie,hr)=>{"use strict";function Y(e){"@babel/helpers - typeof";return typeof Symbol=="function"&&typeof Symbol.iterator=="symbol"?Y=function(r){return typeof r}:Y=function(r){return r&&typeof Symbol=="function"&&r.constructor===Symbol&&r!==Symbol.prototype?"symbol":typeof r},Y(e)}(function(e){var t=arguments,r=(function(){var c=/d{1,4}|D{3,4}|m{1,4}|yy(?:yy)?|([HhMsTt])\1?|W{1,2}|[LlopSZN]|"[^"]*"|'[^']*'/g,f=/\b(?:[PMCEA][SDP]T|(?:Pacific|Mountain|Central|Eastern|Atlantic) (?:Standard|Daylight|Prevailing) Time|(?:GMT|UTC)(?:[-+]\d{4})?)\b/g,l=/[^-+\dA-Z]/g;return function(a,d,b,S){if(t.length===1&&u(a)==="string"&&!/\d/.test(a)&&(d=a,a=void 0),a=a||a===0?a:new Date,a instanceof Date||(a=new Date(a)),isNaN(a))throw TypeError("Invalid date");d=String(r.masks[d]||d||r.masks.default);var _=d.slice(0,4);(_==="UTC:"||_==="GMT:")&&(d=d.slice(4),b=!0,_==="GMT:"&&(S=!0));var p=function(){return b?"getUTC":"get"},w=function(){return a[p()+"Date"]()},L=function(){return a[p()+"Day"]()},O=function(){return a[p()+"Month"]()},B=function(){return a[p()+"FullYear"]()},v=function(){return a[p()+"Hours"]()},I=function(){return a[p()+"Minutes"]()},k=function(){return a[p()+"Seconds"]()},W=function(){return a[p()+"Milliseconds"]()},D=function(){return b?0:a.getTimezoneOffset()},j=function(){return o(a)},P=function(){return s(a)},C={d:function(){return w()},dd:function(){return n(w())},ddd:function(){return r.i18n.dayNames[L()]},DDD:function(){return i({y:B(),m:O(),d:w(),_:p(),dayName:r.i18n.dayNames[L()],short:!0})},dddd:function(){return r.i18n.dayNames[L()+7]},DDDD:function(){return i({y:B(),m:O(),d:w(),_:p(),dayName:r.i18n.dayNames[L()+7]})},m:function(){return O()+1},mm:function(){return n(O()+1)},mmm:function(){return r.i18n.monthNames[O()]},mmmm:function(){return r.i18n.monthNames[O()+12]},yy:function(){return String(B()).slice(2)},yyyy:function(){return n(B(),4)},h:function(){return v()%12||12},hh:function(){return n(v()%12||12)},H:function(){return v()},HH:function(){return n(v())},M:function(){return I()},MM:function(){return n(I())},s:function(){return k()},ss:function(){return n(k())},l:function(){return n(W(),3)},L:function(){return n(Math.floor(W()/10))},t:function(){return v()<12?r.i18n.timeNames[0]:r.i18n.timeNames[1]},tt:function(){return v()<12?r.i18n.timeNames[2]:r.i18n.timeNames[3]},T:function(){return v()<12?r.i18n.timeNames[4]:r.i18n.timeNames[5]},TT:function(){return v()<12?r.i18n.timeNames[6]:r.i18n.timeNames[7]},Z:function(){return S?"GMT":b?"UTC":(String(a).match(f)||[""]).pop().replace(l,"").replace(/GMT\+0000/g,"UTC")},o:function(){return(D()>0?"-":"+")+n(Math.floor(Math.abs(D())/60)*100+Math.abs(D())%60,4)},p:function(){return(D()>0?"-":"+")+n(Math.floor(Math.abs(D())/60),2)+":"+n(Math.floor(Math.abs(D())%60),2)},S:function(){return["th","st","nd","rd"][w()%10>3?0:(w()%100-w()%10!=10)*w()%10]},W:function(){return j()},WW:function(){return n(j())},N:function(){return P()}};return d.replace(c,function(h){return h in C?C[h]():h.slice(1,h.length-1)})}})();r.masks={default:"ddd mmm dd yyyy HH:MM:ss",shortDate:"m/d/yy",paddedShortDate:"mm/dd/yyyy",mediumDate:"mmm d, yyyy",longDate:"mmmm d, yyyy",fullDate:"dddd, mmmm d, yyyy",shortTime:"h:MM TT",mediumTime:"h:MM:ss TT",longTime:"h:MM:ss TT Z",isoDate:"yyyy-mm-dd",isoTime:"HH:MM:ss",isoDateTime:"yyyy-mm-dd'T'HH:MM:sso",isoUtcDateTime:"UTC:yyyy-mm-dd'T'HH:MM:ss'Z'",expiresHeaderFormat:"ddd, dd mmm yyyy HH:MM:ss Z"},r.i18n={dayNames:["Sun","Mon","Tue","Wed","Thu","Fri","Sat","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],monthNames:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","January","February","March","April","May","June","July","August","September","October","November","December"],timeNames:["a","p","am","pm","A","P","AM","PM"]};var n=function(f,l){for(f=String(f),l=l||2;f.length<l;)f="0"+f;return f},i=function(f){var l=f.y,a=f.m,d=f.d,b=f._,S=f.dayName,_=f.short,p=_===void 0?!1:_,w=new Date,L=new Date;L.setDate(L[b+"Date"]()-1);var O=new Date;O.setDate(O[b+"Date"]()+1);var B=function(){return w[b+"Date"]()},v=function(){return w[b+"Month"]()},I=function(){return w[b+"FullYear"]()},k=function(){return L[b+"Date"]()},W=function(){return L[b+"Month"]()},D=function(){return L[b+"FullYear"]()},j=function(){return O[b+"Date"]()},P=function(){return O[b+"Month"]()},C=function(){return O[b+"FullYear"]()};return I()===l&&v()===a&&B()===d?p?"Tdy":"Today":D()===l&&W()===a&&k()===d?p?"Ysd":"Yesterday":C()===l&&P()===a&&j()===d?p?"Tmw":"Tomorrow":S},o=function(f){var l=new Date(f.getFullYear(),f.getMonth(),f.getDate());l.setDate(l.getDate()-(l.getDay()+6)%7+3);var a=new Date(l.getFullYear(),0,4);a.setDate(a.getDate()-(a.getDay()+6)%7+3);var d=l.getTimezoneOffset()-a.getTimezoneOffset();l.setHours(l.getHours()-d);var b=(l-a)/(864e5*7);return 1+Math.floor(b)},s=function(f){var l=f.getDay();return l===0&&(l=7),l},u=function(f){return f===null?"null":f===void 0?"undefined":Y(f)!=="object"?Y(f):Array.isArray(f)?"array":{}.toString.call(f).slice(8,-1).toLowerCase()};typeof define=="function"&&define.amd?define(function(){return r}):(typeof Ie>"u"?"undefined":Y(Ie))==="object"?hr.exports=r:e.dateFormat=r})(void 0)});var We=g((yu,yr)=>{"use strict";yr.exports=Ko;var{DATE_FORMAT:Fo,DATE_FORMAT_SIMPLE:Ro}=q(),ee=dr(),Io=qe(),Wo=de();function Ko(e,t=!1){if(t===!1)return e;let r=Io(e);if(!Wo(r))return e;if(t===!0)return ee(r,Ro);let n=t.toUpperCase();if(n==="SYS:STANDARD")return ee(r,Fo);let i=n.substr(0,4);return i==="SYS:"||i==="UTC:"?i==="UTC:"?ee(r,t):ee(r,t.slice(4)):ee(r,`UTC:${t}`)}});var Ke=g((pu,pr)=>{"use strict";pr.exports=$o;function $o(e){return e?typeof e=="string"?e.split(",").reduce((t,r,n)=>{let[i,o=n]=r.split(":");return t[i.toLowerCase()]=o,t},{}):Object.prototype.toString.call(e)==="[object Object]"?Object.keys(e).reduce((t,r)=>(t[r.toLowerCase()]=e[r],t),{}):{}:{}}});var $e=g((gu,gr)=>{"use strict";gr.exports=ko;function ko(e){return e?typeof e=="string"?e.split(",").reduce((t,r,n)=>{let[i,o=n]=r.split(":");return t[o]=i.toUpperCase(),t},{default:"USERLVL"}):Object.prototype.toString.call(e)==="[object Object]"?Object.keys(e).reduce((t,r)=>(t[e[r]]=r.toUpperCase(),t),{default:"USERLVL"}):{}:{}}});var ke=g((mu,mr)=>{"use strict";mr.exports=zo;var Go=z();function zo(e,t){return e=e.replace(/{if (.*?)}(.*?){end}/g,r),e=e.replace(/{if (.*?)}/g,""),e=e.replace(/{end}/g,""),e.replace(/\s+/g," ").trim();function r(n,i,o){let s=Go(t,i);return s&&o.includes(i)?o.replace(new RegExp("{"+i+"}","g"),s):""}}});var me=g((bu,br)=>{"use strict";br.exports=Uo;function Uo(e){return Object.prototype.toString.apply(e)==="[object Object]"}});var te=g((wu,wr)=>{"use strict";wr.exports=Yo;function Yo({input:e,ident:t="    ",eol:r=`
-`}){let n=e.split(/\r?\n/);for(let i=1;i<n.length;i+=1)n[i]=t+n[i];return n.join(r)}});var Or=g((_u,Er)=>{"use strict";Er.exports=Zo;var{LEVEL_NAMES:_r}=q(),Lr=Me(),Ho=$e(),Vo=Ke(),Jo=ue();function Zo(e){let t=e.crlf?`\r
-`:`
-`,r="    ",{customPrettifiers:n,errorLikeObjectKeys:i,hideObject:o,levelFirst:s,levelKey:u,levelLabel:c,messageFormat:f,messageKey:l,minimumLevel:a,singleLine:d,timestampKey:b,translateTime:S}=e,_=e.errorProps.split(","),p=typeof e.useOnlyCustomProps=="boolean"?e.useOnlyCustomProps:e.useOnlyCustomProps==="true",w=Ho(e.customLevels),L=Vo(e.customLevels),O=Jo(p,w,L),B;if(e.customColors)if(typeof e.customColors=="string")B=e.customColors.split(",").reduce((j,P)=>{let[C,h]=P.split(":"),J=(p?e.customLevels:L[C]!==void 0)?L[C]:_r[C],Le=J!==void 0?J:C;return j.push([Le,h]),j},[]);else if(typeof e.customColors=="object")B=Object.keys(e.customColors).reduce((j,P)=>{let[C,h]=[P,e.customColors[P]],J=(p?e.customLevels:L[C]!==void 0)?L[C]:_r[C],Le=J!==void 0?J:C;return j.push([Le,h]),j},[]);else throw new Error("options.customColors must be of type string or object.");let v={customLevels:w,customLevelNames:L};p===!0&&!e.customLevels&&(v.customLevels=void 0,v.customLevelNames=void 0);let I=e.include!==void 0?new Set(e.include.split(",")):void 0,k=!I&&e.ignore?new Set(e.ignore.split(",")):void 0,W=Lr(e.colorize,B,p),D=e.colorizeObjects?W:Lr(!1,[],!1);return{EOL:t,IDENT:r,colorizer:W,customColors:B,customLevelNames:L,customLevels:w,customPrettifiers:n,customProperties:v,errorLikeObjectKeys:i,errorProps:_,getLevelLabelData:O,hideObject:o,ignoreKeys:k,includeKeys:I,levelFirst:s,levelKey:u,levelLabel:c,messageFormat:f,messageKey:l,minimumLevel:a,objectColorizer:D,singleLine:d,timestampKey:b,translateTime:S,useOnlyCustomProps:p}}});var Mr=g((Lu,xr)=>{xr.exports=re;re.default=re;re.stable=vr;re.stableStringify=vr;var be="[...]",Sr="[Circular]",$=[],K=[];function Br(){return{depthLimit:Number.MAX_SAFE_INTEGER,edgesLimit:Number.MAX_SAFE_INTEGER}}function re(e,t,r,n){typeof n>"u"&&(n=Br()),Ge(e,"",0,[],void 0,0,n);var i;try{K.length===0?i=JSON.stringify(e,t,r):i=JSON.stringify(e,Cr(t),r)}catch{return JSON.stringify("[unable to serialize, circular reference is too complex to analyze]")}finally{for(;$.length!==0;){var o=$.pop();o.length===4?Object.defineProperty(o[0],o[1],o[3]):o[0][o[1]]=o[2]}}return i}function H(e,t,r,n){var i=Object.getOwnPropertyDescriptor(n,r);i.get!==void 0?i.configurable?(Object.defineProperty(n,r,{value:e}),$.push([n,r,t,i])):K.push([t,r,e]):(n[r]=e,$.push([n,r,t]))}function Ge(e,t,r,n,i,o,s){o+=1;var u;if(typeof e=="object"&&e!==null){for(u=0;u<n.length;u++)if(n[u]===e){H(Sr,e,t,i);return}if(typeof s.depthLimit<"u"&&o>s.depthLimit){H(be,e,t,i);return}if(typeof s.edgesLimit<"u"&&r+1>s.edgesLimit){H(be,e,t,i);return}if(n.push(e),Array.isArray(e))for(u=0;u<e.length;u++)Ge(e[u],u,u,n,e,o,s);else{var c=Object.keys(e);for(u=0;u<c.length;u++){var f=c[u];Ge(e[f],f,u,n,e,o,s)}}n.pop()}}function Xo(e,t){return e<t?-1:e>t?1:0}function vr(e,t,r,n){typeof n>"u"&&(n=Br());var i=ze(e,"",0,[],void 0,0,n)||e,o;try{K.length===0?o=JSON.stringify(i,t,r):o=JSON.stringify(i,Cr(t),r)}catch{return JSON.stringify("[unable to serialize, circular reference is too complex to analyze]")}finally{for(;$.length!==0;){var s=$.pop();s.length===4?Object.defineProperty(s[0],s[1],s[3]):s[0][s[1]]=s[2]}}return o}function ze(e,t,r,n,i,o,s){o+=1;var u;if(typeof e=="object"&&e!==null){for(u=0;u<n.length;u++)if(n[u]===e){H(Sr,e,t,i);return}try{if(typeof e.toJSON=="function")return}catch{return}if(typeof s.depthLimit<"u"&&o>s.depthLimit){H(be,e,t,i);return}if(typeof s.edgesLimit<"u"&&r+1>s.edgesLimit){H(be,e,t,i);return}if(n.push(e),Array.isArray(e))for(u=0;u<e.length;u++)ze(e[u],u,u,n,e,o,s);else{var c={},f=Object.keys(e).sort(Xo);for(u=0;u<f.length;u++){var l=f[u];ze(e[l],l,u,n,e,o,s),c[l]=e[l]}if(typeof i<"u")$.push([i,t,e]),i[t]=c;else return c}n.pop()}}function Cr(e){return e=typeof e<"u"?e:function(t,r){return r},function(t,r){if(K.length>0)for(var n=0;n<K.length;n++){var i=K[n];if(i[1]===t&&i[0]===r){r=i[2],K.splice(n,1);break}}return e.call(this,t,r)}}});var Ue=g((Eu,Tr)=>{"use strict";Tr.exports=es;var Qo=te();function es({keyName:e,lines:t,eol:r,ident:n}){let i="",o=Qo({input:t,ident:n,eol:r}),s=`${n}${e}: ${o}${r}`.split(r);for(let u=0;u<s.length;u+=1){u!==0&&(i+=r);let c=s[u];if(/^\s*"stack"/.test(c)){let f=/^(\s*"stack":)\s*(".*"),?$/.exec(c);if(f&&f.length===3){let l=/^\s*/.exec(c)[0].length+4,a=" ".repeat(l),d=f[2];i+=f[1]+r+a+JSON.parse(d).replace(/\n/g,r+a)}else i+=c}else i+=c}return i}});var we=g((Ou,Dr)=>{"use strict";Dr.exports=is;var{LOGGER_KEYS:ts}=q(),Ye=Mr(),rs=te(),ns=Ue();function is({log:e,excludeLoggerKeys:t=!0,skipKeys:r=[],context:n}){let{EOL:i,IDENT:o,customPrettifiers:s,errorLikeObjectKeys:u,objectColorizer:c,singleLine:f,colorizer:l}=n,a=[].concat(r);t===!0&&Array.prototype.push.apply(a,ts);let d="",{plain:b,errors:S}=Object.entries(e).reduce(({plain:_,errors:p},[w,L])=>{if(a.includes(w)===!1){let O=typeof s[w]=="function"?s[w](L,w,e,{colors:l.colors}):L;u.includes(w)?p[w]=O:_[w]=O}return{plain:_,errors:p}},{plain:{},errors:{}});return f?(Object.keys(b).length>0&&(d+=c.greyMessage(Ye(b))),d+=i,d=d.replace(/\\\\/gi,"\\")):Object.entries(b).forEach(([_,p])=>{let w=typeof s[_]=="function"?p:Ye(p,null,2);if(w===void 0)return;w=w.replace(/\\\\/gi,"\\");let L=rs({input:w,ident:o,eol:i});d+=`${o}${c.property(_)}:${L.startsWith(i)?"":" "}${L}${i}`}),Object.entries(S).forEach(([_,p])=>{let w=typeof s[_]=="function"?p:Ye(p,null,2);w!==void 0&&(d+=ns({keyName:_,lines:w,eol:i,ident:o}))}),d}});var He=g((Su,jr)=>{"use strict";jr.exports=cs;var{LOGGER_KEYS:os}=q(),ss=me(),us=te(),fs=we();function cs({log:e,context:t}){let{EOL:r,IDENT:n,errorProps:i,messageKey:o}=t,s=e.stack,u=us({input:s,ident:n,eol:r}),c=`${n}${u}${r}`;if(i.length>0){let f=os.concat(o,"type","stack"),l;i[0]==="*"?l=Object.keys(e).filter(a=>f.includes(a)===!1):l=i.filter(a=>f.includes(a)===!1);for(let a=0;a<l.length;a+=1){let d=l[a];if(d in e){if(ss(e[d])){let b=fs({log:e[d],excludeLoggerKeys:!1,context:{...t,IDENT:n+n}});c=`${c}${n}${d}: {${r}${b}${n}}${r}`;continue}c=`${c}${n}${d}: ${e[d]}${r}`}}}return c}});var Ve=g((Bu,Ar)=>{"use strict";Ar.exports=as;var ls=z();function as({log:e,context:t}){let{colorizer:r,customLevels:n,customLevelNames:i,levelKey:o,getLevelLabelData:s}=t,u=t.customPrettifiers?.level,c=ls(e,o);if(c===void 0)return;let f=r(c,{customLevels:n,customLevelNames:i});if(u){let[l]=s(c);return u(c,o,e,{label:l,labelColorized:f,colors:r.colors})}return f}});var Je=g((vu,Pr)=>{"use strict";Pr.exports=ys;var{LEVELS:hs}=q(),qr=z(),ds=ke();function ys({log:e,context:t}){let{colorizer:r,customLevels:n,levelKey:i,levelLabel:o,messageFormat:s,messageKey:u,useOnlyCustomProps:c}=t;if(s&&typeof s=="string"){let f=ds(s,e),l=String(f).replace(/{([^{}]+)}/g,function(a,d){let b;if(d===o&&(b=qr(e,i))!==void 0)return(c?n===void 0:n[b]===void 0)?hs[b]:n[b];let S=qr(e,d);return S!==void 0?S:""});return r.message(l)}if(s&&typeof s=="function"){let f=s(e,u,o,{colors:r.colors});return r.message(f)}if(u in e&&!(typeof e[u]!="string"&&typeof e[u]!="number"&&typeof e[u]!="boolean"))return r.message(e[u])}});var Ze=g((Cu,Nr)=>{"use strict";Nr.exports=ps;function ps({log:e,context:t}){let{customPrettifiers:r,colorizer:n}=t,i="";if(e.name||e.pid||e.hostname){if(i+="(",e.name&&(i+=r.name?r.name(e.name,"name",e,{colors:n.colors}):e.name),e.pid){let o=r.pid?r.pid(e.pid,"pid",e,{colors:n.colors}):e.pid;e.name&&e.pid?i+="/"+o:i+=o}if(e.hostname){let o=r.hostname?r.hostname(e.hostname,"hostname",e,{colors:n.colors}):e.hostname;i+=`${i==="("?"on":" on"} ${o}`}i+=")"}if(e.caller){let o=r.caller?r.caller(e.caller,"caller",e,{colors:n.colors}):e.caller;i+=`${i===""?"":" "}<${o}>`}if(i!=="")return i}});var Xe=g((xu,Fr)=>{"use strict";Fr.exports=ms;var gs=We();function ms({log:e,context:t}){let{timestampKey:r,translateTime:n}=t,i=t.customPrettifiers?.time,o=null;if(r in e?o=e[r]:"timestamp"in e&&(o=e.timestamp),o===null)return;let s=n?gs(o,n):o;return i?i(s):`[${s}]`}});var Ir=g((Mu,Rr)=>{"use strict";Rr.exports={buildSafeSonicBoom:Qt(),createDate:qe(),deleteLogProperty:Pe(),filterLog:Re(),formatTime:We(),getPropertyValue:z(),handleCustomLevelsNamesOpts:Ke(),handleCustomLevelsOpts:$e(),interpretConditionals:ke(),isObject:me(),isValidDate:de(),joinLinesWithIndentation:te(),noop:Ae(),parseFactoryOptions:Or(),prettifyErrorLog:He(),prettifyError:Ue(),prettifyLevel:Ve(),prettifyMessage:Je(),prettifyMetadata:Ze(),prettifyObject:we(),prettifyTime:Xe(),splitPropertyKey:ye(),getLevelLabelData:ue()}});var Gr=g((Tu,V)=>{"use strict";var bs=typeof Buffer<"u",Wr=/"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/,Kr=/"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;function $r(e,t,r){r==null&&t!==null&&typeof t=="object"&&(r=t,t=void 0),bs&&Buffer.isBuffer(e)&&(e=e.toString()),e&&e.charCodeAt(0)===65279&&(e=e.slice(1));let n=JSON.parse(e,t);if(n===null||typeof n!="object")return n;let i=r&&r.protoAction||"error",o=r&&r.constructorAction||"error";if(i==="ignore"&&o==="ignore")return n;if(i!=="ignore"&&o!=="ignore"){if(Wr.test(e)===!1&&Kr.test(e)===!1)return n}else if(i!=="ignore"&&o==="ignore"){if(Wr.test(e)===!1)return n}else if(Kr.test(e)===!1)return n;return kr(n,{protoAction:i,constructorAction:o,safe:r&&r.safe})}function kr(e,{protoAction:t="error",constructorAction:r="error",safe:n}={}){let i=[e];for(;i.length;){let o=i;i=[];for(let s of o){if(t!=="ignore"&&Object.prototype.hasOwnProperty.call(s,"__proto__")){if(n===!0)return null;if(t==="error")throw new SyntaxError("Object contains forbidden prototype property");delete s.__proto__}if(r!=="ignore"&&Object.prototype.hasOwnProperty.call(s,"constructor")&&s.constructor!==null&&typeof s.constructor=="object"&&Object.prototype.hasOwnProperty.call(s.constructor,"prototype")){if(n===!0)return null;if(r==="error")throw new SyntaxError("Object contains forbidden prototype property");delete s.constructor}for(let u in s){let c=s[u];c&&typeof c=="object"&&i.push(c)}}}return e}function Qe(e,t,r){let{stackTraceLimit:n}=Error;Error.stackTraceLimit=0;try{return $r(e,t,r)}finally{Error.stackTraceLimit=n}}function ws(e,t){let{stackTraceLimit:r}=Error;Error.stackTraceLimit=0;try{return $r(e,t,{safe:!0})}catch{return}finally{Error.stackTraceLimit=r}}V.exports=Qe;V.exports.default=Qe;V.exports.parse=Qe;V.exports.safeParse=ws;V.exports.scan=kr});var Yr=g((Du,Ur)=>{"use strict";Ur.exports=Ds;var _s=Gr(),zr=me(),Ls=He(),Es=Ve(),Os=Je(),Ss=Ze(),Bs=we(),vs=Xe(),Cs=Re(),{LEVELS:xs,LEVEL_KEY:Ms,LEVEL_NAMES:et}=q(),Ts=e=>{try{return{value:_s.parse(e,{protoAction:"remove"})}}catch(t){return{err:t}}};function Ds(e){let t;if(zr(e))t=e;else{let u=Ts(e);if(u.err||!zr(u.value))return e+this.EOL;t=u.value}if(this.minimumLevel){let u;this.useOnlyCustomProps?u=this.customLevels:u=this.customLevelNames[this.minimumLevel]!==void 0;let c;if(u?c=this.customLevelNames[this.minimumLevel]:c=et[this.minimumLevel],c||(c=typeof this.minimumLevel=="string"?et[this.minimumLevel]:et[xs[this.minimumLevel].toLowerCase()]),t[this.levelKey===void 0?Ms:this.levelKey]<c)return}let r=Os({log:t,context:this.context});(this.ignoreKeys||this.includeKeys)&&(t=Cs({log:t,context:this.context}));let n=Es({log:t,context:{...this.context,...this.context.customProperties}}),i=Ss({log:t,context:this.context}),o=vs({log:t,context:this.context}),s="";if(this.levelFirst&&n&&(s=`${n}`),o&&s===""?s=`${o}`:o&&(s=`${s} ${o}`),!this.levelFirst&&n&&(s.length>0?s=`${s} ${n}`:s=n),i&&(s.length>0?s=`${s} ${i}:`:s=i),s.endsWith(":")===!1&&s!==""&&(s+=":"),r!==void 0&&(s.length>0?s=`${s} ${r}`:s=r),s.length>0&&!this.singleLine&&(s+=this.EOL),t.type==="Error"&&typeof t.stack=="string"){let u=Ls({log:t,context:this.context});this.singleLine&&(s+=this.EOL),s+=u}else if(this.hideObject===!1){let u=[this.messageKey,this.levelKey,this.timestampKey].map(f=>f.replaceAll(/\\/g,"")).filter(f=>typeof t[f]=="string"||typeof t[f]=="number"||typeof t[f]=="boolean"),c=Bs({log:t,skipKeys:u,context:this.context});this.singleLine&&!/^\s$/.test(c)&&(s+=" "),s+=c}return s}});var Gs=g((ju,R)=>{var{isColorSupported:Hr}=Oe(),js=bt(),{Transform:As}=x("node:stream"),qs=Ct(),Ps=Me(),{ERROR_LIKE_KEYS:Vr,LEVEL_KEY:Ns,LEVEL_LABEL:Fs,MESSAGE_KEY:Rs,TIMESTAMP_KEY:Is}=q(),{buildSafeSonicBoom:Ws,parseFactoryOptions:Ks}=Ir(),$s=Yr(),ks={colorize:Hr,colorizeObjects:!0,crlf:!1,customColors:null,customLevels:null,customPrettifiers:{},errorLikeObjectKeys:Vr,errorProps:"",hideObject:!1,ignore:"hostname",include:void 0,levelFirst:!1,levelKey:Ns,levelLabel:Fs,messageFormat:null,messageKey:Rs,minimumLevel:void 0,outputStream:process.stdout,singleLine:!1,timestampKey:Is,translateTime:!0,useOnlyCustomProps:!0};function tt(e){let t=Ks(Object.assign({},ks,e));return $s.bind({...t,context:t})}function _e(e={}){let t=tt(e),r;return qs(function(n){n.on("message",function o(s){!s||s.code!=="PINO_CONFIG"||(Object.assign(e,{messageKey:s.config.messageKey,errorLikeObjectKeys:Array.from(new Set([...e.errorLikeObjectKeys||Vr,s.config.errorKey])),customLevels:s.config.levels.values}),t=tt(e),n.off("message",o))});let i=new As({objectMode:!0,autoDestroy:!0,transform(o,s,u){let c=t(o);u(null,c)}});return typeof e.destination=="object"&&typeof e.destination.write=="function"?r=e.destination:r=Ws({dest:e.destination||1,append:e.append,mkdir:e.mkdir,sync:e.sync}),n.on("unknown",function(o){r.write(o+`
-`)}),js(n,i,r),i},{parse:"lines",close(n,i){r.on("close",()=>{i(n)})}})}R.exports=_e;R.exports.build=_e;R.exports.PinoPretty=_e;R.exports.prettyFactory=tt;R.exports.colorizerFactory=Ps;R.exports.isColorSupported=Hr;R.exports.default=_e});export default Gs();
+import { createRequire as __bannerCrReq } from 'node:module';
+import __bannerPath from 'node:path';
+import __bannerUrl from 'node:url';
+
+globalThis.require = __bannerCrReq(import.meta.url);
+globalThis.__filename = __bannerUrl.fileURLToPath(import.meta.url);
+globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
+    
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+  get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+}) : x)(function(x) {
+  if (typeof require !== "undefined") return require.apply(this, arguments);
+  throw Error('Dynamic require of "' + x + '" is not supported');
+});
+var __commonJS = (cb, mod) => function __require2() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
+
+// ../../node_modules/.pnpm/colorette@2.0.20/node_modules/colorette/index.cjs
+var require_colorette = __commonJS({
+  "../../node_modules/.pnpm/colorette@2.0.20/node_modules/colorette/index.cjs"(exports) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    var tty = __require("tty");
+    function _interopNamespace(e) {
+      if (e && e.__esModule) return e;
+      var n = /* @__PURE__ */ Object.create(null);
+      if (e) {
+        Object.keys(e).forEach(function(k) {
+          if (k !== "default") {
+            var d = Object.getOwnPropertyDescriptor(e, k);
+            Object.defineProperty(n, k, d.get ? d : {
+              enumerable: true,
+              get: function() {
+                return e[k];
+              }
+            });
+          }
+        });
+      }
+      n["default"] = e;
+      return Object.freeze(n);
+    }
+    var tty__namespace = /* @__PURE__ */ _interopNamespace(tty);
+    var {
+      env = {},
+      argv = [],
+      platform = ""
+    } = typeof process === "undefined" ? {} : process;
+    var isDisabled = "NO_COLOR" in env || argv.includes("--no-color");
+    var isForced = "FORCE_COLOR" in env || argv.includes("--color");
+    var isWindows = platform === "win32";
+    var isDumbTerminal = env.TERM === "dumb";
+    var isCompatibleTerminal = tty__namespace && tty__namespace.isatty && tty__namespace.isatty(1) && env.TERM && !isDumbTerminal;
+    var isCI = "CI" in env && ("GITHUB_ACTIONS" in env || "GITLAB_CI" in env || "CIRCLECI" in env);
+    var isColorSupported = !isDisabled && (isForced || isWindows && !isDumbTerminal || isCompatibleTerminal || isCI);
+    var replaceClose = (index, string, close, replace, head = string.substring(0, index) + replace, tail = string.substring(index + close.length), next = tail.indexOf(close)) => head + (next < 0 ? tail : replaceClose(next, tail, close, replace));
+    var clearBleed = (index, string, open, close, replace) => index < 0 ? open + string + close : open + replaceClose(index, string, close, replace) + close;
+    var filterEmpty = (open, close, replace = open, at = open.length + 1) => (string) => string || !(string === "" || string === void 0) ? clearBleed(
+      ("" + string).indexOf(close, at),
+      string,
+      open,
+      close,
+      replace
+    ) : "";
+    var init = (open, close, replace) => filterEmpty(`\x1B[${open}m`, `\x1B[${close}m`, replace);
+    var colors = {
+      reset: init(0, 0),
+      bold: init(1, 22, "\x1B[22m\x1B[1m"),
+      dim: init(2, 22, "\x1B[22m\x1B[2m"),
+      italic: init(3, 23),
+      underline: init(4, 24),
+      inverse: init(7, 27),
+      hidden: init(8, 28),
+      strikethrough: init(9, 29),
+      black: init(30, 39),
+      red: init(31, 39),
+      green: init(32, 39),
+      yellow: init(33, 39),
+      blue: init(34, 39),
+      magenta: init(35, 39),
+      cyan: init(36, 39),
+      white: init(37, 39),
+      gray: init(90, 39),
+      bgBlack: init(40, 49),
+      bgRed: init(41, 49),
+      bgGreen: init(42, 49),
+      bgYellow: init(43, 49),
+      bgBlue: init(44, 49),
+      bgMagenta: init(45, 49),
+      bgCyan: init(46, 49),
+      bgWhite: init(47, 49),
+      blackBright: init(90, 39),
+      redBright: init(91, 39),
+      greenBright: init(92, 39),
+      yellowBright: init(93, 39),
+      blueBright: init(94, 39),
+      magentaBright: init(95, 39),
+      cyanBright: init(96, 39),
+      whiteBright: init(97, 39),
+      bgBlackBright: init(100, 49),
+      bgRedBright: init(101, 49),
+      bgGreenBright: init(102, 49),
+      bgYellowBright: init(103, 49),
+      bgBlueBright: init(104, 49),
+      bgMagentaBright: init(105, 49),
+      bgCyanBright: init(106, 49),
+      bgWhiteBright: init(107, 49)
+    };
+    var createColors = ({ useColor = isColorSupported } = {}) => useColor ? colors : Object.keys(colors).reduce(
+      (colors2, key) => ({ ...colors2, [key]: String }),
+      {}
+    );
+    var {
+      reset,
+      bold,
+      dim,
+      italic,
+      underline,
+      inverse,
+      hidden,
+      strikethrough,
+      black,
+      red,
+      green,
+      yellow,
+      blue,
+      magenta,
+      cyan,
+      white,
+      gray,
+      bgBlack,
+      bgRed,
+      bgGreen,
+      bgYellow,
+      bgBlue,
+      bgMagenta,
+      bgCyan,
+      bgWhite,
+      blackBright,
+      redBright,
+      greenBright,
+      yellowBright,
+      blueBright,
+      magentaBright,
+      cyanBright,
+      whiteBright,
+      bgBlackBright,
+      bgRedBright,
+      bgGreenBright,
+      bgYellowBright,
+      bgBlueBright,
+      bgMagentaBright,
+      bgCyanBright,
+      bgWhiteBright
+    } = createColors();
+    exports.bgBlack = bgBlack;
+    exports.bgBlackBright = bgBlackBright;
+    exports.bgBlue = bgBlue;
+    exports.bgBlueBright = bgBlueBright;
+    exports.bgCyan = bgCyan;
+    exports.bgCyanBright = bgCyanBright;
+    exports.bgGreen = bgGreen;
+    exports.bgGreenBright = bgGreenBright;
+    exports.bgMagenta = bgMagenta;
+    exports.bgMagentaBright = bgMagentaBright;
+    exports.bgRed = bgRed;
+    exports.bgRedBright = bgRedBright;
+    exports.bgWhite = bgWhite;
+    exports.bgWhiteBright = bgWhiteBright;
+    exports.bgYellow = bgYellow;
+    exports.bgYellowBright = bgYellowBright;
+    exports.black = black;
+    exports.blackBright = blackBright;
+    exports.blue = blue;
+    exports.blueBright = blueBright;
+    exports.bold = bold;
+    exports.createColors = createColors;
+    exports.cyan = cyan;
+    exports.cyanBright = cyanBright;
+    exports.dim = dim;
+    exports.gray = gray;
+    exports.green = green;
+    exports.greenBright = greenBright;
+    exports.hidden = hidden;
+    exports.inverse = inverse;
+    exports.isColorSupported = isColorSupported;
+    exports.italic = italic;
+    exports.magenta = magenta;
+    exports.magentaBright = magentaBright;
+    exports.red = red;
+    exports.redBright = redBright;
+    exports.reset = reset;
+    exports.strikethrough = strikethrough;
+    exports.underline = underline;
+    exports.white = white;
+    exports.whiteBright = whiteBright;
+    exports.yellow = yellow;
+    exports.yellowBright = yellowBright;
+  }
+});
+
+// ../../node_modules/.pnpm/wrappy@1.0.2/node_modules/wrappy/wrappy.js
+var require_wrappy = __commonJS({
+  "../../node_modules/.pnpm/wrappy@1.0.2/node_modules/wrappy/wrappy.js"(exports, module) {
+    module.exports = wrappy;
+    function wrappy(fn, cb) {
+      if (fn && cb) return wrappy(fn)(cb);
+      if (typeof fn !== "function")
+        throw new TypeError("need wrapper function");
+      Object.keys(fn).forEach(function(k) {
+        wrapper[k] = fn[k];
+      });
+      return wrapper;
+      function wrapper() {
+        var args = new Array(arguments.length);
+        for (var i = 0; i < args.length; i++) {
+          args[i] = arguments[i];
+        }
+        var ret = fn.apply(this, args);
+        var cb2 = args[args.length - 1];
+        if (typeof ret === "function" && ret !== cb2) {
+          Object.keys(cb2).forEach(function(k) {
+            ret[k] = cb2[k];
+          });
+        }
+        return ret;
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/once@1.4.0/node_modules/once/once.js
+var require_once = __commonJS({
+  "../../node_modules/.pnpm/once@1.4.0/node_modules/once/once.js"(exports, module) {
+    var wrappy = require_wrappy();
+    module.exports = wrappy(once);
+    module.exports.strict = wrappy(onceStrict);
+    once.proto = once(function() {
+      Object.defineProperty(Function.prototype, "once", {
+        value: function() {
+          return once(this);
+        },
+        configurable: true
+      });
+      Object.defineProperty(Function.prototype, "onceStrict", {
+        value: function() {
+          return onceStrict(this);
+        },
+        configurable: true
+      });
+    });
+    function once(fn) {
+      var f = function() {
+        if (f.called) return f.value;
+        f.called = true;
+        return f.value = fn.apply(this, arguments);
+      };
+      f.called = false;
+      return f;
+    }
+    function onceStrict(fn) {
+      var f = function() {
+        if (f.called)
+          throw new Error(f.onceError);
+        f.called = true;
+        return f.value = fn.apply(this, arguments);
+      };
+      var name = fn.name || "Function wrapped with `once`";
+      f.onceError = name + " shouldn't be called more than once";
+      f.called = false;
+      return f;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/end-of-stream@1.4.5/node_modules/end-of-stream/index.js
+var require_end_of_stream = __commonJS({
+  "../../node_modules/.pnpm/end-of-stream@1.4.5/node_modules/end-of-stream/index.js"(exports, module) {
+    var once = require_once();
+    var noop = function() {
+    };
+    var qnt = global.Bare ? queueMicrotask : process.nextTick.bind(process);
+    var isRequest = function(stream) {
+      return stream.setHeader && typeof stream.abort === "function";
+    };
+    var isChildProcess = function(stream) {
+      return stream.stdio && Array.isArray(stream.stdio) && stream.stdio.length === 3;
+    };
+    var eos = function(stream, opts, callback) {
+      if (typeof opts === "function") return eos(stream, null, opts);
+      if (!opts) opts = {};
+      callback = once(callback || noop);
+      var ws = stream._writableState;
+      var rs = stream._readableState;
+      var readable = opts.readable || opts.readable !== false && stream.readable;
+      var writable = opts.writable || opts.writable !== false && stream.writable;
+      var cancelled = false;
+      var onlegacyfinish = function() {
+        if (!stream.writable) onfinish();
+      };
+      var onfinish = function() {
+        writable = false;
+        if (!readable) callback.call(stream);
+      };
+      var onend = function() {
+        readable = false;
+        if (!writable) callback.call(stream);
+      };
+      var onexit = function(exitCode) {
+        callback.call(stream, exitCode ? new Error("exited with error code: " + exitCode) : null);
+      };
+      var onerror = function(err) {
+        callback.call(stream, err);
+      };
+      var onclose = function() {
+        qnt(onclosenexttick);
+      };
+      var onclosenexttick = function() {
+        if (cancelled) return;
+        if (readable && !(rs && (rs.ended && !rs.destroyed))) return callback.call(stream, new Error("premature close"));
+        if (writable && !(ws && (ws.ended && !ws.destroyed))) return callback.call(stream, new Error("premature close"));
+      };
+      var onrequest = function() {
+        stream.req.on("finish", onfinish);
+      };
+      if (isRequest(stream)) {
+        stream.on("complete", onfinish);
+        stream.on("abort", onclose);
+        if (stream.req) onrequest();
+        else stream.on("request", onrequest);
+      } else if (writable && !ws) {
+        stream.on("end", onlegacyfinish);
+        stream.on("close", onlegacyfinish);
+      }
+      if (isChildProcess(stream)) stream.on("exit", onexit);
+      stream.on("end", onend);
+      stream.on("finish", onfinish);
+      if (opts.error !== false) stream.on("error", onerror);
+      stream.on("close", onclose);
+      return function() {
+        cancelled = true;
+        stream.removeListener("complete", onfinish);
+        stream.removeListener("abort", onclose);
+        stream.removeListener("request", onrequest);
+        if (stream.req) stream.req.removeListener("finish", onfinish);
+        stream.removeListener("end", onlegacyfinish);
+        stream.removeListener("close", onlegacyfinish);
+        stream.removeListener("finish", onfinish);
+        stream.removeListener("exit", onexit);
+        stream.removeListener("end", onend);
+        stream.removeListener("error", onerror);
+        stream.removeListener("close", onclose);
+      };
+    };
+    module.exports = eos;
+  }
+});
+
+// ../../node_modules/.pnpm/pump@3.0.4/node_modules/pump/index.js
+var require_pump = __commonJS({
+  "../../node_modules/.pnpm/pump@3.0.4/node_modules/pump/index.js"(exports, module) {
+    var once = require_once();
+    var eos = require_end_of_stream();
+    var fs;
+    try {
+      fs = __require("fs");
+    } catch (e) {
+    }
+    var noop = function() {
+    };
+    var ancient = typeof process === "undefined" ? false : /^v?\.0/.test(process.version);
+    var isFn = function(fn) {
+      return typeof fn === "function";
+    };
+    var isFS = function(stream) {
+      if (!ancient) return false;
+      if (!fs) return false;
+      return (stream instanceof (fs.ReadStream || noop) || stream instanceof (fs.WriteStream || noop)) && isFn(stream.close);
+    };
+    var isRequest = function(stream) {
+      return stream.setHeader && isFn(stream.abort);
+    };
+    var destroyer = function(stream, reading, writing, callback) {
+      callback = once(callback);
+      var closed = false;
+      stream.on("close", function() {
+        closed = true;
+      });
+      eos(stream, { readable: reading, writable: writing }, function(err) {
+        if (err) return callback(err);
+        closed = true;
+        callback();
+      });
+      var destroyed = false;
+      return function(err) {
+        if (closed) return;
+        if (destroyed) return;
+        destroyed = true;
+        if (isFS(stream)) return stream.close(noop);
+        if (isRequest(stream)) return stream.abort();
+        if (isFn(stream.destroy)) return stream.destroy();
+        callback(err || new Error("stream was destroyed"));
+      };
+    };
+    var call = function(fn) {
+      fn();
+    };
+    var pipe = function(from, to) {
+      return from.pipe(to);
+    };
+    var pump = function() {
+      var streams = Array.prototype.slice.call(arguments);
+      var callback = isFn(streams[streams.length - 1] || noop) && streams.pop() || noop;
+      if (Array.isArray(streams[0])) streams = streams[0];
+      if (streams.length < 2) throw new Error("pump requires two streams per minimum");
+      var error;
+      var destroys = streams.map(function(stream, i) {
+        var reading = i < streams.length - 1;
+        var writing = i > 0;
+        return destroyer(stream, reading, writing, function(err) {
+          if (!error) error = err;
+          if (err) destroys.forEach(call);
+          if (reading) return;
+          destroys.forEach(call);
+          callback(error);
+        });
+      });
+      return streams.reduce(pipe);
+    };
+    module.exports = pump;
+  }
+});
+
+// ../../node_modules/.pnpm/split2@4.2.0/node_modules/split2/index.js
+var require_split2 = __commonJS({
+  "../../node_modules/.pnpm/split2@4.2.0/node_modules/split2/index.js"(exports, module) {
+    "use strict";
+    var { Transform } = __require("stream");
+    var { StringDecoder } = __require("string_decoder");
+    var kLast = /* @__PURE__ */ Symbol("last");
+    var kDecoder = /* @__PURE__ */ Symbol("decoder");
+    function transform(chunk, enc, cb) {
+      let list;
+      if (this.overflow) {
+        const buf = this[kDecoder].write(chunk);
+        list = buf.split(this.matcher);
+        if (list.length === 1) return cb();
+        list.shift();
+        this.overflow = false;
+      } else {
+        this[kLast] += this[kDecoder].write(chunk);
+        list = this[kLast].split(this.matcher);
+      }
+      this[kLast] = list.pop();
+      for (let i = 0; i < list.length; i++) {
+        try {
+          push(this, this.mapper(list[i]));
+        } catch (error) {
+          return cb(error);
+        }
+      }
+      this.overflow = this[kLast].length > this.maxLength;
+      if (this.overflow && !this.skipOverflow) {
+        cb(new Error("maximum buffer reached"));
+        return;
+      }
+      cb();
+    }
+    function flush(cb) {
+      this[kLast] += this[kDecoder].end();
+      if (this[kLast]) {
+        try {
+          push(this, this.mapper(this[kLast]));
+        } catch (error) {
+          return cb(error);
+        }
+      }
+      cb();
+    }
+    function push(self, val) {
+      if (val !== void 0) {
+        self.push(val);
+      }
+    }
+    function noop(incoming) {
+      return incoming;
+    }
+    function split(matcher, mapper, options) {
+      matcher = matcher || /\r?\n/;
+      mapper = mapper || noop;
+      options = options || {};
+      switch (arguments.length) {
+        case 1:
+          if (typeof matcher === "function") {
+            mapper = matcher;
+            matcher = /\r?\n/;
+          } else if (typeof matcher === "object" && !(matcher instanceof RegExp) && !matcher[Symbol.split]) {
+            options = matcher;
+            matcher = /\r?\n/;
+          }
+          break;
+        case 2:
+          if (typeof matcher === "function") {
+            options = mapper;
+            mapper = matcher;
+            matcher = /\r?\n/;
+          } else if (typeof mapper === "object") {
+            options = mapper;
+            mapper = noop;
+          }
+      }
+      options = Object.assign({}, options);
+      options.autoDestroy = true;
+      options.transform = transform;
+      options.flush = flush;
+      options.readableObjectMode = true;
+      const stream = new Transform(options);
+      stream[kLast] = "";
+      stream[kDecoder] = new StringDecoder("utf8");
+      stream.matcher = matcher;
+      stream.mapper = mapper;
+      stream.maxLength = options.maxLength;
+      stream.skipOverflow = options.skipOverflow || false;
+      stream.overflow = false;
+      stream._destroy = function(err, cb) {
+        this._writableState.errorEmitted = false;
+        cb(err);
+      };
+      return stream;
+    }
+    module.exports = split;
+  }
+});
+
+// ../../node_modules/.pnpm/pino-abstract-transport@3.0.0/node_modules/pino-abstract-transport/index.js
+var require_pino_abstract_transport = __commonJS({
+  "../../node_modules/.pnpm/pino-abstract-transport@3.0.0/node_modules/pino-abstract-transport/index.js"(exports, module) {
+    "use strict";
+    var metadata = /* @__PURE__ */ Symbol.for("pino.metadata");
+    var split = require_split2();
+    var { Duplex } = __require("stream");
+    var { parentPort, workerData } = __require("worker_threads");
+    function createDeferred() {
+      let resolve;
+      let reject;
+      const promise = new Promise((_resolve, _reject) => {
+        resolve = _resolve;
+        reject = _reject;
+      });
+      promise.resolve = resolve;
+      promise.reject = reject;
+      return promise;
+    }
+    module.exports = function build(fn, opts = {}) {
+      const waitForConfig = opts.expectPinoConfig === true && workerData?.workerData?.pinoWillSendConfig === true;
+      const parseLines = opts.parse === "lines";
+      const parseLine = typeof opts.parseLine === "function" ? opts.parseLine : JSON.parse;
+      const close = opts.close || defaultClose;
+      const stream = split(function(line) {
+        let value;
+        try {
+          value = parseLine(line);
+        } catch (error) {
+          this.emit("unknown", line, error);
+          return;
+        }
+        if (value === null) {
+          this.emit("unknown", line, "Null value ignored");
+          return;
+        }
+        if (typeof value !== "object") {
+          value = {
+            data: value,
+            time: Date.now()
+          };
+        }
+        if (stream[metadata]) {
+          stream.lastTime = value.time;
+          stream.lastLevel = value.level;
+          stream.lastObj = value;
+        }
+        if (parseLines) {
+          return line;
+        }
+        return value;
+      }, { autoDestroy: true });
+      stream._destroy = function(err, cb) {
+        const promise = close(err, cb);
+        if (promise && typeof promise.then === "function") {
+          promise.then(cb, cb);
+        }
+      };
+      if (opts.expectPinoConfig === true && workerData?.workerData?.pinoWillSendConfig !== true) {
+        setImmediate(() => {
+          stream.emit("error", new Error("This transport is not compatible with the current version of pino. Please upgrade pino to the latest version."));
+        });
+      }
+      if (opts.metadata !== false) {
+        stream[metadata] = true;
+        stream.lastTime = 0;
+        stream.lastLevel = 0;
+        stream.lastObj = null;
+      }
+      if (waitForConfig) {
+        let pinoConfig = {};
+        const configReceived = createDeferred();
+        parentPort.on("message", function handleMessage(message) {
+          if (message.code === "PINO_CONFIG") {
+            pinoConfig = message.config;
+            configReceived.resolve();
+            parentPort.off("message", handleMessage);
+          }
+        });
+        Object.defineProperties(stream, {
+          levels: {
+            get() {
+              return pinoConfig.levels;
+            }
+          },
+          messageKey: {
+            get() {
+              return pinoConfig.messageKey;
+            }
+          },
+          errorKey: {
+            get() {
+              return pinoConfig.errorKey;
+            }
+          }
+        });
+        return configReceived.then(finish);
+      }
+      return finish();
+      function finish() {
+        let res = fn(stream);
+        if (res && typeof res.catch === "function") {
+          res.catch((err) => {
+            stream.destroy(err);
+          });
+          res = null;
+        } else if (opts.enablePipelining && res) {
+          return Duplex.from({ writable: stream, readable: res });
+        }
+        return stream;
+      }
+    };
+    function defaultClose(err, cb) {
+      process.nextTick(cb, err);
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/constants.js
+var require_constants = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/constants.js"(exports, module) {
+    "use strict";
+    module.exports = {
+      DATE_FORMAT: "yyyy-mm-dd HH:MM:ss.l o",
+      DATE_FORMAT_SIMPLE: "HH:MM:ss.l",
+      /**
+       * @type {K_ERROR_LIKE_KEYS}
+       */
+      ERROR_LIKE_KEYS: ["err", "error"],
+      MESSAGE_KEY: "msg",
+      LEVEL_KEY: "level",
+      LEVEL_LABEL: "levelLabel",
+      TIMESTAMP_KEY: "time",
+      LEVELS: {
+        default: "USERLVL",
+        60: "FATAL",
+        50: "ERROR",
+        40: "WARN",
+        30: "INFO",
+        20: "DEBUG",
+        10: "TRACE"
+      },
+      LEVEL_NAMES: {
+        fatal: 60,
+        error: 50,
+        warn: 40,
+        info: 30,
+        debug: 20,
+        trace: 10
+      },
+      // Object keys that probably came from a logger like Pino or Bunyan.
+      LOGGER_KEYS: [
+        "pid",
+        "hostname",
+        "name",
+        "level",
+        "time",
+        "timestamp",
+        "caller"
+      ]
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/get-level-label-data.js
+var require_get_level_label_data = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/get-level-label-data.js"(exports, module) {
+    "use strict";
+    module.exports = getLevelLabelData;
+    var { LEVELS, LEVEL_NAMES } = require_constants();
+    function getLevelLabelData(useOnlyCustomProps, customLevels, customLevelNames) {
+      const levels = useOnlyCustomProps ? customLevels || LEVELS : Object.assign({}, LEVELS, customLevels);
+      const levelNames = useOnlyCustomProps ? customLevelNames || LEVEL_NAMES : Object.assign({}, LEVEL_NAMES, customLevelNames);
+      return function(level) {
+        let levelNum = "default";
+        if (Number.isInteger(+level)) {
+          levelNum = Object.prototype.hasOwnProperty.call(levels, level) ? level : levelNum;
+        } else {
+          levelNum = Object.prototype.hasOwnProperty.call(levelNames, level.toLowerCase()) ? levelNames[level.toLowerCase()] : levelNum;
+        }
+        return [levels[levelNum], levelNum];
+      };
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/colors.js
+var require_colors = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/colors.js"(exports, module) {
+    "use strict";
+    var nocolor = (input) => input;
+    var plain = {
+      default: nocolor,
+      60: nocolor,
+      50: nocolor,
+      40: nocolor,
+      30: nocolor,
+      20: nocolor,
+      10: nocolor,
+      message: nocolor,
+      greyMessage: nocolor,
+      property: nocolor
+    };
+    var { createColors } = require_colorette();
+    var getLevelLabelData = require_get_level_label_data();
+    var availableColors = createColors({ useColor: true });
+    var { white, bgRed, red, yellow, green, blue, gray, cyan, magenta } = availableColors;
+    var colored = {
+      default: white,
+      60: bgRed,
+      50: red,
+      40: yellow,
+      30: green,
+      20: blue,
+      10: gray,
+      message: cyan,
+      greyMessage: gray,
+      property: magenta
+    };
+    function resolveCustomColoredColorizer(customColors) {
+      return customColors.reduce(
+        function(agg, [level, color]) {
+          agg[level] = typeof availableColors[color] === "function" ? availableColors[color] : white;
+          return agg;
+        },
+        { default: white, message: cyan, greyMessage: gray, property: magenta }
+      );
+    }
+    function colorizeLevel(useOnlyCustomProps) {
+      return function(level, colorizer, { customLevels, customLevelNames } = {}) {
+        const [levelStr, levelNum] = getLevelLabelData(useOnlyCustomProps, customLevels, customLevelNames)(level);
+        return Object.prototype.hasOwnProperty.call(colorizer, levelNum) ? colorizer[levelNum](levelStr) : colorizer.default(levelStr);
+      };
+    }
+    function plainColorizer(useOnlyCustomProps) {
+      const newPlainColorizer = colorizeLevel(useOnlyCustomProps);
+      const customColoredColorizer = function(level, opts) {
+        return newPlainColorizer(level, plain, opts);
+      };
+      customColoredColorizer.message = plain.message;
+      customColoredColorizer.greyMessage = plain.greyMessage;
+      customColoredColorizer.property = plain.property;
+      customColoredColorizer.colors = createColors({ useColor: false });
+      return customColoredColorizer;
+    }
+    function coloredColorizer(useOnlyCustomProps) {
+      const newColoredColorizer = colorizeLevel(useOnlyCustomProps);
+      const customColoredColorizer = function(level, opts) {
+        return newColoredColorizer(level, colored, opts);
+      };
+      customColoredColorizer.message = colored.message;
+      customColoredColorizer.property = colored.property;
+      customColoredColorizer.greyMessage = colored.greyMessage;
+      customColoredColorizer.colors = availableColors;
+      return customColoredColorizer;
+    }
+    function customColoredColorizerFactory(customColors, useOnlyCustomProps) {
+      const onlyCustomColored = resolveCustomColoredColorizer(customColors);
+      const customColored = useOnlyCustomProps ? onlyCustomColored : Object.assign({}, colored, onlyCustomColored);
+      const colorizeLevelCustom = colorizeLevel(useOnlyCustomProps);
+      const customColoredColorizer = function(level, opts) {
+        return colorizeLevelCustom(level, customColored, opts);
+      };
+      customColoredColorizer.colors = availableColors;
+      customColoredColorizer.message = customColoredColorizer.message || customColored.message;
+      customColoredColorizer.property = customColoredColorizer.property || customColored.property;
+      customColoredColorizer.greyMessage = customColoredColorizer.greyMessage || customColored.greyMessage;
+      return customColoredColorizer;
+    }
+    module.exports = function getColorizer(useColors = false, customColors, useOnlyCustomProps) {
+      if (useColors && customColors !== void 0) {
+        return customColoredColorizerFactory(customColors, useOnlyCustomProps);
+      } else if (useColors) {
+        return coloredColorizer(useOnlyCustomProps);
+      }
+      return plainColorizer(useOnlyCustomProps);
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/atomic-sleep@1.0.0/node_modules/atomic-sleep/index.js
+var require_atomic_sleep = __commonJS({
+  "../../node_modules/.pnpm/atomic-sleep@1.0.0/node_modules/atomic-sleep/index.js"(exports, module) {
+    "use strict";
+    if (typeof SharedArrayBuffer !== "undefined" && typeof Atomics !== "undefined") {
+      let sleep = function(ms) {
+        const valid = ms > 0 && ms < Infinity;
+        if (valid === false) {
+          if (typeof ms !== "number" && typeof ms !== "bigint") {
+            throw TypeError("sleep: ms must be a number");
+          }
+          throw RangeError("sleep: ms must be a number that is greater than 0 but less than Infinity");
+        }
+        Atomics.wait(nil, 0, 0, Number(ms));
+      };
+      const nil = new Int32Array(new SharedArrayBuffer(4));
+      module.exports = sleep;
+    } else {
+      let sleep = function(ms) {
+        const valid = ms > 0 && ms < Infinity;
+        if (valid === false) {
+          if (typeof ms !== "number" && typeof ms !== "bigint") {
+            throw TypeError("sleep: ms must be a number");
+          }
+          throw RangeError("sleep: ms must be a number that is greater than 0 but less than Infinity");
+        }
+        const target = Date.now() + Number(ms);
+        while (target > Date.now()) {
+        }
+      };
+      module.exports = sleep;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/sonic-boom@4.2.1/node_modules/sonic-boom/index.js
+var require_sonic_boom = __commonJS({
+  "../../node_modules/.pnpm/sonic-boom@4.2.1/node_modules/sonic-boom/index.js"(exports, module) {
+    "use strict";
+    var fs = __require("fs");
+    var EventEmitter = __require("events");
+    var inherits = __require("util").inherits;
+    var path = __require("path");
+    var sleep = require_atomic_sleep();
+    var assert = __require("assert");
+    var BUSY_WRITE_TIMEOUT = 100;
+    var kEmptyBuffer = Buffer.allocUnsafe(0);
+    var MAX_WRITE = 16 * 1024;
+    var kContentModeBuffer = "buffer";
+    var kContentModeUtf8 = "utf8";
+    var [major, minor] = (process.versions.node || "0.0").split(".").map(Number);
+    var kCopyBuffer = major >= 22 && minor >= 7;
+    function openFile(file, sonic) {
+      sonic._opening = true;
+      sonic._writing = true;
+      sonic._asyncDrainScheduled = false;
+      function fileOpened(err, fd) {
+        if (err) {
+          sonic._reopening = false;
+          sonic._writing = false;
+          sonic._opening = false;
+          if (sonic.sync) {
+            process.nextTick(() => {
+              if (sonic.listenerCount("error") > 0) {
+                sonic.emit("error", err);
+              }
+            });
+          } else {
+            sonic.emit("error", err);
+          }
+          return;
+        }
+        const reopening = sonic._reopening;
+        sonic.fd = fd;
+        sonic.file = file;
+        sonic._reopening = false;
+        sonic._opening = false;
+        sonic._writing = false;
+        if (sonic.sync) {
+          process.nextTick(() => sonic.emit("ready"));
+        } else {
+          sonic.emit("ready");
+        }
+        if (sonic.destroyed) {
+          return;
+        }
+        if (!sonic._writing && sonic._len > sonic.minLength || sonic._flushPending) {
+          sonic._actualWrite();
+        } else if (reopening) {
+          process.nextTick(() => sonic.emit("drain"));
+        }
+      }
+      const flags = sonic.append ? "a" : "w";
+      const mode = sonic.mode;
+      if (sonic.sync) {
+        try {
+          if (sonic.mkdir) fs.mkdirSync(path.dirname(file), { recursive: true });
+          const fd = fs.openSync(file, flags, mode);
+          fileOpened(null, fd);
+        } catch (err) {
+          fileOpened(err);
+          throw err;
+        }
+      } else if (sonic.mkdir) {
+        fs.mkdir(path.dirname(file), { recursive: true }, (err) => {
+          if (err) return fileOpened(err);
+          fs.open(file, flags, mode, fileOpened);
+        });
+      } else {
+        fs.open(file, flags, mode, fileOpened);
+      }
+    }
+    function SonicBoom(opts) {
+      if (!(this instanceof SonicBoom)) {
+        return new SonicBoom(opts);
+      }
+      let { fd, dest, minLength, maxLength, maxWrite, periodicFlush, sync, append = true, mkdir, retryEAGAIN, fsync, contentMode, mode } = opts || {};
+      fd = fd || dest;
+      this._len = 0;
+      this.fd = -1;
+      this._bufs = [];
+      this._lens = [];
+      this._writing = false;
+      this._ending = false;
+      this._reopening = false;
+      this._asyncDrainScheduled = false;
+      this._flushPending = false;
+      this._hwm = Math.max(minLength || 0, 16387);
+      this.file = null;
+      this.destroyed = false;
+      this.minLength = minLength || 0;
+      this.maxLength = maxLength || 0;
+      this.maxWrite = maxWrite || MAX_WRITE;
+      this._periodicFlush = periodicFlush || 0;
+      this._periodicFlushTimer = void 0;
+      this.sync = sync || false;
+      this.writable = true;
+      this._fsync = fsync || false;
+      this.append = append || false;
+      this.mode = mode;
+      this.retryEAGAIN = retryEAGAIN || (() => true);
+      this.mkdir = mkdir || false;
+      let fsWriteSync;
+      let fsWrite;
+      if (contentMode === kContentModeBuffer) {
+        this._writingBuf = kEmptyBuffer;
+        this.write = writeBuffer;
+        this.flush = flushBuffer;
+        this.flushSync = flushBufferSync;
+        this._actualWrite = actualWriteBuffer;
+        fsWriteSync = () => fs.writeSync(this.fd, this._writingBuf);
+        fsWrite = () => fs.write(this.fd, this._writingBuf, this.release);
+      } else if (contentMode === void 0 || contentMode === kContentModeUtf8) {
+        this._writingBuf = "";
+        this.write = write;
+        this.flush = flush;
+        this.flushSync = flushSync;
+        this._actualWrite = actualWrite;
+        fsWriteSync = () => {
+          if (Buffer.isBuffer(this._writingBuf)) {
+            return fs.writeSync(this.fd, this._writingBuf);
+          }
+          return fs.writeSync(this.fd, this._writingBuf, "utf8");
+        };
+        fsWrite = () => {
+          if (Buffer.isBuffer(this._writingBuf)) {
+            return fs.write(this.fd, this._writingBuf, this.release);
+          }
+          return fs.write(this.fd, this._writingBuf, "utf8", this.release);
+        };
+      } else {
+        throw new Error(`SonicBoom supports "${kContentModeUtf8}" and "${kContentModeBuffer}", but passed ${contentMode}`);
+      }
+      if (typeof fd === "number") {
+        this.fd = fd;
+        process.nextTick(() => this.emit("ready"));
+      } else if (typeof fd === "string") {
+        openFile(fd, this);
+      } else {
+        throw new Error("SonicBoom supports only file descriptors and files");
+      }
+      if (this.minLength >= this.maxWrite) {
+        throw new Error(`minLength should be smaller than maxWrite (${this.maxWrite})`);
+      }
+      this.release = (err, n) => {
+        if (err) {
+          if ((err.code === "EAGAIN" || err.code === "EBUSY") && this.retryEAGAIN(err, this._writingBuf.length, this._len - this._writingBuf.length)) {
+            if (this.sync) {
+              try {
+                sleep(BUSY_WRITE_TIMEOUT);
+                this.release(void 0, 0);
+              } catch (err2) {
+                this.release(err2);
+              }
+            } else {
+              setTimeout(fsWrite, BUSY_WRITE_TIMEOUT);
+            }
+          } else {
+            this._writing = false;
+            this.emit("error", err);
+          }
+          return;
+        }
+        this.emit("write", n);
+        const releasedBufObj = releaseWritingBuf(this._writingBuf, this._len, n);
+        this._len = releasedBufObj.len;
+        this._writingBuf = releasedBufObj.writingBuf;
+        if (this._writingBuf.length) {
+          if (!this.sync) {
+            fsWrite();
+            return;
+          }
+          try {
+            do {
+              const n2 = fsWriteSync();
+              const releasedBufObj2 = releaseWritingBuf(this._writingBuf, this._len, n2);
+              this._len = releasedBufObj2.len;
+              this._writingBuf = releasedBufObj2.writingBuf;
+            } while (this._writingBuf.length);
+          } catch (err2) {
+            this.release(err2);
+            return;
+          }
+        }
+        if (this._fsync) {
+          fs.fsyncSync(this.fd);
+        }
+        const len = this._len;
+        if (this._reopening) {
+          this._writing = false;
+          this._reopening = false;
+          this.reopen();
+        } else if (len > this.minLength) {
+          this._actualWrite();
+        } else if (this._ending) {
+          if (len > 0) {
+            this._actualWrite();
+          } else {
+            this._writing = false;
+            actualClose(this);
+          }
+        } else {
+          this._writing = false;
+          if (this.sync) {
+            if (!this._asyncDrainScheduled) {
+              this._asyncDrainScheduled = true;
+              process.nextTick(emitDrain, this);
+            }
+          } else {
+            this.emit("drain");
+          }
+        }
+      };
+      this.on("newListener", function(name) {
+        if (name === "drain") {
+          this._asyncDrainScheduled = false;
+        }
+      });
+      if (this._periodicFlush !== 0) {
+        this._periodicFlushTimer = setInterval(() => this.flush(null), this._periodicFlush);
+        this._periodicFlushTimer.unref();
+      }
+    }
+    function releaseWritingBuf(writingBuf, len, n) {
+      if (typeof writingBuf === "string") {
+        writingBuf = Buffer.from(writingBuf);
+      }
+      len = Math.max(len - n, 0);
+      writingBuf = writingBuf.subarray(n);
+      return { writingBuf, len };
+    }
+    function emitDrain(sonic) {
+      const hasListeners = sonic.listenerCount("drain") > 0;
+      if (!hasListeners) return;
+      sonic._asyncDrainScheduled = false;
+      sonic.emit("drain");
+    }
+    inherits(SonicBoom, EventEmitter);
+    function mergeBuf(bufs, len) {
+      if (bufs.length === 0) {
+        return kEmptyBuffer;
+      }
+      if (bufs.length === 1) {
+        return bufs[0];
+      }
+      return Buffer.concat(bufs, len);
+    }
+    function write(data) {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      data = "" + data;
+      const dataLen = Buffer.byteLength(data);
+      const len = this._len + dataLen;
+      const bufs = this._bufs;
+      if (this.maxLength && len > this.maxLength) {
+        this.emit("drop", data);
+        return this._len < this._hwm;
+      }
+      if (bufs.length === 0 || Buffer.byteLength(bufs[bufs.length - 1]) + dataLen > this.maxWrite) {
+        bufs.push(data);
+      } else {
+        bufs[bufs.length - 1] += data;
+      }
+      this._len = len;
+      if (!this._writing && this._len >= this.minLength) {
+        this._actualWrite();
+      }
+      return this._len < this._hwm;
+    }
+    function writeBuffer(data) {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      const len = this._len + data.length;
+      const bufs = this._bufs;
+      const lens = this._lens;
+      if (this.maxLength && len > this.maxLength) {
+        this.emit("drop", data);
+        return this._len < this._hwm;
+      }
+      if (bufs.length === 0 || lens[lens.length - 1] + data.length > this.maxWrite) {
+        bufs.push([data]);
+        lens.push(data.length);
+      } else {
+        bufs[bufs.length - 1].push(data);
+        lens[lens.length - 1] += data.length;
+      }
+      this._len = len;
+      if (!this._writing && this._len >= this.minLength) {
+        this._actualWrite();
+      }
+      return this._len < this._hwm;
+    }
+    function callFlushCallbackOnDrain(cb) {
+      this._flushPending = true;
+      const onDrain = () => {
+        if (!this._fsync) {
+          try {
+            fs.fsync(this.fd, (err) => {
+              this._flushPending = false;
+              cb(err);
+            });
+          } catch (err) {
+            cb(err);
+          }
+        } else {
+          this._flushPending = false;
+          cb();
+        }
+        this.off("error", onError);
+      };
+      const onError = (err) => {
+        this._flushPending = false;
+        cb(err);
+        this.off("drain", onDrain);
+      };
+      this.once("drain", onDrain);
+      this.once("error", onError);
+    }
+    function flush(cb) {
+      if (cb != null && typeof cb !== "function") {
+        throw new Error("flush cb must be a function");
+      }
+      if (this.destroyed) {
+        const error = new Error("SonicBoom destroyed");
+        if (cb) {
+          cb(error);
+          return;
+        }
+        throw error;
+      }
+      if (this.minLength <= 0) {
+        cb?.();
+        return;
+      }
+      if (cb) {
+        callFlushCallbackOnDrain.call(this, cb);
+      }
+      if (this._writing) {
+        return;
+      }
+      if (this._bufs.length === 0) {
+        this._bufs.push("");
+      }
+      this._actualWrite();
+    }
+    function flushBuffer(cb) {
+      if (cb != null && typeof cb !== "function") {
+        throw new Error("flush cb must be a function");
+      }
+      if (this.destroyed) {
+        const error = new Error("SonicBoom destroyed");
+        if (cb) {
+          cb(error);
+          return;
+        }
+        throw error;
+      }
+      if (this.minLength <= 0) {
+        cb?.();
+        return;
+      }
+      if (cb) {
+        callFlushCallbackOnDrain.call(this, cb);
+      }
+      if (this._writing) {
+        return;
+      }
+      if (this._bufs.length === 0) {
+        this._bufs.push([]);
+        this._lens.push(0);
+      }
+      this._actualWrite();
+    }
+    SonicBoom.prototype.reopen = function(file) {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      if (this._opening) {
+        this.once("ready", () => {
+          this.reopen(file);
+        });
+        return;
+      }
+      if (this._ending) {
+        return;
+      }
+      if (!this.file) {
+        throw new Error("Unable to reopen a file descriptor, you must pass a file to SonicBoom");
+      }
+      if (file) {
+        this.file = file;
+      }
+      this._reopening = true;
+      if (this._writing) {
+        return;
+      }
+      const fd = this.fd;
+      this.once("ready", () => {
+        if (fd !== this.fd) {
+          fs.close(fd, (err) => {
+            if (err) {
+              return this.emit("error", err);
+            }
+          });
+        }
+      });
+      openFile(this.file, this);
+    };
+    SonicBoom.prototype.end = function() {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      if (this._opening) {
+        this.once("ready", () => {
+          this.end();
+        });
+        return;
+      }
+      if (this._ending) {
+        return;
+      }
+      this._ending = true;
+      if (this._writing) {
+        return;
+      }
+      if (this._len > 0 && this.fd >= 0) {
+        this._actualWrite();
+      } else {
+        actualClose(this);
+      }
+    };
+    function flushSync() {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      if (this.fd < 0) {
+        throw new Error("sonic boom is not ready yet");
+      }
+      if (!this._writing && this._writingBuf.length > 0) {
+        this._bufs.unshift(this._writingBuf);
+        this._writingBuf = "";
+      }
+      let buf = "";
+      while (this._bufs.length || buf.length) {
+        if (buf.length <= 0) {
+          buf = this._bufs[0];
+        }
+        try {
+          const n = Buffer.isBuffer(buf) ? fs.writeSync(this.fd, buf) : fs.writeSync(this.fd, buf, "utf8");
+          const releasedBufObj = releaseWritingBuf(buf, this._len, n);
+          buf = releasedBufObj.writingBuf;
+          this._len = releasedBufObj.len;
+          if (buf.length <= 0) {
+            this._bufs.shift();
+          }
+        } catch (err) {
+          const shouldRetry = err.code === "EAGAIN" || err.code === "EBUSY";
+          if (shouldRetry && !this.retryEAGAIN(err, buf.length, this._len - buf.length)) {
+            throw err;
+          }
+          sleep(BUSY_WRITE_TIMEOUT);
+        }
+      }
+      try {
+        fs.fsyncSync(this.fd);
+      } catch {
+      }
+    }
+    function flushBufferSync() {
+      if (this.destroyed) {
+        throw new Error("SonicBoom destroyed");
+      }
+      if (this.fd < 0) {
+        throw new Error("sonic boom is not ready yet");
+      }
+      if (!this._writing && this._writingBuf.length > 0) {
+        this._bufs.unshift([this._writingBuf]);
+        this._writingBuf = kEmptyBuffer;
+      }
+      let buf = kEmptyBuffer;
+      while (this._bufs.length || buf.length) {
+        if (buf.length <= 0) {
+          buf = mergeBuf(this._bufs[0], this._lens[0]);
+        }
+        try {
+          const n = fs.writeSync(this.fd, buf);
+          buf = buf.subarray(n);
+          this._len = Math.max(this._len - n, 0);
+          if (buf.length <= 0) {
+            this._bufs.shift();
+            this._lens.shift();
+          }
+        } catch (err) {
+          const shouldRetry = err.code === "EAGAIN" || err.code === "EBUSY";
+          if (shouldRetry && !this.retryEAGAIN(err, buf.length, this._len - buf.length)) {
+            throw err;
+          }
+          sleep(BUSY_WRITE_TIMEOUT);
+        }
+      }
+    }
+    SonicBoom.prototype.destroy = function() {
+      if (this.destroyed) {
+        return;
+      }
+      actualClose(this);
+    };
+    function actualWrite() {
+      const release = this.release;
+      this._writing = true;
+      this._writingBuf = this._writingBuf.length ? this._writingBuf : this._bufs.shift() || "";
+      if (this.sync) {
+        try {
+          const written = Buffer.isBuffer(this._writingBuf) ? fs.writeSync(this.fd, this._writingBuf) : fs.writeSync(this.fd, this._writingBuf, "utf8");
+          release(null, written);
+        } catch (err) {
+          release(err);
+        }
+      } else {
+        fs.write(this.fd, this._writingBuf, release);
+      }
+    }
+    function actualWriteBuffer() {
+      const release = this.release;
+      this._writing = true;
+      this._writingBuf = this._writingBuf.length ? this._writingBuf : mergeBuf(this._bufs.shift(), this._lens.shift());
+      if (this.sync) {
+        try {
+          const written = fs.writeSync(this.fd, this._writingBuf);
+          release(null, written);
+        } catch (err) {
+          release(err);
+        }
+      } else {
+        if (kCopyBuffer) {
+          this._writingBuf = Buffer.from(this._writingBuf);
+        }
+        fs.write(this.fd, this._writingBuf, release);
+      }
+    }
+    function actualClose(sonic) {
+      if (sonic.fd === -1) {
+        sonic.once("ready", actualClose.bind(null, sonic));
+        return;
+      }
+      if (sonic._periodicFlushTimer !== void 0) {
+        clearInterval(sonic._periodicFlushTimer);
+      }
+      sonic.destroyed = true;
+      sonic._bufs = [];
+      sonic._lens = [];
+      assert(typeof sonic.fd === "number", `sonic.fd must be a number, got ${typeof sonic.fd}`);
+      try {
+        fs.fsync(sonic.fd, closeWrapped);
+      } catch {
+      }
+      function closeWrapped() {
+        if (sonic.fd !== 1 && sonic.fd !== 2) {
+          fs.close(sonic.fd, done);
+        } else {
+          done();
+        }
+      }
+      function done(err) {
+        if (err) {
+          sonic.emit("error", err);
+          return;
+        }
+        if (sonic._ending && !sonic._writing) {
+          sonic.emit("finish");
+        }
+        sonic.emit("close");
+      }
+    }
+    SonicBoom.SonicBoom = SonicBoom;
+    SonicBoom.default = SonicBoom;
+    module.exports = SonicBoom;
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/noop.js
+var require_noop = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/noop.js"(exports, module) {
+    "use strict";
+    module.exports = function noop() {
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/on-exit-leak-free@2.1.2/node_modules/on-exit-leak-free/index.js
+var require_on_exit_leak_free = __commonJS({
+  "../../node_modules/.pnpm/on-exit-leak-free@2.1.2/node_modules/on-exit-leak-free/index.js"(exports, module) {
+    "use strict";
+    var refs = {
+      exit: [],
+      beforeExit: []
+    };
+    var functions = {
+      exit: onExit,
+      beforeExit: onBeforeExit
+    };
+    var registry;
+    function ensureRegistry() {
+      if (registry === void 0) {
+        registry = new FinalizationRegistry(clear);
+      }
+    }
+    function install(event) {
+      if (refs[event].length > 0) {
+        return;
+      }
+      process.on(event, functions[event]);
+    }
+    function uninstall(event) {
+      if (refs[event].length > 0) {
+        return;
+      }
+      process.removeListener(event, functions[event]);
+      if (refs.exit.length === 0 && refs.beforeExit.length === 0) {
+        registry = void 0;
+      }
+    }
+    function onExit() {
+      callRefs("exit");
+    }
+    function onBeforeExit() {
+      callRefs("beforeExit");
+    }
+    function callRefs(event) {
+      for (const ref of refs[event]) {
+        const obj = ref.deref();
+        const fn = ref.fn;
+        if (obj !== void 0) {
+          fn(obj, event);
+        }
+      }
+      refs[event] = [];
+    }
+    function clear(ref) {
+      for (const event of ["exit", "beforeExit"]) {
+        const index = refs[event].indexOf(ref);
+        refs[event].splice(index, index + 1);
+        uninstall(event);
+      }
+    }
+    function _register(event, obj, fn) {
+      if (obj === void 0) {
+        throw new Error("the object can't be undefined");
+      }
+      install(event);
+      const ref = new WeakRef(obj);
+      ref.fn = fn;
+      ensureRegistry();
+      registry.register(obj, ref);
+      refs[event].push(ref);
+    }
+    function register(obj, fn) {
+      _register("exit", obj, fn);
+    }
+    function registerBeforeExit(obj, fn) {
+      _register("beforeExit", obj, fn);
+    }
+    function unregister(obj) {
+      if (registry === void 0) {
+        return;
+      }
+      registry.unregister(obj);
+      for (const event of ["exit", "beforeExit"]) {
+        refs[event] = refs[event].filter((ref) => {
+          const _obj = ref.deref();
+          return _obj && _obj !== obj;
+        });
+        uninstall(event);
+      }
+    }
+    module.exports = {
+      register,
+      registerBeforeExit,
+      unregister
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/build-safe-sonic-boom.js
+var require_build_safe_sonic_boom = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/build-safe-sonic-boom.js"(exports, module) {
+    "use strict";
+    module.exports = buildSafeSonicBoom;
+    var { isMainThread } = __require("node:worker_threads");
+    var SonicBoom = require_sonic_boom();
+    var noop = require_noop();
+    function buildSafeSonicBoom(opts) {
+      const stream = new SonicBoom(opts);
+      stream.on("error", filterBrokenPipe);
+      if (!opts.sync && isMainThread) {
+        setupOnExit(stream);
+      }
+      return stream;
+      function filterBrokenPipe(err) {
+        if (err.code === "EPIPE") {
+          stream.write = noop;
+          stream.end = noop;
+          stream.flushSync = noop;
+          stream.destroy = noop;
+          return;
+        }
+        stream.removeListener("error", filterBrokenPipe);
+      }
+    }
+    function setupOnExit(stream) {
+      if (global.WeakRef && global.WeakMap && global.FinalizationRegistry) {
+        const onExit = require_on_exit_leak_free();
+        onExit.register(stream, autoEnd);
+        stream.on("close", function() {
+          onExit.unregister(stream);
+        });
+      }
+    }
+    function autoEnd(stream, eventName) {
+      if (stream.destroyed) {
+        return;
+      }
+      if (eventName === "beforeExit") {
+        stream.flush();
+        stream.on("drain", function() {
+          stream.end();
+        });
+      } else {
+        stream.flushSync();
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/is-valid-date.js
+var require_is_valid_date = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/is-valid-date.js"(exports, module) {
+    "use strict";
+    module.exports = isValidDate;
+    function isValidDate(date) {
+      return date instanceof Date && !Number.isNaN(date.getTime());
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/create-date.js
+var require_create_date = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/create-date.js"(exports, module) {
+    "use strict";
+    module.exports = createDate;
+    var isValidDate = require_is_valid_date();
+    function createDate(epoch) {
+      let date = new Date(epoch);
+      if (isValidDate(date)) {
+        return date;
+      }
+      date = /* @__PURE__ */ new Date(+epoch);
+      return date;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/split-property-key.js
+var require_split_property_key = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/split-property-key.js"(exports, module) {
+    "use strict";
+    module.exports = splitPropertyKey;
+    function splitPropertyKey(key) {
+      const result = [];
+      let backslash = false;
+      let segment = "";
+      for (let i = 0; i < key.length; i++) {
+        const c = key.charAt(i);
+        if (c === "\\") {
+          backslash = true;
+          continue;
+        }
+        if (backslash) {
+          backslash = false;
+          segment += c;
+          continue;
+        }
+        if (c === ".") {
+          result.push(segment);
+          segment = "";
+          continue;
+        }
+        segment += c;
+      }
+      if (segment.length) {
+        result.push(segment);
+      }
+      return result;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/get-property-value.js
+var require_get_property_value = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/get-property-value.js"(exports, module) {
+    "use strict";
+    module.exports = getPropertyValue;
+    var splitPropertyKey = require_split_property_key();
+    function getPropertyValue(obj, property) {
+      const props = Array.isArray(property) ? property : splitPropertyKey(property);
+      for (const prop of props) {
+        if (!Object.prototype.hasOwnProperty.call(obj, prop)) {
+          return;
+        }
+        obj = obj[prop];
+      }
+      return obj;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/delete-log-property.js
+var require_delete_log_property = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/delete-log-property.js"(exports, module) {
+    "use strict";
+    module.exports = deleteLogProperty;
+    var getPropertyValue = require_get_property_value();
+    var splitPropertyKey = require_split_property_key();
+    function deleteLogProperty(log, property) {
+      const props = splitPropertyKey(property);
+      const propToDelete = props.pop();
+      log = getPropertyValue(log, props);
+      if (log !== null && typeof log === "object" && Object.prototype.hasOwnProperty.call(log, propToDelete)) {
+        delete log[propToDelete];
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/fast-copy@4.0.2/node_modules/fast-copy/dist/cjs/index.cjs
+var require_cjs = __commonJS({
+  "../../node_modules/.pnpm/fast-copy@4.0.2/node_modules/fast-copy/dist/cjs/index.cjs"(exports) {
+    "use strict";
+    var toStringFunction = Function.prototype.toString;
+    var toStringObject = Object.prototype.toString;
+    function getCleanClone(prototype) {
+      if (!prototype) {
+        return /* @__PURE__ */ Object.create(null);
+      }
+      const Constructor = prototype.constructor;
+      if (Constructor === Object) {
+        return prototype === Object.prototype ? {} : Object.create(prototype);
+      }
+      if (Constructor && ~toStringFunction.call(Constructor).indexOf("[native code]")) {
+        try {
+          return new Constructor();
+        } catch (_a) {
+        }
+      }
+      return Object.create(prototype);
+    }
+    function getTag(value) {
+      const stringTag = value[Symbol.toStringTag];
+      if (stringTag) {
+        return stringTag;
+      }
+      const type = toStringObject.call(value);
+      return type.substring(8, type.length - 1);
+    }
+    var { hasOwnProperty, propertyIsEnumerable } = Object.prototype;
+    function copyOwnDescriptor(original, clone, property, state) {
+      const ownDescriptor = Object.getOwnPropertyDescriptor(original, property) || {
+        configurable: true,
+        enumerable: true,
+        value: original[property],
+        writable: true
+      };
+      const descriptor = ownDescriptor.get || ownDescriptor.set ? ownDescriptor : {
+        configurable: ownDescriptor.configurable,
+        enumerable: ownDescriptor.enumerable,
+        value: state.copier(ownDescriptor.value, state),
+        writable: ownDescriptor.writable
+      };
+      try {
+        Object.defineProperty(clone, property, descriptor);
+      } catch (_a) {
+        clone[property] = descriptor.get ? descriptor.get() : descriptor.value;
+      }
+    }
+    function copyOwnPropertiesStrict(value, clone, state) {
+      const names = Object.getOwnPropertyNames(value);
+      for (let index = 0; index < names.length; ++index) {
+        copyOwnDescriptor(value, clone, names[index], state);
+      }
+      const symbols = Object.getOwnPropertySymbols(value);
+      for (let index = 0; index < symbols.length; ++index) {
+        copyOwnDescriptor(value, clone, symbols[index], state);
+      }
+      return clone;
+    }
+    function copyArrayLoose(array, state) {
+      const clone = new state.Constructor();
+      state.cache.set(array, clone);
+      for (let index = 0; index < array.length; ++index) {
+        clone[index] = state.copier(array[index], state);
+      }
+      return clone;
+    }
+    function copyArrayStrict(array, state) {
+      const clone = new state.Constructor();
+      state.cache.set(array, clone);
+      return copyOwnPropertiesStrict(array, clone, state);
+    }
+    function copyArrayBuffer(arrayBuffer, _state) {
+      return arrayBuffer.slice(0);
+    }
+    function copyBlob(blob, _state) {
+      return blob.slice(0, blob.size, blob.type);
+    }
+    function copyDataView(dataView, state) {
+      return new state.Constructor(copyArrayBuffer(dataView.buffer));
+    }
+    function copyDate(date, state) {
+      return new state.Constructor(date.getTime());
+    }
+    function copyMapLoose(map, state) {
+      const clone = new state.Constructor();
+      state.cache.set(map, clone);
+      map.forEach((value, key) => {
+        clone.set(key, state.copier(value, state));
+      });
+      return clone;
+    }
+    function copyMapStrict(map, state) {
+      return copyOwnPropertiesStrict(map, copyMapLoose(map, state), state);
+    }
+    function copyObjectLoose(object, state) {
+      const clone = getCleanClone(state.prototype);
+      state.cache.set(object, clone);
+      for (const key in object) {
+        if (hasOwnProperty.call(object, key)) {
+          clone[key] = state.copier(object[key], state);
+        }
+      }
+      const symbols = Object.getOwnPropertySymbols(object);
+      for (let index = 0; index < symbols.length; ++index) {
+        const symbol = symbols[index];
+        if (propertyIsEnumerable.call(object, symbol)) {
+          clone[symbol] = state.copier(object[symbol], state);
+        }
+      }
+      return clone;
+    }
+    function copyObjectStrict(object, state) {
+      const clone = getCleanClone(state.prototype);
+      state.cache.set(object, clone);
+      return copyOwnPropertiesStrict(object, clone, state);
+    }
+    function copyPrimitiveWrapper(primitiveObject, state) {
+      return new state.Constructor(primitiveObject.valueOf());
+    }
+    function copyRegExp(regExp, state) {
+      const clone = new state.Constructor(regExp.source, regExp.flags);
+      clone.lastIndex = regExp.lastIndex;
+      return clone;
+    }
+    function copySelf(value, _state) {
+      return value;
+    }
+    function copySetLoose(set, state) {
+      const clone = new state.Constructor();
+      state.cache.set(set, clone);
+      set.forEach((value) => {
+        clone.add(state.copier(value, state));
+      });
+      return clone;
+    }
+    function copySetStrict(set, state) {
+      return copyOwnPropertiesStrict(set, copySetLoose(set, state), state);
+    }
+    function createDefaultCache() {
+      return /* @__PURE__ */ new WeakMap();
+    }
+    function getOptions({ createCache: createCacheOverride, methods: methodsOverride, strict }) {
+      const defaultMethods = {
+        array: strict ? copyArrayStrict : copyArrayLoose,
+        arrayBuffer: copyArrayBuffer,
+        asyncGenerator: copySelf,
+        blob: copyBlob,
+        dataView: copyDataView,
+        date: copyDate,
+        error: copySelf,
+        generator: copySelf,
+        map: strict ? copyMapStrict : copyMapLoose,
+        object: strict ? copyObjectStrict : copyObjectLoose,
+        regExp: copyRegExp,
+        set: strict ? copySetStrict : copySetLoose
+      };
+      const methods = methodsOverride ? Object.assign(defaultMethods, methodsOverride) : defaultMethods;
+      const copiers = getTagSpecificCopiers(methods);
+      const createCache = createCacheOverride || createDefaultCache;
+      if (!copiers.Object || !copiers.Array) {
+        throw new Error("An object and array copier must be provided.");
+      }
+      return { createCache, copiers, methods, strict: Boolean(strict) };
+    }
+    function getTagSpecificCopiers(methods) {
+      return {
+        Arguments: methods.object,
+        Array: methods.array,
+        ArrayBuffer: methods.arrayBuffer,
+        AsyncGenerator: methods.asyncGenerator,
+        Blob: methods.blob,
+        Boolean: copyPrimitiveWrapper,
+        DataView: methods.dataView,
+        Date: methods.date,
+        Error: methods.error,
+        Float32Array: methods.arrayBuffer,
+        Float64Array: methods.arrayBuffer,
+        Generator: methods.generator,
+        Int8Array: methods.arrayBuffer,
+        Int16Array: methods.arrayBuffer,
+        Int32Array: methods.arrayBuffer,
+        Map: methods.map,
+        Number: copyPrimitiveWrapper,
+        Object: methods.object,
+        Promise: copySelf,
+        RegExp: methods.regExp,
+        Set: methods.set,
+        String: copyPrimitiveWrapper,
+        WeakMap: copySelf,
+        WeakSet: copySelf,
+        Uint8Array: methods.arrayBuffer,
+        Uint8ClampedArray: methods.arrayBuffer,
+        Uint16Array: methods.arrayBuffer,
+        Uint32Array: methods.arrayBuffer,
+        Uint64Array: methods.arrayBuffer
+      };
+    }
+    function createCopier(options = {}) {
+      const { createCache, copiers } = getOptions(options);
+      const { Array: copyArray, Object: copyObject } = copiers;
+      function copier(value, state) {
+        state.prototype = state.Constructor = void 0;
+        if (!value || typeof value !== "object") {
+          return value;
+        }
+        if (state.cache.has(value)) {
+          return state.cache.get(value);
+        }
+        state.prototype = Object.getPrototypeOf(value);
+        state.Constructor = state.prototype && state.prototype.constructor;
+        if (!state.Constructor || state.Constructor === Object) {
+          return copyObject(value, state);
+        }
+        if (Array.isArray(value)) {
+          return copyArray(value, state);
+        }
+        const tagSpecificCopier = copiers[getTag(value)];
+        if (tagSpecificCopier) {
+          return tagSpecificCopier(value, state);
+        }
+        return typeof value.then === "function" ? value : copyObject(value, state);
+      }
+      return function copy2(value) {
+        return copier(value, {
+          Constructor: void 0,
+          cache: createCache(),
+          copier,
+          prototype: void 0
+        });
+      };
+    }
+    var copyStrict = createCopier({ strict: true });
+    var copy = createCopier();
+    exports.copy = copy;
+    exports.copyStrict = copyStrict;
+    exports.createCopier = createCopier;
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/filter-log.js
+var require_filter_log = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/filter-log.js"(exports, module) {
+    "use strict";
+    module.exports = filterLog;
+    var { createCopier } = require_cjs();
+    var fastCopy = createCopier({});
+    var deleteLogProperty = require_delete_log_property();
+    function filterLog({ log, context }) {
+      const { ignoreKeys, includeKeys } = context;
+      const logCopy = fastCopy(log);
+      if (includeKeys) {
+        const logIncluded = {};
+        includeKeys.forEach((key) => {
+          logIncluded[key] = logCopy[key];
+        });
+        return logIncluded;
+      }
+      ignoreKeys.forEach((ignoreKey) => {
+        deleteLogProperty(logCopy, ignoreKey);
+      });
+      return logCopy;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/dateformat@4.6.3/node_modules/dateformat/lib/dateformat.js
+var require_dateformat = __commonJS({
+  "../../node_modules/.pnpm/dateformat@4.6.3/node_modules/dateformat/lib/dateformat.js"(exports, module) {
+    "use strict";
+    function _typeof(obj) {
+      "@babel/helpers - typeof";
+      if (typeof Symbol === "function" && typeof Symbol.iterator === "symbol") {
+        _typeof = function _typeof2(obj2) {
+          return typeof obj2;
+        };
+      } else {
+        _typeof = function _typeof2(obj2) {
+          return obj2 && typeof Symbol === "function" && obj2.constructor === Symbol && obj2 !== Symbol.prototype ? "symbol" : typeof obj2;
+        };
+      }
+      return _typeof(obj);
+    }
+    (function(global2) {
+      var _arguments = arguments;
+      var dateFormat = /* @__PURE__ */ (function() {
+        var token = /d{1,4}|D{3,4}|m{1,4}|yy(?:yy)?|([HhMsTt])\1?|W{1,2}|[LlopSZN]|"[^"]*"|'[^']*'/g;
+        var timezone = /\b(?:[PMCEA][SDP]T|(?:Pacific|Mountain|Central|Eastern|Atlantic) (?:Standard|Daylight|Prevailing) Time|(?:GMT|UTC)(?:[-+]\d{4})?)\b/g;
+        var timezoneClip = /[^-+\dA-Z]/g;
+        return function(date, mask, utc, gmt) {
+          if (_arguments.length === 1 && kindOf(date) === "string" && !/\d/.test(date)) {
+            mask = date;
+            date = void 0;
+          }
+          date = date || date === 0 ? date : /* @__PURE__ */ new Date();
+          if (!(date instanceof Date)) {
+            date = new Date(date);
+          }
+          if (isNaN(date)) {
+            throw TypeError("Invalid date");
+          }
+          mask = String(dateFormat.masks[mask] || mask || dateFormat.masks["default"]);
+          var maskSlice = mask.slice(0, 4);
+          if (maskSlice === "UTC:" || maskSlice === "GMT:") {
+            mask = mask.slice(4);
+            utc = true;
+            if (maskSlice === "GMT:") {
+              gmt = true;
+            }
+          }
+          var _ = function _2() {
+            return utc ? "getUTC" : "get";
+          };
+          var _d = function d() {
+            return date[_() + "Date"]();
+          };
+          var D = function D2() {
+            return date[_() + "Day"]();
+          };
+          var _m = function m() {
+            return date[_() + "Month"]();
+          };
+          var y = function y2() {
+            return date[_() + "FullYear"]();
+          };
+          var _H = function H() {
+            return date[_() + "Hours"]();
+          };
+          var _M = function M() {
+            return date[_() + "Minutes"]();
+          };
+          var _s = function s() {
+            return date[_() + "Seconds"]();
+          };
+          var _L = function L() {
+            return date[_() + "Milliseconds"]();
+          };
+          var _o = function o() {
+            return utc ? 0 : date.getTimezoneOffset();
+          };
+          var _W = function W() {
+            return getWeek(date);
+          };
+          var _N = function N() {
+            return getDayOfWeek(date);
+          };
+          var flags = { d: function d() {
+            return _d();
+          }, dd: function dd() {
+            return pad(_d());
+          }, ddd: function ddd() {
+            return dateFormat.i18n.dayNames[D()];
+          }, DDD: function DDD() {
+            return getDayName({ y: y(), m: _m(), d: _d(), _: _(), dayName: dateFormat.i18n.dayNames[D()], short: true });
+          }, dddd: function dddd() {
+            return dateFormat.i18n.dayNames[D() + 7];
+          }, DDDD: function DDDD() {
+            return getDayName({ y: y(), m: _m(), d: _d(), _: _(), dayName: dateFormat.i18n.dayNames[D() + 7] });
+          }, m: function m() {
+            return _m() + 1;
+          }, mm: function mm() {
+            return pad(_m() + 1);
+          }, mmm: function mmm() {
+            return dateFormat.i18n.monthNames[_m()];
+          }, mmmm: function mmmm() {
+            return dateFormat.i18n.monthNames[_m() + 12];
+          }, yy: function yy() {
+            return String(y()).slice(2);
+          }, yyyy: function yyyy() {
+            return pad(y(), 4);
+          }, h: function h() {
+            return _H() % 12 || 12;
+          }, hh: function hh() {
+            return pad(_H() % 12 || 12);
+          }, H: function H() {
+            return _H();
+          }, HH: function HH() {
+            return pad(_H());
+          }, M: function M() {
+            return _M();
+          }, MM: function MM() {
+            return pad(_M());
+          }, s: function s() {
+            return _s();
+          }, ss: function ss() {
+            return pad(_s());
+          }, l: function l() {
+            return pad(_L(), 3);
+          }, L: function L() {
+            return pad(Math.floor(_L() / 10));
+          }, t: function t() {
+            return _H() < 12 ? dateFormat.i18n.timeNames[0] : dateFormat.i18n.timeNames[1];
+          }, tt: function tt() {
+            return _H() < 12 ? dateFormat.i18n.timeNames[2] : dateFormat.i18n.timeNames[3];
+          }, T: function T() {
+            return _H() < 12 ? dateFormat.i18n.timeNames[4] : dateFormat.i18n.timeNames[5];
+          }, TT: function TT() {
+            return _H() < 12 ? dateFormat.i18n.timeNames[6] : dateFormat.i18n.timeNames[7];
+          }, Z: function Z() {
+            return gmt ? "GMT" : utc ? "UTC" : (String(date).match(timezone) || [""]).pop().replace(timezoneClip, "").replace(/GMT\+0000/g, "UTC");
+          }, o: function o() {
+            return (_o() > 0 ? "-" : "+") + pad(Math.floor(Math.abs(_o()) / 60) * 100 + Math.abs(_o()) % 60, 4);
+          }, p: function p() {
+            return (_o() > 0 ? "-" : "+") + pad(Math.floor(Math.abs(_o()) / 60), 2) + ":" + pad(Math.floor(Math.abs(_o()) % 60), 2);
+          }, S: function S() {
+            return ["th", "st", "nd", "rd"][_d() % 10 > 3 ? 0 : (_d() % 100 - _d() % 10 != 10) * _d() % 10];
+          }, W: function W() {
+            return _W();
+          }, WW: function WW() {
+            return pad(_W());
+          }, N: function N() {
+            return _N();
+          } };
+          return mask.replace(token, function(match) {
+            if (match in flags) {
+              return flags[match]();
+            }
+            return match.slice(1, match.length - 1);
+          });
+        };
+      })();
+      dateFormat.masks = { default: "ddd mmm dd yyyy HH:MM:ss", shortDate: "m/d/yy", paddedShortDate: "mm/dd/yyyy", mediumDate: "mmm d, yyyy", longDate: "mmmm d, yyyy", fullDate: "dddd, mmmm d, yyyy", shortTime: "h:MM TT", mediumTime: "h:MM:ss TT", longTime: "h:MM:ss TT Z", isoDate: "yyyy-mm-dd", isoTime: "HH:MM:ss", isoDateTime: "yyyy-mm-dd'T'HH:MM:sso", isoUtcDateTime: "UTC:yyyy-mm-dd'T'HH:MM:ss'Z'", expiresHeaderFormat: "ddd, dd mmm yyyy HH:MM:ss Z" };
+      dateFormat.i18n = { dayNames: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], timeNames: ["a", "p", "am", "pm", "A", "P", "AM", "PM"] };
+      var pad = function pad2(val, len) {
+        val = String(val);
+        len = len || 2;
+        while (val.length < len) {
+          val = "0" + val;
+        }
+        return val;
+      };
+      var getDayName = function getDayName2(_ref) {
+        var y = _ref.y, m = _ref.m, d = _ref.d, _ = _ref._, dayName = _ref.dayName, _ref$short = _ref["short"], _short = _ref$short === void 0 ? false : _ref$short;
+        var today = /* @__PURE__ */ new Date();
+        var yesterday = /* @__PURE__ */ new Date();
+        yesterday.setDate(yesterday[_ + "Date"]() - 1);
+        var tomorrow = /* @__PURE__ */ new Date();
+        tomorrow.setDate(tomorrow[_ + "Date"]() + 1);
+        var today_d = function today_d2() {
+          return today[_ + "Date"]();
+        };
+        var today_m = function today_m2() {
+          return today[_ + "Month"]();
+        };
+        var today_y = function today_y2() {
+          return today[_ + "FullYear"]();
+        };
+        var yesterday_d = function yesterday_d2() {
+          return yesterday[_ + "Date"]();
+        };
+        var yesterday_m = function yesterday_m2() {
+          return yesterday[_ + "Month"]();
+        };
+        var yesterday_y = function yesterday_y2() {
+          return yesterday[_ + "FullYear"]();
+        };
+        var tomorrow_d = function tomorrow_d2() {
+          return tomorrow[_ + "Date"]();
+        };
+        var tomorrow_m = function tomorrow_m2() {
+          return tomorrow[_ + "Month"]();
+        };
+        var tomorrow_y = function tomorrow_y2() {
+          return tomorrow[_ + "FullYear"]();
+        };
+        if (today_y() === y && today_m() === m && today_d() === d) {
+          return _short ? "Tdy" : "Today";
+        } else if (yesterday_y() === y && yesterday_m() === m && yesterday_d() === d) {
+          return _short ? "Ysd" : "Yesterday";
+        } else if (tomorrow_y() === y && tomorrow_m() === m && tomorrow_d() === d) {
+          return _short ? "Tmw" : "Tomorrow";
+        }
+        return dayName;
+      };
+      var getWeek = function getWeek2(date) {
+        var targetThursday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        targetThursday.setDate(targetThursday.getDate() - (targetThursday.getDay() + 6) % 7 + 3);
+        var firstThursday = new Date(targetThursday.getFullYear(), 0, 4);
+        firstThursday.setDate(firstThursday.getDate() - (firstThursday.getDay() + 6) % 7 + 3);
+        var ds = targetThursday.getTimezoneOffset() - firstThursday.getTimezoneOffset();
+        targetThursday.setHours(targetThursday.getHours() - ds);
+        var weekDiff = (targetThursday - firstThursday) / (864e5 * 7);
+        return 1 + Math.floor(weekDiff);
+      };
+      var getDayOfWeek = function getDayOfWeek2(date) {
+        var dow = date.getDay();
+        if (dow === 0) {
+          dow = 7;
+        }
+        return dow;
+      };
+      var kindOf = function kindOf2(val) {
+        if (val === null) {
+          return "null";
+        }
+        if (val === void 0) {
+          return "undefined";
+        }
+        if (_typeof(val) !== "object") {
+          return _typeof(val);
+        }
+        if (Array.isArray(val)) {
+          return "array";
+        }
+        return {}.toString.call(val).slice(8, -1).toLowerCase();
+      };
+      if (typeof define === "function" && define.amd) {
+        define(function() {
+          return dateFormat;
+        });
+      } else if ((typeof exports === "undefined" ? "undefined" : _typeof(exports)) === "object") {
+        module.exports = dateFormat;
+      } else {
+        global2.dateFormat = dateFormat;
+      }
+    })(void 0);
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/format-time.js
+var require_format_time = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/format-time.js"(exports, module) {
+    "use strict";
+    module.exports = formatTime;
+    var {
+      DATE_FORMAT,
+      DATE_FORMAT_SIMPLE
+    } = require_constants();
+    var dateformat = require_dateformat();
+    var createDate = require_create_date();
+    var isValidDate = require_is_valid_date();
+    function formatTime(epoch, translateTime = false) {
+      if (translateTime === false) {
+        return epoch;
+      }
+      const instant = createDate(epoch);
+      if (!isValidDate(instant)) {
+        return epoch;
+      }
+      if (translateTime === true) {
+        return dateformat(instant, DATE_FORMAT_SIMPLE);
+      }
+      const upperFormat = translateTime.toUpperCase();
+      if (upperFormat === "SYS:STANDARD") {
+        return dateformat(instant, DATE_FORMAT);
+      }
+      const prefix = upperFormat.substr(0, 4);
+      if (prefix === "SYS:" || prefix === "UTC:") {
+        if (prefix === "UTC:") {
+          return dateformat(instant, translateTime);
+        }
+        return dateformat(instant, translateTime.slice(4));
+      }
+      return dateformat(instant, `UTC:${translateTime}`);
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/handle-custom-levels-names-opts.js
+var require_handle_custom_levels_names_opts = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/handle-custom-levels-names-opts.js"(exports, module) {
+    "use strict";
+    module.exports = handleCustomLevelsNamesOpts;
+    function handleCustomLevelsNamesOpts(cLevels) {
+      if (!cLevels) return {};
+      if (typeof cLevels === "string") {
+        return cLevels.split(",").reduce((agg, value, idx) => {
+          const [levelName, levelNum = idx] = value.split(":");
+          agg[levelName.toLowerCase()] = levelNum;
+          return agg;
+        }, {});
+      } else if (Object.prototype.toString.call(cLevels) === "[object Object]") {
+        return Object.keys(cLevels).reduce((agg, levelName) => {
+          agg[levelName.toLowerCase()] = cLevels[levelName];
+          return agg;
+        }, {});
+      } else {
+        return {};
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/handle-custom-levels-opts.js
+var require_handle_custom_levels_opts = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/handle-custom-levels-opts.js"(exports, module) {
+    "use strict";
+    module.exports = handleCustomLevelsOpts;
+    function handleCustomLevelsOpts(cLevels) {
+      if (!cLevels) return {};
+      if (typeof cLevels === "string") {
+        return cLevels.split(",").reduce(
+          (agg, value, idx) => {
+            const [levelName, levelNum = idx] = value.split(":");
+            agg[levelNum] = levelName.toUpperCase();
+            return agg;
+          },
+          { default: "USERLVL" }
+        );
+      } else if (Object.prototype.toString.call(cLevels) === "[object Object]") {
+        return Object.keys(cLevels).reduce((agg, levelName) => {
+          agg[cLevels[levelName]] = levelName.toUpperCase();
+          return agg;
+        }, { default: "USERLVL" });
+      } else {
+        return {};
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/interpret-conditionals.js
+var require_interpret_conditionals = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/interpret-conditionals.js"(exports, module) {
+    "use strict";
+    module.exports = interpretConditionals;
+    var getPropertyValue = require_get_property_value();
+    function interpretConditionals(messageFormat, log) {
+      messageFormat = messageFormat.replace(/{if (.*?)}(.*?){end}/g, replacer);
+      messageFormat = messageFormat.replace(/{if (.*?)}/g, "");
+      messageFormat = messageFormat.replace(/{end}/g, "");
+      return messageFormat.replace(/\s+/g, " ").trim();
+      function replacer(_, key, value) {
+        const propertyValue = getPropertyValue(log, key);
+        if (propertyValue && value.includes(key)) {
+          return value.replace(new RegExp("{" + key + "}", "g"), propertyValue);
+        } else {
+          return "";
+        }
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/is-object.js
+var require_is_object = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/is-object.js"(exports, module) {
+    "use strict";
+    module.exports = isObject;
+    function isObject(input) {
+      return Object.prototype.toString.apply(input) === "[object Object]";
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/join-lines-with-indentation.js
+var require_join_lines_with_indentation = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/join-lines-with-indentation.js"(exports, module) {
+    "use strict";
+    module.exports = joinLinesWithIndentation;
+    function joinLinesWithIndentation({ input, ident = "    ", eol = "\n" }) {
+      const lines = input.split(/\r?\n/);
+      for (let i = 1; i < lines.length; i += 1) {
+        lines[i] = ident + lines[i];
+      }
+      return lines.join(eol);
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/parse-factory-options.js
+var require_parse_factory_options = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/parse-factory-options.js"(exports, module) {
+    "use strict";
+    module.exports = parseFactoryOptions;
+    var {
+      LEVEL_NAMES
+    } = require_constants();
+    var colors = require_colors();
+    var handleCustomLevelsOpts = require_handle_custom_levels_opts();
+    var handleCustomLevelsNamesOpts = require_handle_custom_levels_names_opts();
+    var handleLevelLabelData = require_get_level_label_data();
+    function parseFactoryOptions(options) {
+      const EOL = options.crlf ? "\r\n" : "\n";
+      const IDENT = "    ";
+      const {
+        customPrettifiers,
+        errorLikeObjectKeys,
+        hideObject,
+        levelFirst,
+        levelKey,
+        levelLabel,
+        messageFormat,
+        messageKey,
+        minimumLevel,
+        singleLine,
+        timestampKey,
+        translateTime
+      } = options;
+      const errorProps = options.errorProps.split(",");
+      const useOnlyCustomProps = typeof options.useOnlyCustomProps === "boolean" ? options.useOnlyCustomProps : options.useOnlyCustomProps === "true";
+      const customLevels = handleCustomLevelsOpts(options.customLevels);
+      const customLevelNames = handleCustomLevelsNamesOpts(options.customLevels);
+      const getLevelLabelData = handleLevelLabelData(useOnlyCustomProps, customLevels, customLevelNames);
+      let customColors;
+      if (options.customColors) {
+        if (typeof options.customColors === "string") {
+          customColors = options.customColors.split(",").reduce((agg, value) => {
+            const [level, color] = value.split(":");
+            const condition = useOnlyCustomProps ? options.customLevels : customLevelNames[level] !== void 0;
+            const levelNum = condition ? customLevelNames[level] : LEVEL_NAMES[level];
+            const colorIdx = levelNum !== void 0 ? levelNum : level;
+            agg.push([colorIdx, color]);
+            return agg;
+          }, []);
+        } else if (typeof options.customColors === "object") {
+          customColors = Object.keys(options.customColors).reduce((agg, value) => {
+            const [level, color] = [value, options.customColors[value]];
+            const condition = useOnlyCustomProps ? options.customLevels : customLevelNames[level] !== void 0;
+            const levelNum = condition ? customLevelNames[level] : LEVEL_NAMES[level];
+            const colorIdx = levelNum !== void 0 ? levelNum : level;
+            agg.push([colorIdx, color]);
+            return agg;
+          }, []);
+        } else {
+          throw new Error("options.customColors must be of type string or object.");
+        }
+      }
+      const customProperties = { customLevels, customLevelNames };
+      if (useOnlyCustomProps === true && !options.customLevels) {
+        customProperties.customLevels = void 0;
+        customProperties.customLevelNames = void 0;
+      }
+      const includeKeys = options.include !== void 0 ? new Set(options.include.split(",")) : void 0;
+      const ignoreKeys = !includeKeys && options.ignore ? new Set(options.ignore.split(",")) : void 0;
+      const colorizer = colors(options.colorize, customColors, useOnlyCustomProps);
+      const objectColorizer = options.colorizeObjects ? colorizer : colors(false, [], false);
+      return {
+        EOL,
+        IDENT,
+        colorizer,
+        customColors,
+        customLevelNames,
+        customLevels,
+        customPrettifiers,
+        customProperties,
+        errorLikeObjectKeys,
+        errorProps,
+        getLevelLabelData,
+        hideObject,
+        ignoreKeys,
+        includeKeys,
+        levelFirst,
+        levelKey,
+        levelLabel,
+        messageFormat,
+        messageKey,
+        minimumLevel,
+        objectColorizer,
+        singleLine,
+        timestampKey,
+        translateTime,
+        useOnlyCustomProps
+      };
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/fast-safe-stringify@2.1.1/node_modules/fast-safe-stringify/index.js
+var require_fast_safe_stringify = __commonJS({
+  "../../node_modules/.pnpm/fast-safe-stringify@2.1.1/node_modules/fast-safe-stringify/index.js"(exports, module) {
+    module.exports = stringify;
+    stringify.default = stringify;
+    stringify.stable = deterministicStringify;
+    stringify.stableStringify = deterministicStringify;
+    var LIMIT_REPLACE_NODE = "[...]";
+    var CIRCULAR_REPLACE_NODE = "[Circular]";
+    var arr = [];
+    var replacerStack = [];
+    function defaultOptions() {
+      return {
+        depthLimit: Number.MAX_SAFE_INTEGER,
+        edgesLimit: Number.MAX_SAFE_INTEGER
+      };
+    }
+    function stringify(obj, replacer, spacer, options) {
+      if (typeof options === "undefined") {
+        options = defaultOptions();
+      }
+      decirc(obj, "", 0, [], void 0, 0, options);
+      var res;
+      try {
+        if (replacerStack.length === 0) {
+          res = JSON.stringify(obj, replacer, spacer);
+        } else {
+          res = JSON.stringify(obj, replaceGetterValues(replacer), spacer);
+        }
+      } catch (_) {
+        return JSON.stringify("[unable to serialize, circular reference is too complex to analyze]");
+      } finally {
+        while (arr.length !== 0) {
+          var part = arr.pop();
+          if (part.length === 4) {
+            Object.defineProperty(part[0], part[1], part[3]);
+          } else {
+            part[0][part[1]] = part[2];
+          }
+        }
+      }
+      return res;
+    }
+    function setReplace(replace, val, k, parent) {
+      var propertyDescriptor = Object.getOwnPropertyDescriptor(parent, k);
+      if (propertyDescriptor.get !== void 0) {
+        if (propertyDescriptor.configurable) {
+          Object.defineProperty(parent, k, { value: replace });
+          arr.push([parent, k, val, propertyDescriptor]);
+        } else {
+          replacerStack.push([val, k, replace]);
+        }
+      } else {
+        parent[k] = replace;
+        arr.push([parent, k, val]);
+      }
+    }
+    function decirc(val, k, edgeIndex, stack, parent, depth, options) {
+      depth += 1;
+      var i;
+      if (typeof val === "object" && val !== null) {
+        for (i = 0; i < stack.length; i++) {
+          if (stack[i] === val) {
+            setReplace(CIRCULAR_REPLACE_NODE, val, k, parent);
+            return;
+          }
+        }
+        if (typeof options.depthLimit !== "undefined" && depth > options.depthLimit) {
+          setReplace(LIMIT_REPLACE_NODE, val, k, parent);
+          return;
+        }
+        if (typeof options.edgesLimit !== "undefined" && edgeIndex + 1 > options.edgesLimit) {
+          setReplace(LIMIT_REPLACE_NODE, val, k, parent);
+          return;
+        }
+        stack.push(val);
+        if (Array.isArray(val)) {
+          for (i = 0; i < val.length; i++) {
+            decirc(val[i], i, i, stack, val, depth, options);
+          }
+        } else {
+          var keys = Object.keys(val);
+          for (i = 0; i < keys.length; i++) {
+            var key = keys[i];
+            decirc(val[key], key, i, stack, val, depth, options);
+          }
+        }
+        stack.pop();
+      }
+    }
+    function compareFunction(a, b) {
+      if (a < b) {
+        return -1;
+      }
+      if (a > b) {
+        return 1;
+      }
+      return 0;
+    }
+    function deterministicStringify(obj, replacer, spacer, options) {
+      if (typeof options === "undefined") {
+        options = defaultOptions();
+      }
+      var tmp = deterministicDecirc(obj, "", 0, [], void 0, 0, options) || obj;
+      var res;
+      try {
+        if (replacerStack.length === 0) {
+          res = JSON.stringify(tmp, replacer, spacer);
+        } else {
+          res = JSON.stringify(tmp, replaceGetterValues(replacer), spacer);
+        }
+      } catch (_) {
+        return JSON.stringify("[unable to serialize, circular reference is too complex to analyze]");
+      } finally {
+        while (arr.length !== 0) {
+          var part = arr.pop();
+          if (part.length === 4) {
+            Object.defineProperty(part[0], part[1], part[3]);
+          } else {
+            part[0][part[1]] = part[2];
+          }
+        }
+      }
+      return res;
+    }
+    function deterministicDecirc(val, k, edgeIndex, stack, parent, depth, options) {
+      depth += 1;
+      var i;
+      if (typeof val === "object" && val !== null) {
+        for (i = 0; i < stack.length; i++) {
+          if (stack[i] === val) {
+            setReplace(CIRCULAR_REPLACE_NODE, val, k, parent);
+            return;
+          }
+        }
+        try {
+          if (typeof val.toJSON === "function") {
+            return;
+          }
+        } catch (_) {
+          return;
+        }
+        if (typeof options.depthLimit !== "undefined" && depth > options.depthLimit) {
+          setReplace(LIMIT_REPLACE_NODE, val, k, parent);
+          return;
+        }
+        if (typeof options.edgesLimit !== "undefined" && edgeIndex + 1 > options.edgesLimit) {
+          setReplace(LIMIT_REPLACE_NODE, val, k, parent);
+          return;
+        }
+        stack.push(val);
+        if (Array.isArray(val)) {
+          for (i = 0; i < val.length; i++) {
+            deterministicDecirc(val[i], i, i, stack, val, depth, options);
+          }
+        } else {
+          var tmp = {};
+          var keys = Object.keys(val).sort(compareFunction);
+          for (i = 0; i < keys.length; i++) {
+            var key = keys[i];
+            deterministicDecirc(val[key], key, i, stack, val, depth, options);
+            tmp[key] = val[key];
+          }
+          if (typeof parent !== "undefined") {
+            arr.push([parent, k, val]);
+            parent[k] = tmp;
+          } else {
+            return tmp;
+          }
+        }
+        stack.pop();
+      }
+    }
+    function replaceGetterValues(replacer) {
+      replacer = typeof replacer !== "undefined" ? replacer : function(k, v) {
+        return v;
+      };
+      return function(key, val) {
+        if (replacerStack.length > 0) {
+          for (var i = 0; i < replacerStack.length; i++) {
+            var part = replacerStack[i];
+            if (part[1] === key && part[0] === val) {
+              val = part[2];
+              replacerStack.splice(i, 1);
+              break;
+            }
+          }
+        }
+        return replacer.call(this, key, val);
+      };
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-error.js
+var require_prettify_error = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-error.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyError;
+    var joinLinesWithIndentation = require_join_lines_with_indentation();
+    function prettifyError({ keyName, lines, eol, ident }) {
+      let result = "";
+      const joinedLines = joinLinesWithIndentation({ input: lines, ident, eol });
+      const splitLines = `${ident}${keyName}: ${joinedLines}${eol}`.split(eol);
+      for (let j = 0; j < splitLines.length; j += 1) {
+        if (j !== 0) result += eol;
+        const line = splitLines[j];
+        if (/^\s*"stack"/.test(line)) {
+          const matches = /^(\s*"stack":)\s*(".*"),?$/.exec(line);
+          if (matches && matches.length === 3) {
+            const indentSize = /^\s*/.exec(line)[0].length + 4;
+            const indentation = " ".repeat(indentSize);
+            const stackMessage = matches[2];
+            result += matches[1] + eol + indentation + JSON.parse(stackMessage).replace(/\n/g, eol + indentation);
+          } else {
+            result += line;
+          }
+        } else {
+          result += line;
+        }
+      }
+      return result;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-object.js
+var require_prettify_object = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-object.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyObject;
+    var {
+      LOGGER_KEYS
+    } = require_constants();
+    var stringifySafe = require_fast_safe_stringify();
+    var joinLinesWithIndentation = require_join_lines_with_indentation();
+    var prettifyError = require_prettify_error();
+    function prettifyObject({
+      log,
+      excludeLoggerKeys = true,
+      skipKeys = [],
+      context
+    }) {
+      const {
+        EOL: eol,
+        IDENT: ident,
+        customPrettifiers,
+        errorLikeObjectKeys: errorLikeKeys,
+        objectColorizer,
+        singleLine,
+        colorizer
+      } = context;
+      const keysToIgnore = [].concat(skipKeys);
+      if (excludeLoggerKeys === true) Array.prototype.push.apply(keysToIgnore, LOGGER_KEYS);
+      let result = "";
+      const { plain, errors } = Object.entries(log).reduce(({ plain: plain2, errors: errors2 }, [k, v]) => {
+        if (keysToIgnore.includes(k) === false) {
+          const pretty = typeof customPrettifiers[k] === "function" ? customPrettifiers[k](v, k, log, { colors: colorizer.colors }) : v;
+          if (errorLikeKeys.includes(k)) {
+            errors2[k] = pretty;
+          } else {
+            plain2[k] = pretty;
+          }
+        }
+        return { plain: plain2, errors: errors2 };
+      }, { plain: {}, errors: {} });
+      if (singleLine) {
+        if (Object.keys(plain).length > 0) {
+          result += objectColorizer.greyMessage(stringifySafe(plain));
+        }
+        result += eol;
+        result = result.replace(/\\\\/gi, "\\");
+      } else {
+        Object.entries(plain).forEach(([keyName, keyValue]) => {
+          let lines = typeof customPrettifiers[keyName] === "function" ? keyValue : stringifySafe(keyValue, null, 2);
+          if (lines === void 0) return;
+          lines = lines.replace(/\\\\/gi, "\\");
+          const joinedLines = joinLinesWithIndentation({ input: lines, ident, eol });
+          result += `${ident}${objectColorizer.property(keyName)}:${joinedLines.startsWith(eol) ? "" : " "}${joinedLines}${eol}`;
+        });
+      }
+      Object.entries(errors).forEach(([keyName, keyValue]) => {
+        const lines = typeof customPrettifiers[keyName] === "function" ? keyValue : stringifySafe(keyValue, null, 2);
+        if (lines === void 0) return;
+        result += prettifyError({ keyName, lines, eol, ident });
+      });
+      return result;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-error-log.js
+var require_prettify_error_log = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-error-log.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyErrorLog;
+    var {
+      LOGGER_KEYS
+    } = require_constants();
+    var isObject = require_is_object();
+    var joinLinesWithIndentation = require_join_lines_with_indentation();
+    var prettifyObject = require_prettify_object();
+    function prettifyErrorLog({ log, context }) {
+      const {
+        EOL: eol,
+        IDENT: ident,
+        errorProps: errorProperties,
+        messageKey
+      } = context;
+      const stack = log.stack;
+      const joinedLines = joinLinesWithIndentation({ input: stack, ident, eol });
+      let result = `${ident}${joinedLines}${eol}`;
+      if (errorProperties.length > 0) {
+        const excludeProperties = LOGGER_KEYS.concat(messageKey, "type", "stack");
+        let propertiesToPrint;
+        if (errorProperties[0] === "*") {
+          propertiesToPrint = Object.keys(log).filter((k) => excludeProperties.includes(k) === false);
+        } else {
+          propertiesToPrint = errorProperties.filter((k) => excludeProperties.includes(k) === false);
+        }
+        for (let i = 0; i < propertiesToPrint.length; i += 1) {
+          const key = propertiesToPrint[i];
+          if (key in log === false) continue;
+          if (isObject(log[key])) {
+            const prettifiedObject = prettifyObject({
+              log: log[key],
+              excludeLoggerKeys: false,
+              context: {
+                ...context,
+                IDENT: ident + ident
+              }
+            });
+            result = `${result}${ident}${key}: {${eol}${prettifiedObject}${ident}}${eol}`;
+            continue;
+          }
+          result = `${result}${ident}${key}: ${log[key]}${eol}`;
+        }
+      }
+      return result;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-level.js
+var require_prettify_level = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-level.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyLevel;
+    var getPropertyValue = require_get_property_value();
+    function prettifyLevel({ log, context }) {
+      const {
+        colorizer,
+        customLevels,
+        customLevelNames,
+        levelKey,
+        getLevelLabelData
+      } = context;
+      const prettifier = context.customPrettifiers?.level;
+      const output = getPropertyValue(log, levelKey);
+      if (output === void 0) return void 0;
+      const labelColorized = colorizer(output, { customLevels, customLevelNames });
+      if (prettifier) {
+        const [label] = getLevelLabelData(output);
+        return prettifier(output, levelKey, log, { label, labelColorized, colors: colorizer.colors });
+      }
+      return labelColorized;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-message.js
+var require_prettify_message = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-message.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyMessage;
+    var {
+      LEVELS
+    } = require_constants();
+    var getPropertyValue = require_get_property_value();
+    var interpretConditionals = require_interpret_conditionals();
+    function prettifyMessage({ log, context }) {
+      const {
+        colorizer,
+        customLevels,
+        levelKey,
+        levelLabel,
+        messageFormat,
+        messageKey,
+        useOnlyCustomProps
+      } = context;
+      if (messageFormat && typeof messageFormat === "string") {
+        const parsedMessageFormat = interpretConditionals(messageFormat, log);
+        const message = String(parsedMessageFormat).replace(
+          /{([^{}]+)}/g,
+          function(match, p1) {
+            let level;
+            if (p1 === levelLabel && (level = getPropertyValue(log, levelKey)) !== void 0) {
+              const condition = useOnlyCustomProps ? customLevels === void 0 : customLevels[level] === void 0;
+              return condition ? LEVELS[level] : customLevels[level];
+            }
+            const value = getPropertyValue(log, p1);
+            return value !== void 0 ? value : "";
+          }
+        );
+        return colorizer.message(message);
+      }
+      if (messageFormat && typeof messageFormat === "function") {
+        const msg = messageFormat(log, messageKey, levelLabel, { colors: colorizer.colors });
+        return colorizer.message(msg);
+      }
+      if (messageKey in log === false) return void 0;
+      if (typeof log[messageKey] !== "string" && typeof log[messageKey] !== "number" && typeof log[messageKey] !== "boolean") return void 0;
+      return colorizer.message(log[messageKey]);
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-metadata.js
+var require_prettify_metadata = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-metadata.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyMetadata;
+    function prettifyMetadata({ log, context }) {
+      const { customPrettifiers: prettifiers, colorizer } = context;
+      let line = "";
+      if (log.name || log.pid || log.hostname) {
+        line += "(";
+        if (log.name) {
+          line += prettifiers.name ? prettifiers.name(log.name, "name", log, { colors: colorizer.colors }) : log.name;
+        }
+        if (log.pid) {
+          const prettyPid = prettifiers.pid ? prettifiers.pid(log.pid, "pid", log, { colors: colorizer.colors }) : log.pid;
+          if (log.name && log.pid) {
+            line += "/" + prettyPid;
+          } else {
+            line += prettyPid;
+          }
+        }
+        if (log.hostname) {
+          const prettyHostname = prettifiers.hostname ? prettifiers.hostname(log.hostname, "hostname", log, { colors: colorizer.colors }) : log.hostname;
+          line += `${line === "(" ? "on" : " on"} ${prettyHostname}`;
+        }
+        line += ")";
+      }
+      if (log.caller) {
+        const prettyCaller = prettifiers.caller ? prettifiers.caller(log.caller, "caller", log, { colors: colorizer.colors }) : log.caller;
+        line += `${line === "" ? "" : " "}<${prettyCaller}>`;
+      }
+      if (line === "") {
+        return void 0;
+      } else {
+        return line;
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-time.js
+var require_prettify_time = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/prettify-time.js"(exports, module) {
+    "use strict";
+    module.exports = prettifyTime;
+    var formatTime = require_format_time();
+    function prettifyTime({ log, context }) {
+      const {
+        timestampKey,
+        translateTime: translateFormat
+      } = context;
+      const prettifier = context.customPrettifiers?.time;
+      let time = null;
+      if (timestampKey in log) {
+        time = log[timestampKey];
+      } else if ("timestamp" in log) {
+        time = log.timestamp;
+      }
+      if (time === null) return void 0;
+      const output = translateFormat ? formatTime(time, translateFormat) : time;
+      return prettifier ? prettifier(output) : `[${output}]`;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/index.js
+var require_utils = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/utils/index.js"(exports, module) {
+    "use strict";
+    module.exports = {
+      buildSafeSonicBoom: require_build_safe_sonic_boom(),
+      createDate: require_create_date(),
+      deleteLogProperty: require_delete_log_property(),
+      filterLog: require_filter_log(),
+      formatTime: require_format_time(),
+      getPropertyValue: require_get_property_value(),
+      handleCustomLevelsNamesOpts: require_handle_custom_levels_names_opts(),
+      handleCustomLevelsOpts: require_handle_custom_levels_opts(),
+      interpretConditionals: require_interpret_conditionals(),
+      isObject: require_is_object(),
+      isValidDate: require_is_valid_date(),
+      joinLinesWithIndentation: require_join_lines_with_indentation(),
+      noop: require_noop(),
+      parseFactoryOptions: require_parse_factory_options(),
+      prettifyErrorLog: require_prettify_error_log(),
+      prettifyError: require_prettify_error(),
+      prettifyLevel: require_prettify_level(),
+      prettifyMessage: require_prettify_message(),
+      prettifyMetadata: require_prettify_metadata(),
+      prettifyObject: require_prettify_object(),
+      prettifyTime: require_prettify_time(),
+      splitPropertyKey: require_split_property_key(),
+      getLevelLabelData: require_get_level_label_data()
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/secure-json-parse@4.1.0/node_modules/secure-json-parse/index.js
+var require_secure_json_parse = __commonJS({
+  "../../node_modules/.pnpm/secure-json-parse@4.1.0/node_modules/secure-json-parse/index.js"(exports, module) {
+    "use strict";
+    var hasBuffer = typeof Buffer !== "undefined";
+    var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
+    var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
+    function _parse(text, reviver, options) {
+      if (options == null) {
+        if (reviver !== null && typeof reviver === "object") {
+          options = reviver;
+          reviver = void 0;
+        }
+      }
+      if (hasBuffer && Buffer.isBuffer(text)) {
+        text = text.toString();
+      }
+      if (text && text.charCodeAt(0) === 65279) {
+        text = text.slice(1);
+      }
+      const obj = JSON.parse(text, reviver);
+      if (obj === null || typeof obj !== "object") {
+        return obj;
+      }
+      const protoAction = options && options.protoAction || "error";
+      const constructorAction = options && options.constructorAction || "error";
+      if (protoAction === "ignore" && constructorAction === "ignore") {
+        return obj;
+      }
+      if (protoAction !== "ignore" && constructorAction !== "ignore") {
+        if (suspectProtoRx.test(text) === false && suspectConstructorRx.test(text) === false) {
+          return obj;
+        }
+      } else if (protoAction !== "ignore" && constructorAction === "ignore") {
+        if (suspectProtoRx.test(text) === false) {
+          return obj;
+        }
+      } else {
+        if (suspectConstructorRx.test(text) === false) {
+          return obj;
+        }
+      }
+      return filter(obj, { protoAction, constructorAction, safe: options && options.safe });
+    }
+    function filter(obj, { protoAction = "error", constructorAction = "error", safe } = {}) {
+      let next = [obj];
+      while (next.length) {
+        const nodes = next;
+        next = [];
+        for (const node of nodes) {
+          if (protoAction !== "ignore" && Object.prototype.hasOwnProperty.call(node, "__proto__")) {
+            if (safe === true) {
+              return null;
+            } else if (protoAction === "error") {
+              throw new SyntaxError("Object contains forbidden prototype property");
+            }
+            delete node.__proto__;
+          }
+          if (constructorAction !== "ignore" && Object.prototype.hasOwnProperty.call(node, "constructor") && node.constructor !== null && typeof node.constructor === "object" && Object.prototype.hasOwnProperty.call(node.constructor, "prototype")) {
+            if (safe === true) {
+              return null;
+            } else if (constructorAction === "error") {
+              throw new SyntaxError("Object contains forbidden prototype property");
+            }
+            delete node.constructor;
+          }
+          for (const key in node) {
+            const value = node[key];
+            if (value && typeof value === "object") {
+              next.push(value);
+            }
+          }
+        }
+      }
+      return obj;
+    }
+    function parse(text, reviver, options) {
+      const { stackTraceLimit } = Error;
+      Error.stackTraceLimit = 0;
+      try {
+        return _parse(text, reviver, options);
+      } finally {
+        Error.stackTraceLimit = stackTraceLimit;
+      }
+    }
+    function safeParse(text, reviver) {
+      const { stackTraceLimit } = Error;
+      Error.stackTraceLimit = 0;
+      try {
+        return _parse(text, reviver, { safe: true });
+      } catch {
+        return void 0;
+      } finally {
+        Error.stackTraceLimit = stackTraceLimit;
+      }
+    }
+    module.exports = parse;
+    module.exports.default = parse;
+    module.exports.parse = parse;
+    module.exports.safeParse = safeParse;
+    module.exports.scan = filter;
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/pretty.js
+var require_pretty = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/lib/pretty.js"(exports, module) {
+    "use strict";
+    module.exports = pretty;
+    var sjs = require_secure_json_parse();
+    var isObject = require_is_object();
+    var prettifyErrorLog = require_prettify_error_log();
+    var prettifyLevel = require_prettify_level();
+    var prettifyMessage = require_prettify_message();
+    var prettifyMetadata = require_prettify_metadata();
+    var prettifyObject = require_prettify_object();
+    var prettifyTime = require_prettify_time();
+    var filterLog = require_filter_log();
+    var {
+      LEVELS,
+      LEVEL_KEY,
+      LEVEL_NAMES
+    } = require_constants();
+    var jsonParser = (input) => {
+      try {
+        return { value: sjs.parse(input, { protoAction: "remove" }) };
+      } catch (err) {
+        return { err };
+      }
+    };
+    function pretty(inputData) {
+      let log;
+      if (!isObject(inputData)) {
+        const parsed = jsonParser(inputData);
+        if (parsed.err || !isObject(parsed.value)) {
+          return inputData + this.EOL;
+        }
+        log = parsed.value;
+      } else {
+        log = inputData;
+      }
+      if (this.minimumLevel) {
+        let condition;
+        if (this.useOnlyCustomProps) {
+          condition = this.customLevels;
+        } else {
+          condition = this.customLevelNames[this.minimumLevel] !== void 0;
+        }
+        let minimum;
+        if (condition) {
+          minimum = this.customLevelNames[this.minimumLevel];
+        } else {
+          minimum = LEVEL_NAMES[this.minimumLevel];
+        }
+        if (!minimum) {
+          minimum = typeof this.minimumLevel === "string" ? LEVEL_NAMES[this.minimumLevel] : LEVEL_NAMES[LEVELS[this.minimumLevel].toLowerCase()];
+        }
+        const level = log[this.levelKey === void 0 ? LEVEL_KEY : this.levelKey];
+        if (level < minimum) return;
+      }
+      const prettifiedMessage = prettifyMessage({ log, context: this.context });
+      if (this.ignoreKeys || this.includeKeys) {
+        log = filterLog({ log, context: this.context });
+      }
+      const prettifiedLevel = prettifyLevel({
+        log,
+        context: {
+          ...this.context,
+          // This is odd. The colorizer ends up relying on the value of
+          // `customProperties` instead of the original `customLevels` and
+          // `customLevelNames`.
+          ...this.context.customProperties
+        }
+      });
+      const prettifiedMetadata = prettifyMetadata({ log, context: this.context });
+      const prettifiedTime = prettifyTime({ log, context: this.context });
+      let line = "";
+      if (this.levelFirst && prettifiedLevel) {
+        line = `${prettifiedLevel}`;
+      }
+      if (prettifiedTime && line === "") {
+        line = `${prettifiedTime}`;
+      } else if (prettifiedTime) {
+        line = `${line} ${prettifiedTime}`;
+      }
+      if (!this.levelFirst && prettifiedLevel) {
+        if (line.length > 0) {
+          line = `${line} ${prettifiedLevel}`;
+        } else {
+          line = prettifiedLevel;
+        }
+      }
+      if (prettifiedMetadata) {
+        if (line.length > 0) {
+          line = `${line} ${prettifiedMetadata}:`;
+        } else {
+          line = prettifiedMetadata;
+        }
+      }
+      if (line.endsWith(":") === false && line !== "") {
+        line += ":";
+      }
+      if (prettifiedMessage !== void 0) {
+        if (line.length > 0) {
+          line = `${line} ${prettifiedMessage}`;
+        } else {
+          line = prettifiedMessage;
+        }
+      }
+      if (line.length > 0 && !this.singleLine) {
+        line += this.EOL;
+      }
+      if (log.type === "Error" && typeof log.stack === "string") {
+        const prettifiedErrorLog = prettifyErrorLog({ log, context: this.context });
+        if (this.singleLine) line += this.EOL;
+        line += prettifiedErrorLog;
+      } else if (this.hideObject === false) {
+        const skipKeys = [
+          this.messageKey,
+          this.levelKey,
+          this.timestampKey
+        ].map((key) => key.replaceAll(/\\/g, "")).filter((key) => {
+          return typeof log[key] === "string" || typeof log[key] === "number" || typeof log[key] === "boolean";
+        });
+        const prettifiedObject = prettifyObject({
+          log,
+          skipKeys,
+          context: this.context
+        });
+        if (this.singleLine && !/^\s$/.test(prettifiedObject)) {
+          line += " ";
+        }
+        line += prettifiedObject;
+      }
+      return line;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/index.js
+var require_pino_pretty = __commonJS({
+  "../../node_modules/.pnpm/pino-pretty@13.1.3/node_modules/pino-pretty/index.js"(exports, module) {
+    var { isColorSupported } = require_colorette();
+    var pump = require_pump();
+    var { Transform } = __require("node:stream");
+    var abstractTransport = require_pino_abstract_transport();
+    var colors = require_colors();
+    var {
+      ERROR_LIKE_KEYS,
+      LEVEL_KEY,
+      LEVEL_LABEL,
+      MESSAGE_KEY,
+      TIMESTAMP_KEY
+    } = require_constants();
+    var {
+      buildSafeSonicBoom,
+      parseFactoryOptions
+    } = require_utils();
+    var pretty = require_pretty();
+    var defaultOptions = {
+      colorize: isColorSupported,
+      colorizeObjects: true,
+      crlf: false,
+      customColors: null,
+      customLevels: null,
+      customPrettifiers: {},
+      errorLikeObjectKeys: ERROR_LIKE_KEYS,
+      errorProps: "",
+      hideObject: false,
+      ignore: "hostname",
+      include: void 0,
+      levelFirst: false,
+      levelKey: LEVEL_KEY,
+      levelLabel: LEVEL_LABEL,
+      messageFormat: null,
+      messageKey: MESSAGE_KEY,
+      minimumLevel: void 0,
+      outputStream: process.stdout,
+      singleLine: false,
+      timestampKey: TIMESTAMP_KEY,
+      translateTime: true,
+      useOnlyCustomProps: true
+    };
+    function prettyFactory(options) {
+      const context = parseFactoryOptions(Object.assign({}, defaultOptions, options));
+      return pretty.bind({ ...context, context });
+    }
+    function build(opts = {}) {
+      let pretty2 = prettyFactory(opts);
+      let destination;
+      return abstractTransport(function(source) {
+        source.on("message", function pinoConfigListener(message) {
+          if (!message || message.code !== "PINO_CONFIG") return;
+          Object.assign(opts, {
+            messageKey: message.config.messageKey,
+            errorLikeObjectKeys: Array.from(/* @__PURE__ */ new Set([...opts.errorLikeObjectKeys || ERROR_LIKE_KEYS, message.config.errorKey])),
+            customLevels: message.config.levels.values
+          });
+          pretty2 = prettyFactory(opts);
+          source.off("message", pinoConfigListener);
+        });
+        const stream = new Transform({
+          objectMode: true,
+          autoDestroy: true,
+          transform(chunk, enc, cb) {
+            const line = pretty2(chunk);
+            cb(null, line);
+          }
+        });
+        if (typeof opts.destination === "object" && typeof opts.destination.write === "function") {
+          destination = opts.destination;
+        } else {
+          destination = buildSafeSonicBoom({
+            dest: opts.destination || 1,
+            append: opts.append,
+            mkdir: opts.mkdir,
+            sync: opts.sync
+            // by default sonic will be async
+          });
+        }
+        source.on("unknown", function(line) {
+          destination.write(line + "\n");
+        });
+        pump(source, stream, destination);
+        return stream;
+      }, {
+        parse: "lines",
+        close(err, cb) {
+          destination.on("close", () => {
+            cb(err);
+          });
+        }
+      });
+    }
+    module.exports = build;
+    module.exports.build = build;
+    module.exports.PinoPretty = build;
+    module.exports.prettyFactory = prettyFactory;
+    module.exports.colorizerFactory = colors;
+    module.exports.isColorSupported = isColorSupported;
+    module.exports.default = build;
+  }
+});
+export default require_pino_pretty();
+//# sourceMappingURL=pino-pretty.mjs.map

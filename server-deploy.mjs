@@ -80810,6 +80810,7 @@ var STATEMENTS = [
    )`,
   `CREATE INDEX IF NOT EXISTS admin_audit_created_idx ON admin_audit (created_at)`,
   `ALTER TABLE scheduled_messages ADD COLUMN IF NOT EXISTS claimed_at timestamp`,
+  `UPDATE scheduled_messages SET status = 'queued' WHERE status = 'pending'`,
   `CREATE INDEX IF NOT EXISTS scheduled_messages_claim_idx ON scheduled_messages (status, claimed_at)`
 ];
 async function ensureSchema() {
@@ -189041,7 +189042,7 @@ router10.post("/", async (req, res) => {
     contactName: contactName ? String(contactName).trim() : null,
     message: String(message).trim(),
     scheduledAt: schedDate,
-    status: "pending"
+    status: "queued"
   }).returning();
   res.status(201).json(row);
 });
@@ -189065,7 +189066,7 @@ async function claimScheduledMessage(id) {
       UPDATE scheduled_messages
          SET claimed_at = now()
        WHERE id = ${id}
-         AND status = 'pending'
+         AND status = 'queued'
          AND (claimed_at IS NULL OR claimed_at < now() - (${SCHEDULER_CLAIM_STALE_SECONDS} * interval '1 second'))
       RETURNING id
     `);
@@ -189079,7 +189080,7 @@ async function claimScheduledMessage(id) {
 if (SCHEDULER_ENABLED) setInterval(async () => {
   try {
     const now = /* @__PURE__ */ new Date();
-    const pending = await db.select().from(scheduledMessagesTable).where(eq(scheduledMessagesTable.status, "pending"));
+    const pending = await db.select().from(scheduledMessagesTable).where(eq(scheduledMessagesTable.status, "queued"));
     for (const msg of pending) {
       if (msg.scheduledAt <= now) {
         const claimed = await claimScheduledMessage(msg.id);
@@ -189340,7 +189341,7 @@ router14.get("/overview", async (_req, res) => {
     db.select({ c: count() }).from(contactsTable),
     db.select({ c: count() }).from(commandsTable).where(eq(commandsTable.isActive, true)),
     db.select({ c: count() }).from(broadcastListsTable),
-    db.select({ c: count() }).from(scheduledMessagesTable).where(eq(scheduledMessagesTable.status, "pending")),
+    db.select({ c: count() }).from(scheduledMessagesTable).where(sql`${scheduledMessagesTable.status} in ('queued','pending')`),
     db.select({ c: count() }).from(botSessionTable).where(eq(botSessionTable.state, "connected")),
     db.select().from(botSessionTable),
     db.select({

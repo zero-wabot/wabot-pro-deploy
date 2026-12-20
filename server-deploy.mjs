@@ -197,12 +197,12 @@ var require_common = __commonJS({
           if (!debug31.enabled) {
             return;
           }
-          const self = debug31;
+          const self2 = debug31;
           const curr = Number(/* @__PURE__ */ new Date());
           const ms = curr - (prevTime || curr);
-          self.diff = ms;
-          self.prev = prevTime;
-          self.curr = curr;
+          self2.diff = ms;
+          self2.prev = prevTime;
+          self2.curr = curr;
           prevTime = curr;
           args[0] = createDebug.coerce(args[0]);
           if (typeof args[0] !== "string") {
@@ -217,15 +217,15 @@ var require_common = __commonJS({
             const formatter = createDebug.formatters[format];
             if (typeof formatter === "function") {
               const val = args[index];
-              match = formatter.call(self, val);
+              match = formatter.call(self2, val);
               args.splice(index, 1);
               index--;
             }
             return match;
           });
-          createDebug.formatArgs.call(self, args);
-          const logFn = self.log || createDebug.log;
-          logFn.apply(self, args);
+          createDebug.formatArgs.call(self2, args);
+          const logFn = self2.log || createDebug.log;
+          logFn.apply(self2, args);
         }
         debug31.namespace = namespace;
         debug31.useColors = createDebug.useColors();
@@ -15202,11 +15202,11 @@ var require_mime_types = __commonJS({
       }
       return exts[0];
     }
-    function lookup(path2) {
-      if (!path2 || typeof path2 !== "string") {
+    function lookup(path3) {
+      if (!path3 || typeof path3 !== "string") {
         return false;
       }
-      var extension3 = extname("x." + path2).toLowerCase().slice(1);
+      var extension3 = extname("x." + path3).toLowerCase().slice(1);
       if (!extension3) {
         return false;
       }
@@ -18678,13 +18678,13 @@ var require_view = __commonJS({
   "../../node_modules/.pnpm/express@5.2.1/node_modules/express/lib/view.js"(exports, module) {
     "use strict";
     var debug31 = require_src()("express:view");
-    var path2 = __require("node:path");
+    var path3 = __require("node:path");
     var fs5 = __require("node:fs");
-    var dirname = path2.dirname;
-    var basename = path2.basename;
-    var extname = path2.extname;
-    var join4 = path2.join;
-    var resolve = path2.resolve;
+    var dirname = path3.dirname;
+    var basename = path3.basename;
+    var extname = path3.extname;
+    var join4 = path3.join;
+    var resolve = path3.resolve;
     module.exports = View2;
     function View2(name, options) {
       var opts = options || {};
@@ -18713,17 +18713,17 @@ var require_view = __commonJS({
       this.path = this.lookup(fileName);
     }
     View2.prototype.lookup = function lookup(name) {
-      var path3;
+      var path4;
       var roots = [].concat(this.root);
       debug31('lookup "%s"', name);
-      for (var i = 0; i < roots.length && !path3; i++) {
+      for (var i = 0; i < roots.length && !path4; i++) {
         var root = roots[i];
         var loc = resolve(root, name);
         var dir = dirname(loc);
         var file2 = basename(loc);
-        path3 = this.resolve(dir, file2);
+        path4 = this.resolve(dir, file2);
       }
-      return path3;
+      return path4;
     };
     View2.prototype.render = function render(options, callback) {
       var sync = true;
@@ -18745,21 +18745,21 @@ var require_view = __commonJS({
     };
     View2.prototype.resolve = function resolve2(dir, file2) {
       var ext = this.ext;
-      var path3 = join4(dir, file2);
-      var stat2 = tryStat(path3);
+      var path4 = join4(dir, file2);
+      var stat2 = tryStat(path4);
       if (stat2 && stat2.isFile()) {
-        return path3;
+        return path4;
       }
-      path3 = join4(dir, basename(file2, ext), "index" + ext);
-      stat2 = tryStat(path3);
+      path4 = join4(dir, basename(file2, ext), "index" + ext);
+      stat2 = tryStat(path4);
       if (stat2 && stat2.isFile()) {
-        return path3;
+        return path4;
       }
     };
-    function tryStat(path3) {
-      debug31('stat "%s"', path3);
+    function tryStat(path4) {
+      debug31('stat "%s"', path4);
       try {
-        return fs5.statSync(path3);
+        return fs5.statSync(path4);
       } catch (e) {
         return void 0;
       }
@@ -19957,15 +19957,15 @@ var require_dist = __commonJS({
           if (token.type === endType)
             break;
           if (token.type === "char" || token.type === "escape") {
-            let path2 = token.value;
+            let path3 = token.value;
             let cur = tokens[pos];
             while (cur.type === "char" || cur.type === "escape") {
-              path2 += cur.value;
+              path3 += cur.value;
               cur = tokens[++pos];
             }
             output.push({
               type: "text",
-              value: encodePath(path2)
+              value: encodePath(path3)
             });
             continue;
           }
@@ -19989,16 +19989,16 @@ var require_dist = __commonJS({
       }
       return new TokenData(consumeUntil("end"), str);
     }
-    function compile(path2, options = {}) {
+    function compile(path3, options = {}) {
       const { encode = encodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
-      const data = typeof path2 === "object" ? path2 : parse3(path2, options);
+      const data = typeof path3 === "object" ? path3 : parse3(path3, options);
       const fn = tokensToFunction(data.tokens, delimiter, encode);
-      return function path3(params = {}) {
-        const [path4, ...missing] = fn(params);
+      return function path4(params = {}) {
+        const [path5, ...missing] = fn(params);
         if (missing.length) {
           throw new TypeError(`Missing parameters: ${missing.join(", ")}`);
         }
-        return path4;
+        return path5;
       };
     }
     function tokensToFunction(tokens, delimiter, encode) {
@@ -20054,9 +20054,9 @@ var require_dist = __commonJS({
         return [encodeValue(value)];
       };
     }
-    function match(path2, options = {}) {
+    function match(path3, options = {}) {
       const { decode = decodeURIComponent, delimiter = DEFAULT_DELIMITER } = options;
-      const { regexp, keys } = pathToRegexp(path2, options);
+      const { regexp, keys } = pathToRegexp(path3, options);
       const decoders = keys.map((key) => {
         if (decode === false)
           return NOOP_VALUE;
@@ -20068,7 +20068,7 @@ var require_dist = __commonJS({
         const m = regexp.exec(input);
         if (!m)
           return false;
-        const path3 = m[0];
+        const path4 = m[0];
         const params = /* @__PURE__ */ Object.create(null);
         for (let i = 1; i < m.length; i++) {
           if (m[i] === void 0)
@@ -20077,15 +20077,15 @@ var require_dist = __commonJS({
           const decoder = decoders[i - 1];
           params[key.name] = decoder(m[i]);
         }
-        return { path: path3, params };
+        return { path: path4, params };
       };
     }
-    function pathToRegexp(path2, options = {}) {
+    function pathToRegexp(path3, options = {}) {
       const { delimiter = DEFAULT_DELIMITER, end = true, sensitive = false, trailing = true } = options;
       const keys = [];
       const flags = sensitive ? "" : "i";
       const sources = [];
-      for (const input of pathsToArray(path2, [])) {
+      for (const input of pathsToArray(path3, [])) {
         const data = typeof input === "object" ? input : parse3(input, options);
         for (const tokens of flatten(data.tokens, 0, [])) {
           sources.push(toRegExpSource(tokens, delimiter, keys, data.originalPath));
@@ -20215,18 +20215,18 @@ var require_layer = __commonJS({
     var TRAILING_SLASH_REGEXP = /\/+$/;
     var MATCHING_GROUP_REGEXP = /\((?:\?<(.*?)>)?(?!\?)/g;
     module.exports = Layer;
-    function Layer(path2, options, fn) {
+    function Layer(path3, options, fn) {
       if (!(this instanceof Layer)) {
-        return new Layer(path2, options, fn);
+        return new Layer(path3, options, fn);
       }
-      debug31("new %o", path2);
+      debug31("new %o", path3);
       const opts = options || {};
       this.handle = fn;
       this.keys = [];
       this.name = fn.name || "<anonymous>";
       this.params = void 0;
       this.path = void 0;
-      this.slash = path2 === "/" && opts.end === false;
+      this.slash = path3 === "/" && opts.end === false;
       function matcher(_path) {
         if (_path instanceof RegExp) {
           const keys = [];
@@ -20265,7 +20265,7 @@ var require_layer = __commonJS({
           decode: decodeParam
         });
       }
-      this.matchers = Array.isArray(path2) ? path2.map(matcher) : [matcher(path2)];
+      this.matchers = Array.isArray(path3) ? path3.map(matcher) : [matcher(path3)];
     }
     Layer.prototype.handleError = function handleError(error40, req, res, next) {
       const fn = this.handle;
@@ -20305,9 +20305,9 @@ var require_layer = __commonJS({
         next(err);
       }
     };
-    Layer.prototype.match = function match(path2) {
+    Layer.prototype.match = function match(path3) {
       let match2;
-      if (path2 != null) {
+      if (path3 != null) {
         if (this.slash) {
           this.params = {};
           this.path = "";
@@ -20315,7 +20315,7 @@ var require_layer = __commonJS({
         }
         let i = 0;
         while (!match2 && i < this.matchers.length) {
-          match2 = this.matchers[i](path2);
+          match2 = this.matchers[i](path3);
           i++;
         }
       }
@@ -20343,13 +20343,13 @@ var require_layer = __commonJS({
         throw err;
       }
     }
-    function loosen(path2) {
-      if (path2 instanceof RegExp || path2 === "/") {
-        return path2;
+    function loosen(path3) {
+      if (path3 instanceof RegExp || path3 === "/") {
+        return path3;
       }
-      return Array.isArray(path2) ? path2.map(function(p) {
+      return Array.isArray(path3) ? path3.map(function(p) {
         return loosen(p);
-      }) : String(path2).replace(TRAILING_SLASH_REGEXP, "");
+      }) : String(path3).replace(TRAILING_SLASH_REGEXP, "");
     }
   }
 });
@@ -20365,9 +20365,9 @@ var require_route = __commonJS({
     var flatten = Array.prototype.flat;
     var methods = METHODS.map((method) => method.toLowerCase());
     module.exports = Route;
-    function Route(path2) {
-      debug31("new %o", path2);
-      this.path = path2;
+    function Route(path3) {
+      debug31("new %o", path3);
+      this.path = path3;
       this.stack = [];
       this.methods = /* @__PURE__ */ Object.create(null);
     }
@@ -20537,7 +20537,7 @@ var require_router = __commonJS({
       let methods2;
       const protohost = getProtohost(req.url) || "";
       let removed = "";
-      const self = this;
+      const self2 = this;
       let slashAdded = false;
       let sync = 0;
       const paramcalled = {};
@@ -20575,8 +20575,8 @@ var require_router = __commonJS({
         if (++sync > 100) {
           return setImmediate(next, err);
         }
-        const path2 = getPathname(req);
-        if (path2 == null) {
+        const path3 = getPathname(req);
+        if (path3 == null) {
           return done(layerError);
         }
         let layer;
@@ -20584,7 +20584,7 @@ var require_router = __commonJS({
         let route;
         while (match !== true && idx < stack.length) {
           layer = stack[idx++];
-          match = matchLayer(layer, path2);
+          match = matchLayer(layer, path3);
           route = layer.route;
           if (typeof match !== "boolean") {
             layerError = layerError || match;
@@ -20614,26 +20614,26 @@ var require_router = __commonJS({
         if (route) {
           req.route = route;
         }
-        req.params = self.mergeParams ? mergeParams(layer.params, parentParams) : layer.params;
+        req.params = self2.mergeParams ? mergeParams(layer.params, parentParams) : layer.params;
         const layerPath = layer.path;
-        processParams(self.params, layer, paramcalled, req, res, function(err2) {
+        processParams(self2.params, layer, paramcalled, req, res, function(err2) {
           if (err2) {
             next(layerError || err2);
           } else if (route) {
             layer.handleRequest(req, res, next);
           } else {
-            trimPrefix(layer, layerError, layerPath, path2);
+            trimPrefix(layer, layerError, layerPath, path3);
           }
           sync = 0;
         });
       }
-      function trimPrefix(layer, layerError, layerPath, path2) {
+      function trimPrefix(layer, layerError, layerPath, path3) {
         if (layerPath.length !== 0) {
-          if (layerPath !== path2.substring(0, layerPath.length)) {
+          if (layerPath !== path3.substring(0, layerPath.length)) {
             next(layerError);
             return;
           }
-          const c = path2[layerPath.length];
+          const c = path3[layerPath.length];
           if (c && c !== "/") {
             next(layerError);
             return;
@@ -20657,7 +20657,7 @@ var require_router = __commonJS({
     };
     Router22.prototype.use = function use(handler) {
       let offset = 0;
-      let path2 = "/";
+      let path3 = "/";
       if (typeof handler !== "function") {
         let arg = handler;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -20665,7 +20665,7 @@ var require_router = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path2 = handler;
+          path3 = handler;
         }
       }
       const callbacks = flatten.call(slice.call(arguments, offset), Infinity);
@@ -20677,8 +20677,8 @@ var require_router = __commonJS({
         if (typeof fn !== "function") {
           throw new TypeError("argument handler must be a function");
         }
-        debug31("use %o %s", path2, fn.name || "<anonymous>");
-        const layer = new Layer(path2, {
+        debug31("use %o %s", path3, fn.name || "<anonymous>");
+        const layer = new Layer(path3, {
           sensitive: this.caseSensitive,
           strict: false,
           end: false
@@ -20688,9 +20688,9 @@ var require_router = __commonJS({
       }
       return this;
     };
-    Router22.prototype.route = function route(path2) {
-      const route2 = new Route(path2);
-      const layer = new Layer(path2, {
+    Router22.prototype.route = function route(path3) {
+      const route2 = new Route(path3);
+      const layer = new Layer(path3, {
         sensitive: this.caseSensitive,
         strict: this.strict,
         end: true
@@ -20703,8 +20703,8 @@ var require_router = __commonJS({
       return route2;
     };
     methods.concat("all").forEach(function(method) {
-      Router22.prototype[method] = function(path2) {
-        const route = this.route(path2);
+      Router22.prototype[method] = function(path3) {
+        const route = this.route(path3);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
@@ -20733,9 +20733,9 @@ var require_router = __commonJS({
       const fqdnIndex = url2.substring(0, pathLength).indexOf("://");
       return fqdnIndex !== -1 ? url2.substring(0, url2.indexOf("/", 3 + fqdnIndex)) : void 0;
     }
-    function matchLayer(layer, path2) {
+    function matchLayer(layer, path3) {
       try {
-        return layer.match(path2);
+        return layer.match(path3);
       } catch (err) {
         return err;
       }
@@ -20963,7 +20963,7 @@ var require_application = __commonJS({
     };
     app2.use = function use(fn) {
       var offset = 0;
-      var path2 = "/";
+      var path3 = "/";
       if (typeof fn !== "function") {
         var arg = fn;
         while (Array.isArray(arg) && arg.length !== 0) {
@@ -20971,7 +20971,7 @@ var require_application = __commonJS({
         }
         if (typeof arg !== "function") {
           offset = 1;
-          path2 = fn;
+          path3 = fn;
         }
       }
       var fns = flatten.call(slice.call(arguments, offset), Infinity);
@@ -20981,12 +20981,12 @@ var require_application = __commonJS({
       var router22 = this.router;
       fns.forEach(function(fn2) {
         if (!fn2 || !fn2.handle || !fn2.set) {
-          return router22.use(path2, fn2);
+          return router22.use(path3, fn2);
         }
-        debug31(".use app under %s", path2);
-        fn2.mountpath = path2;
+        debug31(".use app under %s", path3);
+        fn2.mountpath = path3;
         fn2.parent = this;
-        router22.use(path2, function mounted_app(req, res, next) {
+        router22.use(path3, function mounted_app(req, res, next) {
           var orig = req.app;
           fn2.handle(req, res, function(err) {
             Object.setPrototypeOf(req, orig.request);
@@ -20998,8 +20998,8 @@ var require_application = __commonJS({
       }, this);
       return this;
     };
-    app2.route = function route(path2) {
-      return this.router.route(path2);
+    app2.route = function route(path3) {
+      return this.router.route(path3);
     };
     app2.engine = function engine(ext, fn) {
       if (typeof fn !== "function") {
@@ -21042,7 +21042,7 @@ var require_application = __commonJS({
       }
       return this;
     };
-    app2.path = function path2() {
+    app2.path = function path3() {
       return this.parent ? this.parent.path() + this.mountpath : "";
     };
     app2.enabled = function enabled(setting) {
@@ -21058,17 +21058,17 @@ var require_application = __commonJS({
       return this.set(setting, false);
     };
     methods.forEach(function(method) {
-      app2[method] = function(path2) {
+      app2[method] = function(path3) {
         if (method === "get" && arguments.length === 1) {
-          return this.set(path2);
+          return this.set(path3);
         }
-        var route = this.route(path2);
+        var route = this.route(path3);
         route[method].apply(route, slice.call(arguments, 1));
         return this;
       };
     });
-    app2.all = function all(path2) {
-      var route = this.route(path2);
+    app2.all = function all(path3) {
+      var route = this.route(path3);
       var args = slice.call(arguments, 1);
       for (var i = 0; i < methods.length; i++) {
         route[methods[i]].apply(route, args);
@@ -21978,7 +21978,7 @@ var require_request = __commonJS({
       var subdomains2 = !isIP(hostname2) ? hostname2.split(".").reverse() : [hostname2];
       return subdomains2.slice(offset);
     });
-    defineGetter(req, "path", function path2() {
+    defineGetter(req, "path", function path3() {
       return parse3(this).pathname;
     });
     defineGetter(req, "host", function host() {
@@ -22390,27 +22390,27 @@ var require_send = __commonJS({
     var ms = require_ms();
     var onFinished = require_on_finished();
     var parseRange = require_range_parser();
-    var path2 = __require("path");
+    var path3 = __require("path");
     var statuses = require_statuses();
     var Stream = __require("stream");
     var util2 = __require("util");
-    var extname = path2.extname;
-    var join4 = path2.join;
-    var normalize = path2.normalize;
-    var resolve = path2.resolve;
-    var sep = path2.sep;
+    var extname = path3.extname;
+    var join4 = path3.join;
+    var normalize = path3.normalize;
+    var resolve = path3.resolve;
+    var sep = path3.sep;
     var BYTES_RANGE_REGEXP = /^ *bytes=/;
     var MAX_MAXAGE = 60 * 60 * 24 * 365 * 1e3;
     var UP_PATH_REGEXP = /(?:^|[\\/])\.\.(?:[\\/]|$)/;
     module.exports = send;
-    function send(req, path3, options) {
-      return new SendStream(req, path3, options);
+    function send(req, path4, options) {
+      return new SendStream(req, path4, options);
     }
-    function SendStream(req, path3, options) {
+    function SendStream(req, path4, options) {
       Stream.call(this);
       var opts = options || {};
       this.options = opts;
-      this.path = path3;
+      this.path = path4;
       this.req = req;
       this._acceptRanges = opts.acceptRanges !== void 0 ? Boolean(opts.acceptRanges) : true;
       this._cacheControl = opts.cacheControl !== void 0 ? Boolean(opts.cacheControl) : true;
@@ -22524,10 +22524,10 @@ var require_send = __commonJS({
       var lastModified = this.res.getHeader("Last-Modified");
       return parseHttpDate(lastModified) <= parseHttpDate(ifRange);
     };
-    SendStream.prototype.redirect = function redirect(path3) {
+    SendStream.prototype.redirect = function redirect(path4) {
       var res = this.res;
       if (hasListeners(this, "directory")) {
-        this.emit("directory", res, path3);
+        this.emit("directory", res, path4);
         return;
       }
       if (this.hasTrailingSlash()) {
@@ -22547,38 +22547,38 @@ var require_send = __commonJS({
     SendStream.prototype.pipe = function pipe2(res) {
       var root = this._root;
       this.res = res;
-      var path3 = decode(this.path);
-      if (path3 === -1) {
+      var path4 = decode(this.path);
+      if (path4 === -1) {
         this.error(400);
         return res;
       }
-      if (~path3.indexOf("\0")) {
+      if (~path4.indexOf("\0")) {
         this.error(400);
         return res;
       }
       var parts;
       if (root !== null) {
-        if (path3) {
-          path3 = normalize("." + sep + path3);
+        if (path4) {
+          path4 = normalize("." + sep + path4);
         }
-        if (UP_PATH_REGEXP.test(path3)) {
-          debug31('malicious path "%s"', path3);
+        if (UP_PATH_REGEXP.test(path4)) {
+          debug31('malicious path "%s"', path4);
           this.error(403);
           return res;
         }
-        parts = path3.split(sep);
-        path3 = normalize(join4(root, path3));
+        parts = path4.split(sep);
+        path4 = normalize(join4(root, path4));
       } else {
-        if (UP_PATH_REGEXP.test(path3)) {
-          debug31('malicious path "%s"', path3);
+        if (UP_PATH_REGEXP.test(path4)) {
+          debug31('malicious path "%s"', path4);
           this.error(403);
           return res;
         }
-        parts = normalize(path3).split(sep);
-        path3 = resolve(path3);
+        parts = normalize(path4).split(sep);
+        path4 = resolve(path4);
       }
       if (containsDotFile(parts)) {
-        debug31('%s dotfile "%s"', this._dotfiles, path3);
+        debug31('%s dotfile "%s"', this._dotfiles, path4);
         switch (this._dotfiles) {
           case "allow":
             break;
@@ -22592,13 +22592,13 @@ var require_send = __commonJS({
         }
       }
       if (this._index.length && this.hasTrailingSlash()) {
-        this.sendIndex(path3);
+        this.sendIndex(path4);
         return res;
       }
-      this.sendFile(path3);
+      this.sendFile(path4);
       return res;
     };
-    SendStream.prototype.send = function send2(path3, stat2) {
+    SendStream.prototype.send = function send2(path4, stat2) {
       var len = stat2.size;
       var options = this.options;
       var opts = {};
@@ -22610,9 +22610,9 @@ var require_send = __commonJS({
         this.headersAlreadySent();
         return;
       }
-      debug31('pipe "%s"', path3);
-      this.setHeader(path3, stat2);
-      this.type(path3);
+      debug31('pipe "%s"', path4);
+      this.setHeader(path4, stat2);
+      this.type(path4);
       if (this.isConditionalGET()) {
         if (this.isPreconditionFailure()) {
           this.error(412);
@@ -22661,60 +22661,60 @@ var require_send = __commonJS({
         res.end();
         return;
       }
-      this.stream(path3, opts);
+      this.stream(path4, opts);
     };
-    SendStream.prototype.sendFile = function sendFile(path3) {
+    SendStream.prototype.sendFile = function sendFile(path4) {
       var i = 0;
-      var self = this;
-      debug31('stat "%s"', path3);
-      fs5.stat(path3, function onstat(err, stat2) {
-        var pathEndsWithSep = path3[path3.length - 1] === sep;
-        if (err && err.code === "ENOENT" && !extname(path3) && !pathEndsWithSep) {
+      var self2 = this;
+      debug31('stat "%s"', path4);
+      fs5.stat(path4, function onstat(err, stat2) {
+        var pathEndsWithSep = path4[path4.length - 1] === sep;
+        if (err && err.code === "ENOENT" && !extname(path4) && !pathEndsWithSep) {
           return next(err);
         }
-        if (err) return self.onStatError(err);
-        if (stat2.isDirectory()) return self.redirect(path3);
-        if (pathEndsWithSep) return self.error(404);
-        self.emit("file", path3, stat2);
-        self.send(path3, stat2);
+        if (err) return self2.onStatError(err);
+        if (stat2.isDirectory()) return self2.redirect(path4);
+        if (pathEndsWithSep) return self2.error(404);
+        self2.emit("file", path4, stat2);
+        self2.send(path4, stat2);
       });
       function next(err) {
-        if (self._extensions.length <= i) {
-          return err ? self.onStatError(err) : self.error(404);
+        if (self2._extensions.length <= i) {
+          return err ? self2.onStatError(err) : self2.error(404);
         }
-        var p = path3 + "." + self._extensions[i++];
+        var p = path4 + "." + self2._extensions[i++];
         debug31('stat "%s"', p);
         fs5.stat(p, function(err2, stat2) {
           if (err2) return next(err2);
           if (stat2.isDirectory()) return next();
-          self.emit("file", p, stat2);
-          self.send(p, stat2);
+          self2.emit("file", p, stat2);
+          self2.send(p, stat2);
         });
       }
     };
-    SendStream.prototype.sendIndex = function sendIndex(path3) {
+    SendStream.prototype.sendIndex = function sendIndex(path4) {
       var i = -1;
-      var self = this;
+      var self2 = this;
       function next(err) {
-        if (++i >= self._index.length) {
-          if (err) return self.onStatError(err);
-          return self.error(404);
+        if (++i >= self2._index.length) {
+          if (err) return self2.onStatError(err);
+          return self2.error(404);
         }
-        var p = join4(path3, self._index[i]);
+        var p = join4(path4, self2._index[i]);
         debug31('stat "%s"', p);
         fs5.stat(p, function(err2, stat2) {
           if (err2) return next(err2);
           if (stat2.isDirectory()) return next();
-          self.emit("file", p, stat2);
-          self.send(p, stat2);
+          self2.emit("file", p, stat2);
+          self2.send(p, stat2);
         });
       }
       next();
     };
-    SendStream.prototype.stream = function stream(path3, options) {
-      var self = this;
+    SendStream.prototype.stream = function stream(path4, options) {
+      var self2 = this;
       var res = this.res;
-      var stream2 = fs5.createReadStream(path3, options);
+      var stream2 = fs5.createReadStream(path4, options);
       this.emit("stream", stream2);
       stream2.pipe(res);
       function cleanup() {
@@ -22723,23 +22723,23 @@ var require_send = __commonJS({
       onFinished(res, cleanup);
       stream2.on("error", function onerror(err) {
         cleanup();
-        self.onStatError(err);
+        self2.onStatError(err);
       });
       stream2.on("end", function onend() {
-        self.emit("end");
+        self2.emit("end");
       });
     };
-    SendStream.prototype.type = function type(path3) {
+    SendStream.prototype.type = function type(path4) {
       var res = this.res;
       if (res.getHeader("Content-Type")) return;
-      var ext = extname(path3);
+      var ext = extname(path4);
       var type2 = mime.contentType(ext) || "application/octet-stream";
       debug31("content-type %s", type2);
       res.setHeader("Content-Type", type2);
     };
-    SendStream.prototype.setHeader = function setHeader(path3, stat2) {
+    SendStream.prototype.setHeader = function setHeader(path4, stat2) {
       var res = this.res;
-      this.emit("headers", res, path3, stat2);
+      this.emit("headers", res, path4, stat2);
       if (this._acceptRanges && !res.getHeader("Accept-Ranges")) {
         debug31("accept ranges");
         res.setHeader("Accept-Ranges", "bytes");
@@ -22797,9 +22797,9 @@ var require_send = __commonJS({
       }
       return err instanceof Error ? createError(status, err, { expose: false }) : createError(status, err);
     }
-    function decode(path3) {
+    function decode(path4) {
       try {
-        return decodeURIComponent(path3);
+        return decodeURIComponent(path4);
       } catch (err) {
         return -1;
       }
@@ -22943,7 +22943,7 @@ var require_response = __commonJS({
     var http = __require("node:http");
     var onFinished = require_on_finished();
     var mime = require_mime_types();
-    var path2 = __require("node:path");
+    var path3 = __require("node:path");
     var pathIsAbsolute = __require("node:path").isAbsolute;
     var statuses = require_statuses();
     var sign = require_cookie_signature().sign;
@@ -22952,8 +22952,8 @@ var require_response = __commonJS({
     var setCharset = require_utils3().setCharset;
     var cookie = require_cookie();
     var send = require_send();
-    var extname = path2.extname;
-    var resolve = path2.resolve;
+    var extname = path3.extname;
+    var resolve = path3.resolve;
     var vary = require_vary();
     var { Buffer: Buffer2 } = __require("node:buffer");
     var res = Object.create(http.ServerResponse.prototype);
@@ -23099,26 +23099,26 @@ var require_response = __commonJS({
       this.type("txt");
       return this.send(body);
     };
-    res.sendFile = function sendFile(path3, options, callback) {
+    res.sendFile = function sendFile(path4, options, callback) {
       var done = callback;
       var req = this.req;
       var res2 = this;
       var next = req.next;
       var opts = options || {};
-      if (!path3) {
+      if (!path4) {
         throw new TypeError("path argument is required to res.sendFile");
       }
-      if (typeof path3 !== "string") {
+      if (typeof path4 !== "string") {
         throw new TypeError("path must be a string to res.sendFile");
       }
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      if (!opts.root && !pathIsAbsolute(path3)) {
+      if (!opts.root && !pathIsAbsolute(path4)) {
         throw new TypeError("path must be absolute or specify root to res.sendFile");
       }
-      var pathname = encodeURI(path3);
+      var pathname = encodeURI(path4);
       opts.etag = this.app.enabled("etag");
       var file2 = send(req, pathname, opts);
       sendfile(res2, file2, opts, function(err) {
@@ -23129,7 +23129,7 @@ var require_response = __commonJS({
         }
       });
     };
-    res.download = function download(path3, filename, options, callback) {
+    res.download = function download(path4, filename, options, callback) {
       var done = callback;
       var name = filename;
       var opts = options || null;
@@ -23146,7 +23146,7 @@ var require_response = __commonJS({
         opts = filename;
       }
       var headers = {
-        "Content-Disposition": contentDisposition(name || path3)
+        "Content-Disposition": contentDisposition(name || path4)
       };
       if (opts && opts.headers) {
         var keys = Object.keys(opts.headers);
@@ -23159,7 +23159,7 @@ var require_response = __commonJS({
       }
       opts = Object.create(opts);
       opts.headers = headers;
-      var fullPath = !opts.root ? resolve(path3) : path3;
+      var fullPath = !opts.root ? resolve(path4) : path4;
       return this.sendFile(fullPath, opts, done);
     };
     res.contentType = res.type = function contentType(type) {
@@ -23302,15 +23302,15 @@ var require_response = __commonJS({
       var done = callback;
       var opts = options || {};
       var req = this.req;
-      var self = this;
+      var self2 = this;
       if (typeof options === "function") {
         done = options;
         opts = {};
       }
-      opts._locals = self.locals;
+      opts._locals = self2.locals;
       done = done || function(err, str) {
         if (err) return req.next(err);
-        self.send(str);
+        self2.send(str);
       };
       app2.render(view, opts, done);
     };
@@ -23442,11 +23442,11 @@ var require_serve_static = __commonJS({
         }
         var forwardError = !fallthrough;
         var originalUrl = parseUrl.original(req);
-        var path2 = parseUrl(req).pathname;
-        if (path2 === "/" && originalUrl.pathname.substr(-1) !== "/") {
-          path2 = "";
+        var path3 = parseUrl(req).pathname;
+        if (path3 === "/" && originalUrl.pathname.substr(-1) !== "/") {
+          path3 = "";
         }
-        var stream = send(req, path2, opts);
+        var stream = send(req, path3, opts);
         stream.on("directory", onDirectory);
         if (setHeaders) {
           stream.on("headers", setHeaders);
@@ -24207,8 +24207,8 @@ var require_req = __commonJS({
       if (req.originalUrl) {
         _req.url = req.originalUrl;
       } else {
-        const path2 = req.path;
-        _req.url = typeof path2 === "string" ? path2 : req.url ? req.url.path || req.url : void 0;
+        const path3 = req.path;
+        _req.url = typeof path3 === "string" ? path3 : req.url ? req.url.path || req.url : void 0;
       }
       if (req.query) {
         _req.query = req.query;
@@ -24373,14 +24373,14 @@ var require_redact = __commonJS({
       }
       return obj;
     }
-    function parsePath(path2) {
+    function parsePath(path3) {
       const parts = [];
       let current = "";
       let inBrackets = false;
       let inQuotes = false;
       let quoteChar = "";
-      for (let i = 0; i < path2.length; i++) {
-        const char2 = path2[i];
+      for (let i = 0; i < path3.length; i++) {
+        const char2 = path3[i];
         if (!inBrackets && char2 === ".") {
           if (current) {
             parts.push(current);
@@ -24511,10 +24511,10 @@ var require_redact = __commonJS({
       return current;
     }
     function redactPaths(obj, paths, censor, remove = false) {
-      for (const path2 of paths) {
-        const parts = parsePath(path2);
+      for (const path3 of paths) {
+        const parts = parsePath(path3);
         if (parts.includes("*")) {
-          redactWildcardPath(obj, parts, censor, path2, remove);
+          redactWildcardPath(obj, parts, censor, path3, remove);
         } else {
           if (remove) {
             removeKey(obj, parts);
@@ -24599,8 +24599,8 @@ var require_redact = __commonJS({
           }
         } else {
           if (afterWildcard.includes("*")) {
-            const wrappedCensor = typeof censor === "function" ? (value, path2) => {
-              const fullPath = [...pathArray.slice(0, pathLength), ...path2];
+            const wrappedCensor = typeof censor === "function" ? (value, path3) => {
+              const fullPath = [...pathArray.slice(0, pathLength), ...path3];
               return censor(value, fullPath);
             } : censor;
             redactWildcardPath(current, afterWildcard, wrappedCensor, originalPath, remove);
@@ -24635,8 +24635,8 @@ var require_redact = __commonJS({
         return null;
       }
       const pathStructure = /* @__PURE__ */ new Map();
-      for (const path2 of pathsToClone) {
-        const parts = parsePath(path2);
+      for (const path3 of pathsToClone) {
+        const parts = parsePath(path3);
         let current = pathStructure;
         for (let i = 0; i < parts.length; i++) {
           const part = parts[i];
@@ -24688,24 +24688,24 @@ var require_redact = __commonJS({
       }
       return cloneSelectively(obj, pathStructure);
     }
-    function validatePath(path2) {
-      if (typeof path2 !== "string") {
+    function validatePath(path3) {
+      if (typeof path3 !== "string") {
         throw new Error("Paths must be (non-empty) strings");
       }
-      if (path2 === "") {
+      if (path3 === "") {
         throw new Error("Invalid redaction path ()");
       }
-      if (path2.includes("..")) {
-        throw new Error(`Invalid redaction path (${path2})`);
+      if (path3.includes("..")) {
+        throw new Error(`Invalid redaction path (${path3})`);
       }
-      if (path2.includes(",")) {
-        throw new Error(`Invalid redaction path (${path2})`);
+      if (path3.includes(",")) {
+        throw new Error(`Invalid redaction path (${path3})`);
       }
       let bracketCount = 0;
       let inQuotes = false;
       let quoteChar = "";
-      for (let i = 0; i < path2.length; i++) {
-        const char2 = path2[i];
+      for (let i = 0; i < path3.length; i++) {
+        const char2 = path3[i];
         if ((char2 === '"' || char2 === "'") && bracketCount > 0) {
           if (!inQuotes) {
             inQuotes = true;
@@ -24719,20 +24719,20 @@ var require_redact = __commonJS({
         } else if (char2 === "]" && !inQuotes) {
           bracketCount--;
           if (bracketCount < 0) {
-            throw new Error(`Invalid redaction path (${path2})`);
+            throw new Error(`Invalid redaction path (${path3})`);
           }
         }
       }
       if (bracketCount !== 0) {
-        throw new Error(`Invalid redaction path (${path2})`);
+        throw new Error(`Invalid redaction path (${path3})`);
       }
     }
     function validatePaths(paths) {
       if (!Array.isArray(paths)) {
         throw new TypeError("paths must be an array");
       }
-      for (const path2 of paths) {
-        validatePath(path2);
+      for (const path3 of paths) {
+        validatePath(path3);
       }
     }
     function slowRedact(options = {}) {
@@ -24900,8 +24900,8 @@ var require_redaction = __commonJS({
         if (shape[k] === null) {
           o2[k] = (value) => topCensor(value, [k]);
         } else {
-          const wrappedCensor = typeof censor === "function" ? (value, path2) => {
-            return censor(value, [k, ...path2]);
+          const wrappedCensor = typeof censor === "function" ? (value, path3) => {
+            return censor(value, [k, ...path3]);
           } : censor;
           o2[k] = Redact({
             paths: shape[k],
@@ -25122,7 +25122,7 @@ var require_sonic_boom = __commonJS({
     var fs5 = __require("fs");
     var EventEmitter4 = __require("events");
     var inherits = __require("util").inherits;
-    var path2 = __require("path");
+    var path3 = __require("path");
     var sleep = require_atomic_sleep();
     var assert2 = __require("assert");
     var BUSY_WRITE_TIMEOUT = 100;
@@ -25176,7 +25176,7 @@ var require_sonic_boom = __commonJS({
       const mode = sonic.mode;
       if (sonic.sync) {
         try {
-          if (sonic.mkdir) fs5.mkdirSync(path2.dirname(file2), { recursive: true });
+          if (sonic.mkdir) fs5.mkdirSync(path3.dirname(file2), { recursive: true });
           const fd = fs5.openSync(file2, flags, mode);
           fileOpened(null, fd);
         } catch (err) {
@@ -25184,7 +25184,7 @@ var require_sonic_boom = __commonJS({
           throw err;
         }
       } else if (sonic.mkdir) {
-        fs5.mkdir(path2.dirname(file2), { recursive: true }, (err) => {
+        fs5.mkdir(path3.dirname(file2), { recursive: true }, (err) => {
           if (err) return fileOpened(err);
           fs5.open(file2, flags, mode, fileOpened);
         });
@@ -28044,9 +28044,9 @@ var require_pino = __commonJS({
   "../../node_modules/.pnpm/pino@9.14.0/node_modules/pino/pino.js"(exports, module) {
     function pinoBundlerAbsolutePath(p) {
       try {
-        const path2 = __require("path");
+        const path3 = __require("path");
         const outputDir = "/tmp/wabot/artifacts/api-server/dist";
-        return path2.resolve(outputDir, p.replace(/^\.\//, ""));
+        return path3.resolve(outputDir, p.replace(/^\.\//, ""));
       } catch (e) {
         const f = new Function("p", "return new URL(p, import.meta.url).pathname");
         return f(p);
@@ -31647,33 +31647,33 @@ var require_connection = __commonJS({
         this.ssl = config2.ssl || false;
         this._ending = false;
         this._emitMessage = false;
-        const self = this;
+        const self2 = this;
         this.on("newListener", function(eventName) {
           if (eventName === "message") {
-            self._emitMessage = true;
+            self2._emitMessage = true;
           }
         });
       }
       connect(port2, host) {
-        const self = this;
+        const self2 = this;
         this._connecting = true;
         this.stream.setNoDelay(true);
         this.stream.connect(port2, host);
         this.stream.once("connect", function() {
-          if (self._keepAlive) {
-            self.stream.setKeepAlive(true, self._keepAliveInitialDelayMillis);
+          if (self2._keepAlive) {
+            self2.stream.setKeepAlive(true, self2._keepAliveInitialDelayMillis);
           }
-          self.emit("connect");
+          self2.emit("connect");
         });
         const reportStreamError = function(error40) {
-          if (self._ending && (error40.code === "ECONNRESET" || error40.code === "EPIPE")) {
+          if (self2._ending && (error40.code === "ECONNRESET" || error40.code === "EPIPE")) {
             return;
           }
-          self.emit("error", error40);
+          self2.emit("error", error40);
         };
         this.stream.on("error", reportStreamError);
         this.stream.on("close", function() {
-          self.emit("end");
+          self2.emit("end");
         });
         if (!this.ssl) {
           return this.attachListeners(this.stream);
@@ -31684,19 +31684,19 @@ var require_connection = __commonJS({
             case "S":
               break;
             case "N":
-              self.stream.end();
-              return self.emit("error", new Error("The server does not support SSL connections"));
+              self2.stream.end();
+              return self2.emit("error", new Error("The server does not support SSL connections"));
             default:
-              self.stream.end();
-              return self.emit("error", new Error("There was an error establishing an SSL connection"));
+              self2.stream.end();
+              return self2.emit("error", new Error("There was an error establishing an SSL connection"));
           }
           const options = {
-            socket: self.stream
+            socket: self2.stream
           };
-          if (self.ssl !== true) {
-            Object.assign(options, self.ssl);
-            if ("key" in self.ssl) {
-              options.key = self.ssl.key;
+          if (self2.ssl !== true) {
+            Object.assign(options, self2.ssl);
+            if ("key" in self2.ssl) {
+              options.key = self2.ssl.key;
             }
           }
           const net = __require("net");
@@ -31704,13 +31704,13 @@ var require_connection = __commonJS({
             options.servername = host;
           }
           try {
-            self.stream = getSecureStream(options);
+            self2.stream = getSecureStream(options);
           } catch (err) {
-            return self.emit("error", err);
+            return self2.emit("error", err);
           }
-          self.attachListeners(self.stream);
-          self.stream.on("error", reportStreamError);
-          self.emit("sslconnect");
+          self2.attachListeners(self2.stream);
+          self2.stream.on("error", reportStreamError);
+          self2.emit("sslconnect");
         });
       }
       attachListeners(stream) {
@@ -31852,9 +31852,9 @@ var require_split2 = __commonJS({
       }
       cb();
     }
-    function push(self, val) {
+    function push(self2, val) {
       if (val !== void 0) {
-        self.push(val);
+        self2.push(val);
       }
     }
     function noop(incoming) {
@@ -31911,7 +31911,7 @@ var require_split2 = __commonJS({
 var require_helper = __commonJS({
   "../../node_modules/.pnpm/pgpass@1.0.5/node_modules/pgpass/lib/helper.js"(exports, module) {
     "use strict";
-    var path2 = __require("path");
+    var path3 = __require("path");
     var Stream = __require("stream").Stream;
     var split = require_split2();
     var util2 = __require("util");
@@ -31950,7 +31950,7 @@ var require_helper = __commonJS({
     };
     module.exports.getFileName = function(rawEnv) {
       var env = rawEnv || process.env;
-      var file2 = env.PGPASSFILE || (isWin ? path2.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path2.join(env.HOME || "./", ".pgpass"));
+      var file2 = env.PGPASSFILE || (isWin ? path3.join(env.APPDATA || "./", "postgresql", "pgpass.conf") : path3.join(env.HOME || "./", ".pgpass"));
       return file2;
     };
     module.exports.usePgPass = function(stats, fname) {
@@ -32082,7 +32082,7 @@ var require_helper = __commonJS({
 var require_lib4 = __commonJS({
   "../../node_modules/.pnpm/pgpass@1.0.5/node_modules/pgpass/lib/index.js"(exports, module) {
     "use strict";
-    var path2 = __require("path");
+    var path3 = __require("path");
     var fs5 = __require("fs");
     var helper = require_helper();
     module.exports = function(connInfo, cb) {
@@ -32211,7 +32211,7 @@ var require_client = __commonJS({
         this._queryQueue.length = 0;
       }
       _connect(callback) {
-        const self = this;
+        const self2 = this;
         const con = this.connection;
         this._connectionCallback = callback;
         if (this._connecting || this._connected) {
@@ -32237,14 +32237,14 @@ var require_client = __commonJS({
           con.connect(this.port, this.host);
         }
         con.on("connect", function() {
-          if (self.ssl) {
+          if (self2.ssl) {
             con.requestSsl();
           } else {
-            con.startup(self.getStartupConf());
+            con.startup(self2.getStartupConf());
           }
         });
         con.on("sslconnect", function() {
-          con.startup(self.getStartupConf());
+          con.startup(self2.getStartupConf());
         });
         this._attachListeners(con);
         con.once("end", () => {
@@ -33216,34 +33216,34 @@ var require_query2 = __commonJS({
     };
     NativeQuery.prototype.submit = function(client) {
       this.state = "running";
-      const self = this;
+      const self2 = this;
       this.native = client.native;
       client.native.arrayMode = this._arrayMode;
       let after = function(err, rows, results) {
         client.native.arrayMode = false;
         setImmediate(function() {
-          self.emit("_done");
+          self2.emit("_done");
         });
         if (err) {
-          return self.handleError(err);
+          return self2.handleError(err);
         }
-        if (self._emitRowEvents) {
+        if (self2._emitRowEvents) {
           if (results.length > 1) {
             rows.forEach((rowOfRows, i) => {
               rowOfRows.forEach((row) => {
-                self.emit("row", row, results[i]);
+                self2.emit("row", row, results[i]);
               });
             });
           } else {
             rows.forEach(function(row) {
-              self.emit("row", row, results);
+              self2.emit("row", row, results);
             });
           }
         }
-        self.state = "end";
-        self.emit("end", results);
-        if (self.callback) {
-          self.callback(null, results);
+        self2.state = "end";
+        self2.emit("end", results);
+        if (self2.callback) {
+          self2.callback(null, results);
         }
       };
       if (process.domain) {
@@ -33265,8 +33265,8 @@ var require_query2 = __commonJS({
         }
         return client.native.prepare(this.name, this.text, values.length, function(err) {
           if (err) return after(err);
-          client.namedQueries[self.name] = self.text;
-          return self.native.execute(self.name, values, after);
+          client.namedQueries[self2.name] = self2.text;
+          return self2.native.execute(self2.name, values, after);
         });
       } else if (this.values) {
         if (!Array.isArray(this.values)) {
@@ -33348,34 +33348,34 @@ var require_client2 = __commonJS({
       this._queryQueue.length = 0;
     };
     Client2.prototype._connect = function(cb) {
-      const self = this;
+      const self2 = this;
       if (this._connecting) {
         process.nextTick(() => cb(new Error("Client has already been connected. You cannot reuse a client.")));
         return;
       }
       this._connecting = true;
       this.connectionParameters.getLibpqConnectionString(function(err, conString) {
-        if (self.connectionParameters.nativeConnectionString) conString = self.connectionParameters.nativeConnectionString;
+        if (self2.connectionParameters.nativeConnectionString) conString = self2.connectionParameters.nativeConnectionString;
         if (err) return cb(err);
-        self.native.connect(conString, function(err2) {
+        self2.native.connect(conString, function(err2) {
           if (err2) {
-            self.native.end();
+            self2.native.end();
             return cb(err2);
           }
-          self._connected = true;
-          self.native.on("error", function(err3) {
-            self._queryable = false;
-            self._errorAllQueries(err3);
-            self.emit("error", err3);
+          self2._connected = true;
+          self2.native.on("error", function(err3) {
+            self2._queryable = false;
+            self2._errorAllQueries(err3);
+            self2.emit("error", err3);
           });
-          self.native.on("notification", function(msg) {
-            self.emit("notification", {
+          self2.native.on("notification", function(msg) {
+            self2.emit("notification", {
               channel: msg.relname,
               payload: msg.extra
             });
           });
-          self.emit("connect");
-          self._pulseQueryQueue(true);
+          self2.emit("connect");
+          self2._pulseQueryQueue(true);
           cb(null, this);
         });
       });
@@ -33468,7 +33468,7 @@ var require_client2 = __commonJS({
       return result;
     };
     Client2.prototype.end = function(cb) {
-      const self = this;
+      const self2 = this;
       this._ending = true;
       if (!this._connected) {
         this.once("connect", this.end.bind(this, cb));
@@ -33480,10 +33480,10 @@ var require_client2 = __commonJS({
         });
       }
       this.native.end(function() {
-        self._connected = false;
-        self._errorAllQueries(new Error("Connection terminated"));
+        self2._connected = false;
+        self2._errorAllQueries(new Error("Connection terminated"));
         process.nextTick(() => {
-          self.emit("end");
+          self2.emit("end");
           if (cb) cb();
         });
       });
@@ -33508,9 +33508,9 @@ var require_client2 = __commonJS({
       }
       this._activeQuery = query;
       query.submit(this);
-      const self = this;
+      const self2 = this;
       query.once("_done", function() {
-        self._pulseQueryQueue();
+        self2._pulseQueryQueue();
       });
     };
     Client2.prototype.cancel = function(query) {
@@ -33608,6 +33608,1407 @@ var require_lib5 = __commonJS({
         return native;
       }
     });
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+aspromise@1.1.2/node_modules/@protobufjs/aspromise/index.js
+var require_aspromise = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+aspromise@1.1.2/node_modules/@protobufjs/aspromise/index.js"(exports, module) {
+    "use strict";
+    module.exports = asPromise;
+    function asPromise(fn, ctx) {
+      var params = new Array(arguments.length - 1), offset = 0, index = 2, pending = true;
+      while (index < arguments.length)
+        params[offset++] = arguments[index++];
+      return new Promise(function executor(resolve, reject) {
+        params[offset] = function callback(err) {
+          if (pending) {
+            pending = false;
+            if (err)
+              reject(err);
+            else {
+              var params2 = new Array(arguments.length - 1), offset2 = 0;
+              while (offset2 < params2.length)
+                params2[offset2++] = arguments[offset2];
+              resolve.apply(null, params2);
+            }
+          }
+        };
+        try {
+          fn.apply(ctx || null, params);
+        } catch (err) {
+          if (pending) {
+            pending = false;
+            reject(err);
+          }
+        }
+      });
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+base64@1.1.2/node_modules/@protobufjs/base64/index.js
+var require_base64 = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+base64@1.1.2/node_modules/@protobufjs/base64/index.js"(exports) {
+    "use strict";
+    var base643 = exports;
+    base643.length = function length(string4) {
+      var p = string4.length;
+      if (!p)
+        return 0;
+      var n = 0;
+      while (--p % 4 > 1 && string4.charAt(p) === "=")
+        ++n;
+      return Math.ceil(string4.length * 3) / 4 - n;
+    };
+    var b64 = new Array(64);
+    var s64 = new Array(123);
+    for (i = 0; i < 64; )
+      s64[b64[i] = i < 26 ? i + 65 : i < 52 ? i + 71 : i < 62 ? i - 4 : i - 59 | 43] = i++;
+    var i;
+    base643.encode = function encode(buffer, start, end) {
+      var parts = null, chunk2 = [];
+      var i2 = 0, j2 = 0, t;
+      while (start < end) {
+        var b = buffer[start++];
+        switch (j2) {
+          case 0:
+            chunk2[i2++] = b64[b >> 2];
+            t = (b & 3) << 4;
+            j2 = 1;
+            break;
+          case 1:
+            chunk2[i2++] = b64[t | b >> 4];
+            t = (b & 15) << 2;
+            j2 = 2;
+            break;
+          case 2:
+            chunk2[i2++] = b64[t | b >> 6];
+            chunk2[i2++] = b64[b & 63];
+            j2 = 0;
+            break;
+        }
+        if (i2 > 8191) {
+          (parts || (parts = [])).push(String.fromCharCode.apply(String, chunk2));
+          i2 = 0;
+        }
+      }
+      if (j2) {
+        chunk2[i2++] = b64[t];
+        chunk2[i2++] = 61;
+        if (j2 === 1)
+          chunk2[i2++] = 61;
+      }
+      if (parts) {
+        if (i2)
+          parts.push(String.fromCharCode.apply(String, chunk2.slice(0, i2)));
+        return parts.join("");
+      }
+      return String.fromCharCode.apply(String, chunk2.slice(0, i2));
+    };
+    var invalidEncoding = "invalid encoding";
+    base643.decode = function decode(string4, buffer, offset) {
+      var start = offset;
+      var j2 = 0, t;
+      for (var i2 = 0; i2 < string4.length; ) {
+        var c = string4.charCodeAt(i2++);
+        if (c === 61 && j2 > 1)
+          break;
+        if ((c = s64[c]) === void 0)
+          throw Error(invalidEncoding);
+        switch (j2) {
+          case 0:
+            t = c;
+            j2 = 1;
+            break;
+          case 1:
+            buffer[offset++] = t << 2 | (c & 48) >> 4;
+            t = c;
+            j2 = 2;
+            break;
+          case 2:
+            buffer[offset++] = (t & 15) << 4 | (c & 60) >> 2;
+            t = c;
+            j2 = 3;
+            break;
+          case 3:
+            buffer[offset++] = (t & 3) << 6 | c;
+            j2 = 0;
+            break;
+        }
+      }
+      if (j2 === 1)
+        throw Error(invalidEncoding);
+      return offset - start;
+    };
+    base643.test = function test(string4) {
+      return /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(string4);
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+eventemitter@1.1.0/node_modules/@protobufjs/eventemitter/index.js
+var require_eventemitter = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+eventemitter@1.1.0/node_modules/@protobufjs/eventemitter/index.js"(exports, module) {
+    "use strict";
+    module.exports = EventEmitter4;
+    function EventEmitter4() {
+      this._listeners = {};
+    }
+    EventEmitter4.prototype.on = function on(evt, fn, ctx) {
+      (this._listeners[evt] || (this._listeners[evt] = [])).push({
+        fn,
+        ctx: ctx || this
+      });
+      return this;
+    };
+    EventEmitter4.prototype.off = function off(evt, fn) {
+      if (evt === void 0)
+        this._listeners = {};
+      else {
+        if (fn === void 0)
+          this._listeners[evt] = [];
+        else {
+          var listeners = this._listeners[evt];
+          for (var i = 0; i < listeners.length; )
+            if (listeners[i].fn === fn)
+              listeners.splice(i, 1);
+            else
+              ++i;
+        }
+      }
+      return this;
+    };
+    EventEmitter4.prototype.emit = function emit(evt) {
+      var listeners = this._listeners[evt];
+      if (listeners) {
+        var args = [], i = 1;
+        for (; i < arguments.length; )
+          args.push(arguments[i++]);
+        for (i = 0; i < listeners.length; )
+          listeners[i].fn.apply(listeners[i++].ctx, args);
+      }
+      return this;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+float@1.0.2/node_modules/@protobufjs/float/index.js
+var require_float = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+float@1.0.2/node_modules/@protobufjs/float/index.js"(exports, module) {
+    "use strict";
+    module.exports = factory(factory);
+    function factory(exports2) {
+      if (typeof Float32Array !== "undefined") (function() {
+        var f32 = new Float32Array([-0]), f8b = new Uint8Array(f32.buffer), le = f8b[3] === 128;
+        function writeFloat_f32_cpy(val, buf, pos) {
+          f32[0] = val;
+          buf[pos] = f8b[0];
+          buf[pos + 1] = f8b[1];
+          buf[pos + 2] = f8b[2];
+          buf[pos + 3] = f8b[3];
+        }
+        function writeFloat_f32_rev(val, buf, pos) {
+          f32[0] = val;
+          buf[pos] = f8b[3];
+          buf[pos + 1] = f8b[2];
+          buf[pos + 2] = f8b[1];
+          buf[pos + 3] = f8b[0];
+        }
+        exports2.writeFloatLE = le ? writeFloat_f32_cpy : writeFloat_f32_rev;
+        exports2.writeFloatBE = le ? writeFloat_f32_rev : writeFloat_f32_cpy;
+        function readFloat_f32_cpy(buf, pos) {
+          f8b[0] = buf[pos];
+          f8b[1] = buf[pos + 1];
+          f8b[2] = buf[pos + 2];
+          f8b[3] = buf[pos + 3];
+          return f32[0];
+        }
+        function readFloat_f32_rev(buf, pos) {
+          f8b[3] = buf[pos];
+          f8b[2] = buf[pos + 1];
+          f8b[1] = buf[pos + 2];
+          f8b[0] = buf[pos + 3];
+          return f32[0];
+        }
+        exports2.readFloatLE = le ? readFloat_f32_cpy : readFloat_f32_rev;
+        exports2.readFloatBE = le ? readFloat_f32_rev : readFloat_f32_cpy;
+      })();
+      else (function() {
+        function writeFloat_ieee754(writeUint, val, buf, pos) {
+          var sign = val < 0 ? 1 : 0;
+          if (sign)
+            val = -val;
+          if (val === 0)
+            writeUint(1 / val > 0 ? (
+              /* positive */
+              0
+            ) : (
+              /* negative 0 */
+              2147483648
+            ), buf, pos);
+          else if (isNaN(val))
+            writeUint(2143289344, buf, pos);
+          else if (val > 34028234663852886e22)
+            writeUint((sign << 31 | 2139095040) >>> 0, buf, pos);
+          else if (val < 11754943508222875e-54)
+            writeUint((sign << 31 | Math.round(val / 1401298464324817e-60)) >>> 0, buf, pos);
+          else {
+            var exponent = Math.floor(Math.log(val) / Math.LN2), mantissa = Math.round(val * Math.pow(2, -exponent) * 8388608) & 8388607;
+            writeUint((sign << 31 | exponent + 127 << 23 | mantissa) >>> 0, buf, pos);
+          }
+        }
+        exports2.writeFloatLE = writeFloat_ieee754.bind(null, writeUintLE);
+        exports2.writeFloatBE = writeFloat_ieee754.bind(null, writeUintBE);
+        function readFloat_ieee754(readUint, buf, pos) {
+          var uint = readUint(buf, pos), sign = (uint >> 31) * 2 + 1, exponent = uint >>> 23 & 255, mantissa = uint & 8388607;
+          return exponent === 255 ? mantissa ? NaN : sign * Infinity : exponent === 0 ? sign * 1401298464324817e-60 * mantissa : sign * Math.pow(2, exponent - 150) * (mantissa + 8388608);
+        }
+        exports2.readFloatLE = readFloat_ieee754.bind(null, readUintLE);
+        exports2.readFloatBE = readFloat_ieee754.bind(null, readUintBE);
+      })();
+      if (typeof Float64Array !== "undefined") (function() {
+        var f64 = new Float64Array([-0]), f8b = new Uint8Array(f64.buffer), le = f8b[7] === 128;
+        function writeDouble_f64_cpy(val, buf, pos) {
+          f64[0] = val;
+          buf[pos] = f8b[0];
+          buf[pos + 1] = f8b[1];
+          buf[pos + 2] = f8b[2];
+          buf[pos + 3] = f8b[3];
+          buf[pos + 4] = f8b[4];
+          buf[pos + 5] = f8b[5];
+          buf[pos + 6] = f8b[6];
+          buf[pos + 7] = f8b[7];
+        }
+        function writeDouble_f64_rev(val, buf, pos) {
+          f64[0] = val;
+          buf[pos] = f8b[7];
+          buf[pos + 1] = f8b[6];
+          buf[pos + 2] = f8b[5];
+          buf[pos + 3] = f8b[4];
+          buf[pos + 4] = f8b[3];
+          buf[pos + 5] = f8b[2];
+          buf[pos + 6] = f8b[1];
+          buf[pos + 7] = f8b[0];
+        }
+        exports2.writeDoubleLE = le ? writeDouble_f64_cpy : writeDouble_f64_rev;
+        exports2.writeDoubleBE = le ? writeDouble_f64_rev : writeDouble_f64_cpy;
+        function readDouble_f64_cpy(buf, pos) {
+          f8b[0] = buf[pos];
+          f8b[1] = buf[pos + 1];
+          f8b[2] = buf[pos + 2];
+          f8b[3] = buf[pos + 3];
+          f8b[4] = buf[pos + 4];
+          f8b[5] = buf[pos + 5];
+          f8b[6] = buf[pos + 6];
+          f8b[7] = buf[pos + 7];
+          return f64[0];
+        }
+        function readDouble_f64_rev(buf, pos) {
+          f8b[7] = buf[pos];
+          f8b[6] = buf[pos + 1];
+          f8b[5] = buf[pos + 2];
+          f8b[4] = buf[pos + 3];
+          f8b[3] = buf[pos + 4];
+          f8b[2] = buf[pos + 5];
+          f8b[1] = buf[pos + 6];
+          f8b[0] = buf[pos + 7];
+          return f64[0];
+        }
+        exports2.readDoubleLE = le ? readDouble_f64_cpy : readDouble_f64_rev;
+        exports2.readDoubleBE = le ? readDouble_f64_rev : readDouble_f64_cpy;
+      })();
+      else (function() {
+        function writeDouble_ieee754(writeUint, off0, off1, val, buf, pos) {
+          var sign = val < 0 ? 1 : 0;
+          if (sign)
+            val = -val;
+          if (val === 0) {
+            writeUint(0, buf, pos + off0);
+            writeUint(1 / val > 0 ? (
+              /* positive */
+              0
+            ) : (
+              /* negative 0 */
+              2147483648
+            ), buf, pos + off1);
+          } else if (isNaN(val)) {
+            writeUint(0, buf, pos + off0);
+            writeUint(2146959360, buf, pos + off1);
+          } else if (val > 17976931348623157e292) {
+            writeUint(0, buf, pos + off0);
+            writeUint((sign << 31 | 2146435072) >>> 0, buf, pos + off1);
+          } else {
+            var mantissa;
+            if (val < 22250738585072014e-324) {
+              mantissa = val / 5e-324;
+              writeUint(mantissa >>> 0, buf, pos + off0);
+              writeUint((sign << 31 | mantissa / 4294967296) >>> 0, buf, pos + off1);
+            } else {
+              var exponent = Math.floor(Math.log(val) / Math.LN2);
+              if (exponent === 1024)
+                exponent = 1023;
+              mantissa = val * Math.pow(2, -exponent);
+              writeUint(mantissa * 4503599627370496 >>> 0, buf, pos + off0);
+              writeUint((sign << 31 | exponent + 1023 << 20 | mantissa * 1048576 & 1048575) >>> 0, buf, pos + off1);
+            }
+          }
+        }
+        exports2.writeDoubleLE = writeDouble_ieee754.bind(null, writeUintLE, 0, 4);
+        exports2.writeDoubleBE = writeDouble_ieee754.bind(null, writeUintBE, 4, 0);
+        function readDouble_ieee754(readUint, off0, off1, buf, pos) {
+          var lo = readUint(buf, pos + off0), hi = readUint(buf, pos + off1);
+          var sign = (hi >> 31) * 2 + 1, exponent = hi >>> 20 & 2047, mantissa = 4294967296 * (hi & 1048575) + lo;
+          return exponent === 2047 ? mantissa ? NaN : sign * Infinity : exponent === 0 ? sign * 5e-324 * mantissa : sign * Math.pow(2, exponent - 1075) * (mantissa + 4503599627370496);
+        }
+        exports2.readDoubleLE = readDouble_ieee754.bind(null, readUintLE, 0, 4);
+        exports2.readDoubleBE = readDouble_ieee754.bind(null, readUintBE, 4, 0);
+      })();
+      return exports2;
+    }
+    function writeUintLE(val, buf, pos) {
+      buf[pos] = val & 255;
+      buf[pos + 1] = val >>> 8 & 255;
+      buf[pos + 2] = val >>> 16 & 255;
+      buf[pos + 3] = val >>> 24;
+    }
+    function writeUintBE(val, buf, pos) {
+      buf[pos] = val >>> 24;
+      buf[pos + 1] = val >>> 16 & 255;
+      buf[pos + 2] = val >>> 8 & 255;
+      buf[pos + 3] = val & 255;
+    }
+    function readUintLE(buf, pos) {
+      return (buf[pos] | buf[pos + 1] << 8 | buf[pos + 2] << 16 | buf[pos + 3] << 24) >>> 0;
+    }
+    function readUintBE(buf, pos) {
+      return (buf[pos] << 24 | buf[pos + 1] << 16 | buf[pos + 2] << 8 | buf[pos + 3]) >>> 0;
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+inquire@1.1.1/node_modules/@protobufjs/inquire/index.js
+var require_inquire = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+inquire@1.1.1/node_modules/@protobufjs/inquire/index.js"(exports, module) {
+    "use strict";
+    module.exports = inquire;
+    function inquire(moduleName) {
+      try {
+        if (typeof __require !== "function") {
+          return null;
+        }
+        var mod = __require(moduleName);
+        if (mod && (mod.length || Object.keys(mod).length)) return mod;
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+utf8@1.1.1/node_modules/@protobufjs/utf8/index.js
+var require_utf8 = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+utf8@1.1.1/node_modules/@protobufjs/utf8/index.js"(exports) {
+    "use strict";
+    var utf8 = exports;
+    var replacementChar = "\uFFFD";
+    utf8.length = function utf8_length(string4) {
+      var len = 0, c = 0;
+      for (var i = 0; i < string4.length; ++i) {
+        c = string4.charCodeAt(i);
+        if (c < 128)
+          len += 1;
+        else if (c < 2048)
+          len += 2;
+        else if ((c & 64512) === 55296 && (string4.charCodeAt(i + 1) & 64512) === 56320) {
+          ++i;
+          len += 4;
+        } else
+          len += 3;
+      }
+      return len;
+    };
+    utf8.read = function utf8_read(buffer, start, end) {
+      if (end - start < 1) {
+        return "";
+      }
+      var str = "";
+      for (var i = start; i < end; ) {
+        var t = buffer[i++];
+        if (t <= 127) {
+          str += String.fromCharCode(t);
+        } else if (t >= 192 && t < 224) {
+          var c2 = (t & 31) << 6 | buffer[i++] & 63;
+          str += c2 >= 128 ? String.fromCharCode(c2) : replacementChar;
+        } else if (t >= 224 && t < 240) {
+          var c3 = (t & 15) << 12 | (buffer[i++] & 63) << 6 | buffer[i++] & 63;
+          str += c3 >= 2048 ? String.fromCharCode(c3) : replacementChar;
+        } else if (t >= 240) {
+          var t2 = (t & 7) << 18 | (buffer[i++] & 63) << 12 | (buffer[i++] & 63) << 6 | buffer[i++] & 63;
+          if (t2 < 65536 || t2 > 1114111)
+            str += replacementChar;
+          else {
+            t2 -= 65536;
+            str += String.fromCharCode(55296 + (t2 >> 10));
+            str += String.fromCharCode(56320 + (t2 & 1023));
+          }
+        }
+      }
+      return str;
+    };
+    utf8.write = function utf8_write(string4, buffer, offset) {
+      var start = offset, c1, c2;
+      for (var i = 0; i < string4.length; ++i) {
+        c1 = string4.charCodeAt(i);
+        if (c1 < 128) {
+          buffer[offset++] = c1;
+        } else if (c1 < 2048) {
+          buffer[offset++] = c1 >> 6 | 192;
+          buffer[offset++] = c1 & 63 | 128;
+        } else if ((c1 & 64512) === 55296 && ((c2 = string4.charCodeAt(i + 1)) & 64512) === 56320) {
+          c1 = 65536 + ((c1 & 1023) << 10) + (c2 & 1023);
+          ++i;
+          buffer[offset++] = c1 >> 18 | 240;
+          buffer[offset++] = c1 >> 12 & 63 | 128;
+          buffer[offset++] = c1 >> 6 & 63 | 128;
+          buffer[offset++] = c1 & 63 | 128;
+        } else {
+          buffer[offset++] = c1 >> 12 | 224;
+          buffer[offset++] = c1 >> 6 & 63 | 128;
+          buffer[offset++] = c1 & 63 | 128;
+        }
+      }
+      return offset - start;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/@protobufjs+pool@1.1.0/node_modules/@protobufjs/pool/index.js
+var require_pool = __commonJS({
+  "../../node_modules/.pnpm/@protobufjs+pool@1.1.0/node_modules/@protobufjs/pool/index.js"(exports, module) {
+    "use strict";
+    module.exports = pool2;
+    function pool2(alloc, slice, size) {
+      var SIZE = size || 8192;
+      var MAX = SIZE >>> 1;
+      var slab = null;
+      var offset = SIZE;
+      return function pool_alloc(size2) {
+        if (size2 < 1 || size2 > MAX)
+          return alloc(size2);
+        if (offset + size2 > SIZE) {
+          slab = alloc(SIZE);
+          offset = 0;
+        }
+        var buf = slice.call(slab, offset, offset += size2);
+        if (offset & 7)
+          offset = (offset | 7) + 1;
+        return buf;
+      };
+    }
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/util/longbits.js
+var require_longbits = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/util/longbits.js"(exports, module) {
+    "use strict";
+    module.exports = LongBits;
+    var util2 = require_minimal();
+    function LongBits(lo, hi) {
+      this.lo = lo >>> 0;
+      this.hi = hi >>> 0;
+    }
+    var zero = LongBits.zero = new LongBits(0, 0);
+    zero.toNumber = function() {
+      return 0;
+    };
+    zero.zzEncode = zero.zzDecode = function() {
+      return this;
+    };
+    zero.length = function() {
+      return 1;
+    };
+    var zeroHash = LongBits.zeroHash = "\0\0\0\0\0\0\0\0";
+    LongBits.fromNumber = function fromNumber2(value) {
+      if (value === 0)
+        return zero;
+      var sign = value < 0;
+      if (sign)
+        value = -value;
+      var lo = value >>> 0, hi = (value - lo) / 4294967296 >>> 0;
+      if (sign) {
+        hi = ~hi >>> 0;
+        lo = ~lo >>> 0;
+        if (++lo > 4294967295) {
+          lo = 0;
+          if (++hi > 4294967295)
+            hi = 0;
+        }
+      }
+      return new LongBits(lo, hi);
+    };
+    LongBits.from = function from(value) {
+      if (typeof value === "number")
+        return LongBits.fromNumber(value);
+      if (util2.isString(value)) {
+        if (util2.Long)
+          value = util2.Long.fromString(value);
+        else
+          return LongBits.fromNumber(parseInt(value, 10));
+      }
+      return value.low || value.high ? new LongBits(value.low >>> 0, value.high >>> 0) : zero;
+    };
+    LongBits.prototype.toNumber = function toNumber3(unsigned) {
+      if (!unsigned && this.hi >>> 31) {
+        var lo = ~this.lo + 1 >>> 0, hi = ~this.hi >>> 0;
+        if (!lo)
+          hi = hi + 1 >>> 0;
+        return -(lo + hi * 4294967296);
+      }
+      return this.lo + this.hi * 4294967296;
+    };
+    LongBits.prototype.toLong = function toLong(unsigned) {
+      return util2.Long ? new util2.Long(this.lo | 0, this.hi | 0, Boolean(unsigned)) : { low: this.lo | 0, high: this.hi | 0, unsigned: Boolean(unsigned) };
+    };
+    var charCodeAt = String.prototype.charCodeAt;
+    LongBits.fromHash = function fromHash(hash2) {
+      if (hash2 === zeroHash)
+        return zero;
+      return new LongBits(
+        (charCodeAt.call(hash2, 0) | charCodeAt.call(hash2, 1) << 8 | charCodeAt.call(hash2, 2) << 16 | charCodeAt.call(hash2, 3) << 24) >>> 0,
+        (charCodeAt.call(hash2, 4) | charCodeAt.call(hash2, 5) << 8 | charCodeAt.call(hash2, 6) << 16 | charCodeAt.call(hash2, 7) << 24) >>> 0
+      );
+    };
+    LongBits.prototype.toHash = function toHash() {
+      return String.fromCharCode(
+        this.lo & 255,
+        this.lo >>> 8 & 255,
+        this.lo >>> 16 & 255,
+        this.lo >>> 24,
+        this.hi & 255,
+        this.hi >>> 8 & 255,
+        this.hi >>> 16 & 255,
+        this.hi >>> 24
+      );
+    };
+    LongBits.prototype.zzEncode = function zzEncode() {
+      var mask = this.hi >> 31;
+      this.hi = ((this.hi << 1 | this.lo >>> 31) ^ mask) >>> 0;
+      this.lo = (this.lo << 1 ^ mask) >>> 0;
+      return this;
+    };
+    LongBits.prototype.zzDecode = function zzDecode() {
+      var mask = -(this.lo & 1);
+      this.lo = ((this.lo >>> 1 | this.hi << 31) ^ mask) >>> 0;
+      this.hi = (this.hi >>> 1 ^ mask) >>> 0;
+      return this;
+    };
+    LongBits.prototype.length = function length() {
+      var part0 = this.lo, part1 = (this.lo >>> 28 | this.hi << 4) >>> 0, part2 = this.hi >>> 24;
+      return part2 === 0 ? part1 === 0 ? part0 < 16384 ? part0 < 128 ? 1 : 2 : part0 < 2097152 ? 3 : 4 : part1 < 16384 ? part1 < 128 ? 5 : 6 : part1 < 2097152 ? 7 : 8 : part2 < 128 ? 9 : 10;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/util/minimal.js
+var require_minimal = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/util/minimal.js"(exports) {
+    "use strict";
+    var util2 = exports;
+    util2.asPromise = require_aspromise();
+    util2.base64 = require_base64();
+    util2.EventEmitter = require_eventemitter();
+    util2.float = require_float();
+    util2.inquire = require_inquire();
+    util2.utf8 = require_utf8();
+    util2.pool = require_pool();
+    util2.LongBits = require_longbits();
+    util2.isNode = Boolean(typeof global !== "undefined" && global && global.process && global.process.versions && global.process.versions.node);
+    util2.global = util2.isNode && global || typeof window !== "undefined" && window || typeof self !== "undefined" && self || exports;
+    util2.emptyArray = Object.freeze ? Object.freeze([]) : (
+      /* istanbul ignore next */
+      []
+    );
+    util2.emptyObject = Object.freeze ? Object.freeze({}) : (
+      /* istanbul ignore next */
+      {}
+    );
+    util2.isInteger = Number.isInteger || /* istanbul ignore next */
+    function isInteger(value) {
+      return typeof value === "number" && isFinite(value) && Math.floor(value) === value;
+    };
+    util2.isString = function isString(value) {
+      return typeof value === "string" || value instanceof String;
+    };
+    util2.isObject = function isObject2(value) {
+      return value && typeof value === "object";
+    };
+    util2.isset = /**
+     * Checks if a property on a message is considered to be present.
+     * @param {Object} obj Plain object or message instance
+     * @param {string} prop Property name
+     * @returns {boolean} `true` if considered to be present, otherwise `false`
+     */
+    util2.isSet = function isSet(obj, prop) {
+      var value = obj[prop];
+      if (value != null && obj.hasOwnProperty(prop))
+        return typeof value !== "object" || (Array.isArray(value) ? value.length : Object.keys(value).length) > 0;
+      return false;
+    };
+    util2.Buffer = (function() {
+      try {
+        var Buffer2 = util2.inquire("buffer").Buffer;
+        return Buffer2.prototype.utf8Write ? Buffer2 : (
+          /* istanbul ignore next */
+          null
+        );
+      } catch (e) {
+        return null;
+      }
+    })();
+    util2._Buffer_from = null;
+    util2._Buffer_allocUnsafe = null;
+    util2.newBuffer = function newBuffer(sizeOrArray) {
+      return typeof sizeOrArray === "number" ? util2.Buffer ? util2._Buffer_allocUnsafe(sizeOrArray) : new util2.Array(sizeOrArray) : util2.Buffer ? util2._Buffer_from(sizeOrArray) : typeof Uint8Array === "undefined" ? sizeOrArray : new Uint8Array(sizeOrArray);
+    };
+    util2.Array = typeof Uint8Array !== "undefined" ? Uint8Array : Array;
+    util2.Long = /* istanbul ignore next */
+    util2.global.dcodeIO && /* istanbul ignore next */
+    util2.global.dcodeIO.Long || /* istanbul ignore next */
+    util2.global.Long || util2.inquire("long");
+    util2.key2Re = /^true|false|0|1$/;
+    util2.key32Re = /^-?(?:0|[1-9][0-9]*)$/;
+    util2.key64Re = /^(?:[\\x00-\\xff]{8}|-?(?:0|[1-9][0-9]*))$/;
+    util2.longToHash = function longToHash(value) {
+      return value ? util2.LongBits.from(value).toHash() : util2.LongBits.zeroHash;
+    };
+    util2.longFromHash = function longFromHash(hash2, unsigned) {
+      var bits = util2.LongBits.fromHash(hash2);
+      if (util2.Long)
+        return util2.Long.fromBits(bits.lo, bits.hi, unsigned);
+      return bits.toNumber(Boolean(unsigned));
+    };
+    function merge2(dst, src, ifNotSet) {
+      for (var keys = Object.keys(src), i = 0; i < keys.length; ++i)
+        if (dst[keys[i]] === void 0 || !ifNotSet) {
+          if (keys[i] !== "__proto__")
+            dst[keys[i]] = src[keys[i]];
+        }
+      return dst;
+    }
+    util2.merge = merge2;
+    util2.recursionLimit = 100;
+    util2.makeProp = function makeProp(obj, key) {
+      Object.defineProperty(obj, key, {
+        enumerable: true,
+        configurable: true,
+        writable: true
+      });
+    };
+    util2.lcFirst = function lcFirst(str) {
+      return str.charAt(0).toLowerCase() + str.substring(1);
+    };
+    function newError(name) {
+      function CustomError(message, properties) {
+        if (!(this instanceof CustomError))
+          return new CustomError(message, properties);
+        Object.defineProperty(this, "message", { get: function() {
+          return message;
+        } });
+        if (Error.captureStackTrace)
+          Error.captureStackTrace(this, CustomError);
+        else
+          Object.defineProperty(this, "stack", { value: new Error().stack || "" });
+        if (properties)
+          merge2(this, properties);
+      }
+      CustomError.prototype = Object.create(Error.prototype, {
+        constructor: {
+          value: CustomError,
+          writable: true,
+          enumerable: false,
+          configurable: true
+        },
+        name: {
+          get: function get() {
+            return name;
+          },
+          set: void 0,
+          enumerable: false,
+          // configurable: false would accurately preserve the behavior of
+          // the original, but I'm guessing that was not intentional.
+          // For an actual error subclass, this property would
+          // be configurable.
+          configurable: true
+        },
+        toString: {
+          value: function value() {
+            return this.name + ": " + this.message;
+          },
+          writable: true,
+          enumerable: false,
+          configurable: true
+        }
+      });
+      return CustomError;
+    }
+    util2.newError = newError;
+    util2.ProtocolError = newError("ProtocolError");
+    util2.oneOfGetter = function getOneOf(fieldNames) {
+      var fieldMap = {};
+      for (var i = 0; i < fieldNames.length; ++i)
+        fieldMap[fieldNames[i]] = 1;
+      return function() {
+        for (var keys = Object.keys(this), i2 = keys.length - 1; i2 > -1; --i2)
+          if (fieldMap[keys[i2]] === 1 && this[keys[i2]] !== void 0 && this[keys[i2]] !== null)
+            return keys[i2];
+      };
+    };
+    util2.oneOfSetter = function setOneOf(fieldNames) {
+      return function(name) {
+        for (var i = 0; i < fieldNames.length; ++i)
+          if (fieldNames[i] !== name)
+            delete this[fieldNames[i]];
+      };
+    };
+    util2.toJSONOptions = {
+      longs: String,
+      enums: String,
+      bytes: String,
+      json: true
+    };
+    util2._configure = function() {
+      var Buffer2 = util2.Buffer;
+      if (!Buffer2) {
+        util2._Buffer_from = util2._Buffer_allocUnsafe = null;
+        return;
+      }
+      util2._Buffer_from = Buffer2.from !== Uint8Array.from && Buffer2.from || /* istanbul ignore next */
+      function Buffer_from(value, encoding) {
+        return new Buffer2(value, encoding);
+      };
+      util2._Buffer_allocUnsafe = Buffer2.allocUnsafe || /* istanbul ignore next */
+      function Buffer_allocUnsafe(size) {
+        return new Buffer2(size);
+      };
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/writer.js
+var require_writer = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/writer.js"(exports, module) {
+    "use strict";
+    module.exports = Writer;
+    var util2 = require_minimal();
+    var BufferWriter;
+    var LongBits = util2.LongBits;
+    var base643 = util2.base64;
+    var utf8 = util2.utf8;
+    function Op(fn, len, val) {
+      this.fn = fn;
+      this.len = len;
+      this.next = void 0;
+      this.val = val;
+    }
+    function noop() {
+    }
+    function State2(writer) {
+      this.head = writer.head;
+      this.tail = writer.tail;
+      this.len = writer.len;
+      this.next = writer.states;
+    }
+    function Writer() {
+      this.len = 0;
+      this.head = new Op(noop, 0, 0);
+      this.tail = this.head;
+      this.states = null;
+    }
+    var create = function create2() {
+      return util2.Buffer ? function create_buffer_setup() {
+        return (Writer.create = function create_buffer() {
+          return new BufferWriter();
+        })();
+      } : function create_array() {
+        return new Writer();
+      };
+    };
+    Writer.create = create();
+    Writer.alloc = function alloc(size) {
+      return new util2.Array(size);
+    };
+    if (util2.Array !== Array)
+      Writer.alloc = util2.pool(Writer.alloc, util2.Array.prototype.subarray);
+    Writer.prototype._push = function push(fn, len, val) {
+      this.tail = this.tail.next = new Op(fn, len, val);
+      this.len += len;
+      return this;
+    };
+    function writeByte(val, buf, pos) {
+      buf[pos] = val & 255;
+    }
+    function writeVarint32(val, buf, pos) {
+      while (val > 127) {
+        buf[pos++] = val & 127 | 128;
+        val >>>= 7;
+      }
+      buf[pos] = val;
+    }
+    function VarintOp(len, val) {
+      this.len = len;
+      this.next = void 0;
+      this.val = val;
+    }
+    VarintOp.prototype = Object.create(Op.prototype);
+    VarintOp.prototype.fn = writeVarint32;
+    Writer.prototype.uint32 = function write_uint32(value) {
+      this.len += (this.tail = this.tail.next = new VarintOp(
+        (value = value >>> 0) < 128 ? 1 : value < 16384 ? 2 : value < 2097152 ? 3 : value < 268435456 ? 4 : 5,
+        value
+      )).len;
+      return this;
+    };
+    Writer.prototype.int32 = function write_int32(value) {
+      return value < 0 ? this._push(writeVarint64, 10, LongBits.fromNumber(value)) : this.uint32(value);
+    };
+    Writer.prototype.sint32 = function write_sint32(value) {
+      return this.uint32((value << 1 ^ value >> 31) >>> 0);
+    };
+    function writeVarint64(val, buf, pos) {
+      while (val.hi) {
+        buf[pos++] = val.lo & 127 | 128;
+        val.lo = (val.lo >>> 7 | val.hi << 25) >>> 0;
+        val.hi >>>= 7;
+      }
+      while (val.lo > 127) {
+        buf[pos++] = val.lo & 127 | 128;
+        val.lo = val.lo >>> 7;
+      }
+      buf[pos++] = val.lo;
+    }
+    Writer.prototype.uint64 = function write_uint64(value) {
+      var bits = LongBits.from(value);
+      return this._push(writeVarint64, bits.length(), bits);
+    };
+    Writer.prototype.int64 = Writer.prototype.uint64;
+    Writer.prototype.sint64 = function write_sint64(value) {
+      var bits = LongBits.from(value).zzEncode();
+      return this._push(writeVarint64, bits.length(), bits);
+    };
+    Writer.prototype.bool = function write_bool(value) {
+      return this._push(writeByte, 1, value ? 1 : 0);
+    };
+    function writeFixed32(val, buf, pos) {
+      buf[pos] = val & 255;
+      buf[pos + 1] = val >>> 8 & 255;
+      buf[pos + 2] = val >>> 16 & 255;
+      buf[pos + 3] = val >>> 24;
+    }
+    Writer.prototype.fixed32 = function write_fixed32(value) {
+      return this._push(writeFixed32, 4, value >>> 0);
+    };
+    Writer.prototype.sfixed32 = Writer.prototype.fixed32;
+    Writer.prototype.fixed64 = function write_fixed64(value) {
+      var bits = LongBits.from(value);
+      return this._push(writeFixed32, 4, bits.lo)._push(writeFixed32, 4, bits.hi);
+    };
+    Writer.prototype.sfixed64 = Writer.prototype.fixed64;
+    Writer.prototype.float = function write_float(value) {
+      return this._push(util2.float.writeFloatLE, 4, value);
+    };
+    Writer.prototype.double = function write_double(value) {
+      return this._push(util2.float.writeDoubleLE, 8, value);
+    };
+    var writeBytes = util2.Array.prototype.set ? function writeBytes_set(val, buf, pos) {
+      buf.set(val, pos);
+    } : function writeBytes_for(val, buf, pos) {
+      for (var i = 0; i < val.length; ++i)
+        buf[pos + i] = val[i];
+    };
+    Writer.prototype.bytes = function write_bytes(value) {
+      var len = value.length >>> 0;
+      if (!len)
+        return this._push(writeByte, 1, 0);
+      if (util2.isString(value)) {
+        var buf = Writer.alloc(len = base643.length(value));
+        base643.decode(value, buf, 0);
+        value = buf;
+      }
+      return this.uint32(len)._push(writeBytes, len, value);
+    };
+    Writer.prototype.string = function write_string(value) {
+      var len = utf8.length(value);
+      return len ? this.uint32(len)._push(utf8.write, len, value) : this._push(writeByte, 1, 0);
+    };
+    Writer.prototype.fork = function fork() {
+      this.states = new State2(this);
+      this.head = this.tail = new Op(noop, 0, 0);
+      this.len = 0;
+      return this;
+    };
+    Writer.prototype.reset = function reset() {
+      if (this.states) {
+        this.head = this.states.head;
+        this.tail = this.states.tail;
+        this.len = this.states.len;
+        this.states = this.states.next;
+      } else {
+        this.head = this.tail = new Op(noop, 0, 0);
+        this.len = 0;
+      }
+      return this;
+    };
+    Writer.prototype.ldelim = function ldelim() {
+      var head = this.head, tail = this.tail, len = this.len;
+      this.reset().uint32(len);
+      if (len) {
+        this.tail.next = head.next;
+        this.tail = tail;
+        this.len += len;
+      }
+      return this;
+    };
+    Writer.prototype.finish = function finish() {
+      var head = this.head.next, buf = this.constructor.alloc(this.len), pos = 0;
+      while (head) {
+        head.fn(head.val, buf, pos);
+        pos += head.len;
+        head = head.next;
+      }
+      return buf;
+    };
+    Writer._configure = function(BufferWriter_) {
+      BufferWriter = BufferWriter_;
+      Writer.create = create();
+      BufferWriter._configure();
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/writer_buffer.js
+var require_writer_buffer = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/writer_buffer.js"(exports, module) {
+    "use strict";
+    module.exports = BufferWriter;
+    var Writer = require_writer();
+    (BufferWriter.prototype = Object.create(Writer.prototype)).constructor = BufferWriter;
+    var util2 = require_minimal();
+    function BufferWriter() {
+      Writer.call(this);
+    }
+    BufferWriter._configure = function() {
+      BufferWriter.alloc = util2._Buffer_allocUnsafe;
+      BufferWriter.writeBytesBuffer = util2.Buffer && util2.Buffer.prototype instanceof Uint8Array && util2.Buffer.prototype.set.name === "set" ? function writeBytesBuffer_set(val, buf, pos) {
+        buf.set(val, pos);
+      } : function writeBytesBuffer_copy(val, buf, pos) {
+        if (val.copy)
+          val.copy(buf, pos, 0, val.length);
+        else for (var i = 0; i < val.length; )
+          buf[pos++] = val[i++];
+      };
+    };
+    BufferWriter.prototype.bytes = function write_bytes_buffer(value) {
+      if (util2.isString(value))
+        value = util2._Buffer_from(value, "base64");
+      var len = value.length >>> 0;
+      this.uint32(len);
+      if (len)
+        this._push(BufferWriter.writeBytesBuffer, len, value);
+      return this;
+    };
+    function writeStringBuffer(val, buf, pos) {
+      if (val.length < 40)
+        util2.utf8.write(val, buf, pos);
+      else if (buf.utf8Write)
+        buf.utf8Write(val, pos);
+      else
+        buf.write(val, pos);
+    }
+    BufferWriter.prototype.string = function write_string_buffer(value) {
+      var len = util2.Buffer.byteLength(value);
+      this.uint32(len);
+      if (len)
+        this._push(writeStringBuffer, len, value);
+      return this;
+    };
+    BufferWriter._configure();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/reader.js
+var require_reader = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/reader.js"(exports, module) {
+    "use strict";
+    module.exports = Reader;
+    var util2 = require_minimal();
+    var BufferReader;
+    var LongBits = util2.LongBits;
+    var utf8 = util2.utf8;
+    function indexOutOfRange(reader, writeLength) {
+      return RangeError("index out of range: " + reader.pos + " + " + (writeLength || 1) + " > " + reader.len);
+    }
+    function Reader(buffer) {
+      this.buf = buffer;
+      this.pos = 0;
+      this.len = buffer.length;
+    }
+    var create_array = typeof Uint8Array !== "undefined" ? function create_typed_array(buffer) {
+      if (buffer instanceof Uint8Array || Array.isArray(buffer))
+        return new Reader(buffer);
+      throw Error("illegal buffer");
+    } : function create_array2(buffer) {
+      if (Array.isArray(buffer))
+        return new Reader(buffer);
+      throw Error("illegal buffer");
+    };
+    var create = function create2() {
+      return util2.Buffer ? function create_buffer_setup(buffer) {
+        return (Reader.create = function create_buffer(buffer2) {
+          return util2.Buffer.isBuffer(buffer2) ? new BufferReader(buffer2) : create_array(buffer2);
+        })(buffer);
+      } : create_array;
+    };
+    Reader.create = create();
+    Reader.prototype._slice = util2.Array.prototype.subarray || /* istanbul ignore next */
+    util2.Array.prototype.slice;
+    Reader.prototype.uint32 = /* @__PURE__ */ (function read_uint32_setup() {
+      var value = 4294967295;
+      return function read_uint32() {
+        value = (this.buf[this.pos] & 127) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 7) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 14) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 21) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 15) << 28) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        if ((this.pos += 5) > this.len) {
+          this.pos = this.len;
+          throw indexOutOfRange(this, 10);
+        }
+        return value;
+      };
+    })();
+    Reader.prototype.int32 = function read_int32() {
+      return this.uint32() | 0;
+    };
+    Reader.prototype.sint32 = function read_sint32() {
+      var value = this.uint32();
+      return value >>> 1 ^ -(value & 1) | 0;
+    };
+    function readLongVarint() {
+      var bits = new LongBits(0, 0);
+      var i = 0;
+      if (this.len - this.pos > 4) {
+        for (; i < 4; ++i) {
+          bits.lo = (bits.lo | (this.buf[this.pos] & 127) << i * 7) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+        bits.lo = (bits.lo | (this.buf[this.pos] & 127) << 28) >>> 0;
+        bits.hi = (bits.hi | (this.buf[this.pos] & 127) >> 4) >>> 0;
+        if (this.buf[this.pos++] < 128)
+          return bits;
+        i = 0;
+      } else {
+        for (; i < 3; ++i) {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+          bits.lo = (bits.lo | (this.buf[this.pos] & 127) << i * 7) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+        bits.lo = (bits.lo | (this.buf[this.pos++] & 127) << i * 7) >>> 0;
+        return bits;
+      }
+      if (this.len - this.pos > 4) {
+        for (; i < 5; ++i) {
+          bits.hi = (bits.hi | (this.buf[this.pos] & 127) << i * 7 + 3) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+      } else {
+        for (; i < 5; ++i) {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+          bits.hi = (bits.hi | (this.buf[this.pos] & 127) << i * 7 + 3) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+      }
+      throw Error("invalid varint encoding");
+    }
+    Reader.prototype.bool = function read_bool() {
+      return this.uint32() !== 0;
+    };
+    function readFixed32_end(buf, end) {
+      return (buf[end - 4] | buf[end - 3] << 8 | buf[end - 2] << 16 | buf[end - 1] << 24) >>> 0;
+    }
+    Reader.prototype.fixed32 = function read_fixed32() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      return readFixed32_end(this.buf, this.pos += 4);
+    };
+    Reader.prototype.sfixed32 = function read_sfixed32() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      return readFixed32_end(this.buf, this.pos += 4) | 0;
+    };
+    function readFixed64() {
+      if (this.pos + 8 > this.len)
+        throw indexOutOfRange(this, 8);
+      return new LongBits(readFixed32_end(this.buf, this.pos += 4), readFixed32_end(this.buf, this.pos += 4));
+    }
+    Reader.prototype.float = function read_float() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      var value = util2.float.readFloatLE(this.buf, this.pos);
+      this.pos += 4;
+      return value;
+    };
+    Reader.prototype.double = function read_double() {
+      if (this.pos + 8 > this.len)
+        throw indexOutOfRange(this, 4);
+      var value = util2.float.readDoubleLE(this.buf, this.pos);
+      this.pos += 8;
+      return value;
+    };
+    Reader.prototype.bytes = function read_bytes() {
+      var length = this.uint32(), start = this.pos, end = this.pos + length;
+      if (end > this.len)
+        throw indexOutOfRange(this, length);
+      this.pos += length;
+      if (Array.isArray(this.buf))
+        return this.buf.slice(start, end);
+      if (start === end) {
+        var nativeBuffer = util2.Buffer;
+        return nativeBuffer ? nativeBuffer.alloc(0) : new this.buf.constructor(0);
+      }
+      return this._slice.call(this.buf, start, end);
+    };
+    Reader.prototype.string = function read_string() {
+      var bytes = this.bytes();
+      return utf8.read(bytes, 0, bytes.length);
+    };
+    Reader.prototype.skip = function skip(length) {
+      if (typeof length === "number") {
+        if (this.pos + length > this.len)
+          throw indexOutOfRange(this, length);
+        this.pos += length;
+      } else {
+        do {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+        } while (this.buf[this.pos++] & 128);
+      }
+      return this;
+    };
+    Reader.recursionLimit = util2.recursionLimit;
+    Reader.prototype.skipType = function(wireType, depth) {
+      if (depth === void 0) depth = 0;
+      if (depth > Reader.recursionLimit)
+        throw Error("maximum nesting depth exceeded");
+      switch (wireType) {
+        case 0:
+          this.skip();
+          break;
+        case 1:
+          this.skip(8);
+          break;
+        case 2:
+          this.skip(this.uint32());
+          break;
+        case 3:
+          while ((wireType = this.uint32() & 7) !== 4) {
+            this.skipType(wireType, depth + 1);
+          }
+          break;
+        case 5:
+          this.skip(4);
+          break;
+        /* istanbul ignore next */
+        default:
+          throw Error("invalid wire type " + wireType + " at offset " + this.pos);
+      }
+      return this;
+    };
+    Reader._configure = function(BufferReader_) {
+      BufferReader = BufferReader_;
+      Reader.create = create();
+      BufferReader._configure();
+      var fn = util2.Long ? "toLong" : (
+        /* istanbul ignore next */
+        "toNumber"
+      );
+      util2.merge(Reader.prototype, {
+        int64: function read_int64() {
+          return readLongVarint.call(this)[fn](false);
+        },
+        uint64: function read_uint64() {
+          return readLongVarint.call(this)[fn](true);
+        },
+        sint64: function read_sint64() {
+          return readLongVarint.call(this).zzDecode()[fn](false);
+        },
+        fixed64: function read_fixed64() {
+          return readFixed64.call(this)[fn](true);
+        },
+        sfixed64: function read_sfixed64() {
+          return readFixed64.call(this)[fn](false);
+        }
+      });
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/reader_buffer.js
+var require_reader_buffer = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/reader_buffer.js"(exports, module) {
+    "use strict";
+    module.exports = BufferReader;
+    var Reader = require_reader();
+    (BufferReader.prototype = Object.create(Reader.prototype)).constructor = BufferReader;
+    var util2 = require_minimal();
+    function BufferReader(buffer) {
+      Reader.call(this, buffer);
+    }
+    BufferReader._configure = function() {
+      if (util2.Buffer)
+        BufferReader.prototype._slice = util2.Buffer.prototype.slice;
+    };
+    BufferReader.prototype.string = function read_string_buffer() {
+      var len = this.uint32();
+      return this.buf.utf8Slice ? this.buf.utf8Slice(this.pos, this.pos = Math.min(this.pos + len, this.len)) : this.buf.toString("utf-8", this.pos, this.pos = Math.min(this.pos + len, this.len));
+    };
+    BufferReader._configure();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/rpc/service.js
+var require_service = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/rpc/service.js"(exports, module) {
+    "use strict";
+    module.exports = Service;
+    var util2 = require_minimal();
+    (Service.prototype = Object.create(util2.EventEmitter.prototype)).constructor = Service;
+    function Service(rpcImpl, requestDelimited, responseDelimited) {
+      if (typeof rpcImpl !== "function")
+        throw TypeError("rpcImpl must be a function");
+      util2.EventEmitter.call(this);
+      this.rpcImpl = rpcImpl;
+      this.requestDelimited = Boolean(requestDelimited);
+      this.responseDelimited = Boolean(responseDelimited);
+    }
+    Service.prototype.rpcCall = function rpcCall(method, requestCtor, responseCtor, request, callback) {
+      if (!request)
+        throw TypeError("request must be specified");
+      var self2 = this;
+      if (!callback)
+        return util2.asPromise(rpcCall, self2, method, requestCtor, responseCtor, request);
+      if (!self2.rpcImpl) {
+        setTimeout(function() {
+          callback(Error("already ended"));
+        }, 0);
+        return void 0;
+      }
+      try {
+        return self2.rpcImpl(
+          method,
+          requestCtor[self2.requestDelimited ? "encodeDelimited" : "encode"](request).finish(),
+          function rpcCallback(err, response) {
+            if (err) {
+              self2.emit("error", err, method);
+              return callback(err);
+            }
+            if (response === null) {
+              self2.end(
+                /* endedByRPC */
+                true
+              );
+              return void 0;
+            }
+            if (!(response instanceof responseCtor)) {
+              try {
+                response = responseCtor[self2.responseDelimited ? "decodeDelimited" : "decode"](response);
+              } catch (err2) {
+                self2.emit("error", err2, method);
+                return callback(err2);
+              }
+            }
+            self2.emit("data", response, method);
+            return callback(null, response);
+          }
+        );
+      } catch (err) {
+        self2.emit("error", err, method);
+        setTimeout(function() {
+          callback(err);
+        }, 0);
+        return void 0;
+      }
+    };
+    Service.prototype.end = function end(endedByRPC) {
+      if (this.rpcImpl) {
+        if (!endedByRPC)
+          this.rpcImpl(null, null, null);
+        this.rpcImpl = null;
+        this.emit("end").off();
+      }
+      return this;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/rpc.js
+var require_rpc = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/rpc.js"(exports) {
+    "use strict";
+    var rpc = exports;
+    rpc.Service = require_service();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/roots.js
+var require_roots = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/roots.js"(exports, module) {
+    "use strict";
+    module.exports = {};
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/index-minimal.js
+var require_index_minimal = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/src/index-minimal.js"(exports) {
+    "use strict";
+    var protobuf = exports;
+    protobuf.build = "minimal";
+    protobuf.Writer = require_writer();
+    protobuf.BufferWriter = require_writer_buffer();
+    protobuf.Reader = require_reader();
+    protobuf.BufferReader = require_reader_buffer();
+    protobuf.util = require_minimal();
+    protobuf.rpc = require_rpc();
+    protobuf.roots = require_roots();
+    protobuf.configure = configure;
+    function configure() {
+      protobuf.util._configure();
+      protobuf.Writer._configure(protobuf.BufferWriter);
+      protobuf.Reader._configure(protobuf.BufferReader);
+    }
+    configure();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/minimal.js
+var require_minimal2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@7.5.6/node_modules/protobufjs/minimal.js"(exports, module) {
+    "use strict";
+    module.exports = require_index_minimal();
   }
 });
 
@@ -36066,11 +37467,859 @@ var require_session_builder = __commonJS({
   }
 });
 
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/util/longbits.js
+var require_longbits2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/util/longbits.js"(exports, module) {
+    "use strict";
+    module.exports = LongBits;
+    var util2 = require_minimal3();
+    function LongBits(lo, hi) {
+      this.lo = lo >>> 0;
+      this.hi = hi >>> 0;
+    }
+    var zero = LongBits.zero = new LongBits(0, 0);
+    zero.toNumber = function() {
+      return 0;
+    };
+    zero.zzEncode = zero.zzDecode = function() {
+      return this;
+    };
+    zero.length = function() {
+      return 1;
+    };
+    var zeroHash = LongBits.zeroHash = "\0\0\0\0\0\0\0\0";
+    LongBits.fromNumber = function fromNumber2(value) {
+      if (value === 0)
+        return zero;
+      var sign = value < 0;
+      if (sign)
+        value = -value;
+      var lo = value >>> 0, hi = (value - lo) / 4294967296 >>> 0;
+      if (sign) {
+        hi = ~hi >>> 0;
+        lo = ~lo >>> 0;
+        if (++lo > 4294967295) {
+          lo = 0;
+          if (++hi > 4294967295)
+            hi = 0;
+        }
+      }
+      return new LongBits(lo, hi);
+    };
+    LongBits.from = function from(value) {
+      if (typeof value === "number")
+        return LongBits.fromNumber(value);
+      if (util2.isString(value)) {
+        if (util2.Long)
+          value = util2.Long.fromString(value);
+        else
+          return LongBits.fromNumber(parseInt(value, 10));
+      }
+      return value.low || value.high ? new LongBits(value.low >>> 0, value.high >>> 0) : zero;
+    };
+    LongBits.prototype.toNumber = function toNumber3(unsigned) {
+      if (!unsigned && this.hi >>> 31) {
+        var lo = ~this.lo + 1 >>> 0, hi = ~this.hi >>> 0;
+        if (!lo)
+          hi = hi + 1 >>> 0;
+        return -(lo + hi * 4294967296);
+      }
+      return this.lo + this.hi * 4294967296;
+    };
+    LongBits.prototype.toLong = function toLong(unsigned) {
+      return util2.Long ? new util2.Long(this.lo | 0, this.hi | 0, Boolean(unsigned)) : { low: this.lo | 0, high: this.hi | 0, unsigned: Boolean(unsigned) };
+    };
+    var charCodeAt = String.prototype.charCodeAt;
+    LongBits.fromHash = function fromHash(hash2) {
+      if (hash2 === zeroHash)
+        return zero;
+      return new LongBits(
+        (charCodeAt.call(hash2, 0) | charCodeAt.call(hash2, 1) << 8 | charCodeAt.call(hash2, 2) << 16 | charCodeAt.call(hash2, 3) << 24) >>> 0,
+        (charCodeAt.call(hash2, 4) | charCodeAt.call(hash2, 5) << 8 | charCodeAt.call(hash2, 6) << 16 | charCodeAt.call(hash2, 7) << 24) >>> 0
+      );
+    };
+    LongBits.prototype.toHash = function toHash() {
+      return String.fromCharCode(
+        this.lo & 255,
+        this.lo >>> 8 & 255,
+        this.lo >>> 16 & 255,
+        this.lo >>> 24,
+        this.hi & 255,
+        this.hi >>> 8 & 255,
+        this.hi >>> 16 & 255,
+        this.hi >>> 24
+      );
+    };
+    LongBits.prototype.zzEncode = function zzEncode() {
+      var mask = this.hi >> 31;
+      this.hi = ((this.hi << 1 | this.lo >>> 31) ^ mask) >>> 0;
+      this.lo = (this.lo << 1 ^ mask) >>> 0;
+      return this;
+    };
+    LongBits.prototype.zzDecode = function zzDecode() {
+      var mask = -(this.lo & 1);
+      this.lo = ((this.lo >>> 1 | this.hi << 31) ^ mask) >>> 0;
+      this.hi = (this.hi >>> 1 ^ mask) >>> 0;
+      return this;
+    };
+    LongBits.prototype.length = function length() {
+      var part0 = this.lo, part1 = (this.lo >>> 28 | this.hi << 4) >>> 0, part2 = this.hi >>> 24;
+      return part2 === 0 ? part1 === 0 ? part0 < 16384 ? part0 < 128 ? 1 : 2 : part0 < 2097152 ? 3 : 4 : part1 < 16384 ? part1 < 128 ? 5 : 6 : part1 < 2097152 ? 7 : 8 : part2 < 128 ? 9 : 10;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/util/minimal.js
+var require_minimal3 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/util/minimal.js"(exports) {
+    "use strict";
+    var util2 = exports;
+    util2.asPromise = require_aspromise();
+    util2.base64 = require_base64();
+    util2.EventEmitter = require_eventemitter();
+    util2.float = require_float();
+    util2.inquire = require_inquire();
+    util2.utf8 = require_utf8();
+    util2.pool = require_pool();
+    util2.LongBits = require_longbits2();
+    util2.global = typeof window !== "undefined" && window || typeof global !== "undefined" && global || typeof self !== "undefined" && self || exports;
+    util2.emptyArray = Object.freeze ? Object.freeze([]) : (
+      /* istanbul ignore next */
+      []
+    );
+    util2.emptyObject = Object.freeze ? Object.freeze({}) : (
+      /* istanbul ignore next */
+      {}
+    );
+    util2.isNode = Boolean(util2.global.process && util2.global.process.versions && util2.global.process.versions.node);
+    util2.isInteger = Number.isInteger || /* istanbul ignore next */
+    function isInteger(value) {
+      return typeof value === "number" && isFinite(value) && Math.floor(value) === value;
+    };
+    util2.isString = function isString(value) {
+      return typeof value === "string" || value instanceof String;
+    };
+    util2.isObject = function isObject2(value) {
+      return value && typeof value === "object";
+    };
+    util2.isset = /**
+     * Checks if a property on a message is considered to be present.
+     * @param {Object} obj Plain object or message instance
+     * @param {string} prop Property name
+     * @returns {boolean} `true` if considered to be present, otherwise `false`
+     */
+    util2.isSet = function isSet(obj, prop) {
+      var value = obj[prop];
+      if (value != null && obj.hasOwnProperty(prop))
+        return typeof value !== "object" || (Array.isArray(value) ? value.length : Object.keys(value).length) > 0;
+      return false;
+    };
+    util2.Buffer = (function() {
+      try {
+        var Buffer2 = util2.inquire("buffer").Buffer;
+        return Buffer2.prototype.utf8Write ? Buffer2 : (
+          /* istanbul ignore next */
+          null
+        );
+      } catch (e) {
+        return null;
+      }
+    })();
+    util2._Buffer_from = null;
+    util2._Buffer_allocUnsafe = null;
+    util2.newBuffer = function newBuffer(sizeOrArray) {
+      return typeof sizeOrArray === "number" ? util2.Buffer ? util2._Buffer_allocUnsafe(sizeOrArray) : new util2.Array(sizeOrArray) : util2.Buffer ? util2._Buffer_from(sizeOrArray) : typeof Uint8Array === "undefined" ? sizeOrArray : new Uint8Array(sizeOrArray);
+    };
+    util2.Array = typeof Uint8Array !== "undefined" ? Uint8Array : Array;
+    util2.Long = /* istanbul ignore next */
+    util2.global.dcodeIO && /* istanbul ignore next */
+    util2.global.dcodeIO.Long || /* istanbul ignore next */
+    util2.global.Long || util2.inquire("long");
+    util2.key2Re = /^true|false|0|1$/;
+    util2.key32Re = /^-?(?:0|[1-9][0-9]*)$/;
+    util2.key64Re = /^(?:[\\x00-\\xff]{8}|-?(?:0|[1-9][0-9]*))$/;
+    util2.longToHash = function longToHash(value) {
+      return value ? util2.LongBits.from(value).toHash() : util2.LongBits.zeroHash;
+    };
+    util2.longFromHash = function longFromHash(hash2, unsigned) {
+      var bits = util2.LongBits.fromHash(hash2);
+      if (util2.Long)
+        return util2.Long.fromBits(bits.lo, bits.hi, unsigned);
+      return bits.toNumber(Boolean(unsigned));
+    };
+    function merge2(dst, src, ifNotSet) {
+      for (var keys = Object.keys(src), i = 0; i < keys.length; ++i)
+        if (dst[keys[i]] === void 0 || !ifNotSet)
+          dst[keys[i]] = src[keys[i]];
+      return dst;
+    }
+    util2.merge = merge2;
+    util2.lcFirst = function lcFirst(str) {
+      return str.charAt(0).toLowerCase() + str.substring(1);
+    };
+    function newError(name) {
+      function CustomError(message, properties) {
+        if (!(this instanceof CustomError))
+          return new CustomError(message, properties);
+        Object.defineProperty(this, "message", { get: function() {
+          return message;
+        } });
+        if (Error.captureStackTrace)
+          Error.captureStackTrace(this, CustomError);
+        else
+          Object.defineProperty(this, "stack", { value: new Error().stack || "" });
+        if (properties)
+          merge2(this, properties);
+      }
+      (CustomError.prototype = Object.create(Error.prototype)).constructor = CustomError;
+      Object.defineProperty(CustomError.prototype, "name", { get: function() {
+        return name;
+      } });
+      CustomError.prototype.toString = function toString2() {
+        return this.name + ": " + this.message;
+      };
+      return CustomError;
+    }
+    util2.newError = newError;
+    util2.ProtocolError = newError("ProtocolError");
+    util2.oneOfGetter = function getOneOf(fieldNames) {
+      var fieldMap = {};
+      for (var i = 0; i < fieldNames.length; ++i)
+        fieldMap[fieldNames[i]] = 1;
+      return function() {
+        for (var keys = Object.keys(this), i2 = keys.length - 1; i2 > -1; --i2)
+          if (fieldMap[keys[i2]] === 1 && this[keys[i2]] !== void 0 && this[keys[i2]] !== null)
+            return keys[i2];
+      };
+    };
+    util2.oneOfSetter = function setOneOf(fieldNames) {
+      return function(name) {
+        for (var i = 0; i < fieldNames.length; ++i)
+          if (fieldNames[i] !== name)
+            delete this[fieldNames[i]];
+      };
+    };
+    util2.toJSONOptions = {
+      longs: String,
+      enums: String,
+      bytes: String,
+      json: true
+    };
+    util2._configure = function() {
+      var Buffer2 = util2.Buffer;
+      if (!Buffer2) {
+        util2._Buffer_from = util2._Buffer_allocUnsafe = null;
+        return;
+      }
+      util2._Buffer_from = Buffer2.from !== Uint8Array.from && Buffer2.from || /* istanbul ignore next */
+      function Buffer_from(value, encoding) {
+        return new Buffer2(value, encoding);
+      };
+      util2._Buffer_allocUnsafe = Buffer2.allocUnsafe || /* istanbul ignore next */
+      function Buffer_allocUnsafe(size) {
+        return new Buffer2(size);
+      };
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/writer.js
+var require_writer2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/writer.js"(exports, module) {
+    "use strict";
+    module.exports = Writer;
+    var util2 = require_minimal3();
+    var BufferWriter;
+    var LongBits = util2.LongBits;
+    var base643 = util2.base64;
+    var utf8 = util2.utf8;
+    function Op(fn, len, val) {
+      this.fn = fn;
+      this.len = len;
+      this.next = void 0;
+      this.val = val;
+    }
+    function noop() {
+    }
+    function State2(writer) {
+      this.head = writer.head;
+      this.tail = writer.tail;
+      this.len = writer.len;
+      this.next = writer.states;
+    }
+    function Writer() {
+      this.len = 0;
+      this.head = new Op(noop, 0, 0);
+      this.tail = this.head;
+      this.states = null;
+    }
+    Writer.create = util2.Buffer ? function create_buffer_setup() {
+      return (Writer.create = function create_buffer() {
+        return new BufferWriter();
+      })();
+    } : function create_array() {
+      return new Writer();
+    };
+    Writer.alloc = function alloc(size) {
+      return new util2.Array(size);
+    };
+    if (util2.Array !== Array)
+      Writer.alloc = util2.pool(Writer.alloc, util2.Array.prototype.subarray);
+    Writer.prototype._push = function push(fn, len, val) {
+      this.tail = this.tail.next = new Op(fn, len, val);
+      this.len += len;
+      return this;
+    };
+    function writeByte(val, buf, pos) {
+      buf[pos] = val & 255;
+    }
+    function writeVarint32(val, buf, pos) {
+      while (val > 127) {
+        buf[pos++] = val & 127 | 128;
+        val >>>= 7;
+      }
+      buf[pos] = val;
+    }
+    function VarintOp(len, val) {
+      this.len = len;
+      this.next = void 0;
+      this.val = val;
+    }
+    VarintOp.prototype = Object.create(Op.prototype);
+    VarintOp.prototype.fn = writeVarint32;
+    Writer.prototype.uint32 = function write_uint32(value) {
+      this.len += (this.tail = this.tail.next = new VarintOp(
+        (value = value >>> 0) < 128 ? 1 : value < 16384 ? 2 : value < 2097152 ? 3 : value < 268435456 ? 4 : 5,
+        value
+      )).len;
+      return this;
+    };
+    Writer.prototype.int32 = function write_int32(value) {
+      return value < 0 ? this._push(writeVarint64, 10, LongBits.fromNumber(value)) : this.uint32(value);
+    };
+    Writer.prototype.sint32 = function write_sint32(value) {
+      return this.uint32((value << 1 ^ value >> 31) >>> 0);
+    };
+    function writeVarint64(val, buf, pos) {
+      while (val.hi) {
+        buf[pos++] = val.lo & 127 | 128;
+        val.lo = (val.lo >>> 7 | val.hi << 25) >>> 0;
+        val.hi >>>= 7;
+      }
+      while (val.lo > 127) {
+        buf[pos++] = val.lo & 127 | 128;
+        val.lo = val.lo >>> 7;
+      }
+      buf[pos++] = val.lo;
+    }
+    Writer.prototype.uint64 = function write_uint64(value) {
+      var bits = LongBits.from(value);
+      return this._push(writeVarint64, bits.length(), bits);
+    };
+    Writer.prototype.int64 = Writer.prototype.uint64;
+    Writer.prototype.sint64 = function write_sint64(value) {
+      var bits = LongBits.from(value).zzEncode();
+      return this._push(writeVarint64, bits.length(), bits);
+    };
+    Writer.prototype.bool = function write_bool(value) {
+      return this._push(writeByte, 1, value ? 1 : 0);
+    };
+    function writeFixed32(val, buf, pos) {
+      buf[pos] = val & 255;
+      buf[pos + 1] = val >>> 8 & 255;
+      buf[pos + 2] = val >>> 16 & 255;
+      buf[pos + 3] = val >>> 24;
+    }
+    Writer.prototype.fixed32 = function write_fixed32(value) {
+      return this._push(writeFixed32, 4, value >>> 0);
+    };
+    Writer.prototype.sfixed32 = Writer.prototype.fixed32;
+    Writer.prototype.fixed64 = function write_fixed64(value) {
+      var bits = LongBits.from(value);
+      return this._push(writeFixed32, 4, bits.lo)._push(writeFixed32, 4, bits.hi);
+    };
+    Writer.prototype.sfixed64 = Writer.prototype.fixed64;
+    Writer.prototype.float = function write_float(value) {
+      return this._push(util2.float.writeFloatLE, 4, value);
+    };
+    Writer.prototype.double = function write_double(value) {
+      return this._push(util2.float.writeDoubleLE, 8, value);
+    };
+    var writeBytes = util2.Array.prototype.set ? function writeBytes_set(val, buf, pos) {
+      buf.set(val, pos);
+    } : function writeBytes_for(val, buf, pos) {
+      for (var i = 0; i < val.length; ++i)
+        buf[pos + i] = val[i];
+    };
+    Writer.prototype.bytes = function write_bytes(value) {
+      var len = value.length >>> 0;
+      if (!len)
+        return this._push(writeByte, 1, 0);
+      if (util2.isString(value)) {
+        var buf = Writer.alloc(len = base643.length(value));
+        base643.decode(value, buf, 0);
+        value = buf;
+      }
+      return this.uint32(len)._push(writeBytes, len, value);
+    };
+    Writer.prototype.string = function write_string(value) {
+      var len = utf8.length(value);
+      return len ? this.uint32(len)._push(utf8.write, len, value) : this._push(writeByte, 1, 0);
+    };
+    Writer.prototype.fork = function fork() {
+      this.states = new State2(this);
+      this.head = this.tail = new Op(noop, 0, 0);
+      this.len = 0;
+      return this;
+    };
+    Writer.prototype.reset = function reset() {
+      if (this.states) {
+        this.head = this.states.head;
+        this.tail = this.states.tail;
+        this.len = this.states.len;
+        this.states = this.states.next;
+      } else {
+        this.head = this.tail = new Op(noop, 0, 0);
+        this.len = 0;
+      }
+      return this;
+    };
+    Writer.prototype.ldelim = function ldelim() {
+      var head = this.head, tail = this.tail, len = this.len;
+      this.reset().uint32(len);
+      if (len) {
+        this.tail.next = head.next;
+        this.tail = tail;
+        this.len += len;
+      }
+      return this;
+    };
+    Writer.prototype.finish = function finish() {
+      var head = this.head.next, buf = this.constructor.alloc(this.len), pos = 0;
+      while (head) {
+        head.fn(head.val, buf, pos);
+        pos += head.len;
+        head = head.next;
+      }
+      return buf;
+    };
+    Writer._configure = function(BufferWriter_) {
+      BufferWriter = BufferWriter_;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/writer_buffer.js
+var require_writer_buffer2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/writer_buffer.js"(exports, module) {
+    "use strict";
+    module.exports = BufferWriter;
+    var Writer = require_writer2();
+    (BufferWriter.prototype = Object.create(Writer.prototype)).constructor = BufferWriter;
+    var util2 = require_minimal3();
+    var Buffer2 = util2.Buffer;
+    function BufferWriter() {
+      Writer.call(this);
+    }
+    BufferWriter.alloc = function alloc_buffer(size) {
+      return (BufferWriter.alloc = util2._Buffer_allocUnsafe)(size);
+    };
+    var writeBytesBuffer = Buffer2 && Buffer2.prototype instanceof Uint8Array && Buffer2.prototype.set.name === "set" ? function writeBytesBuffer_set(val, buf, pos) {
+      buf.set(val, pos);
+    } : function writeBytesBuffer_copy(val, buf, pos) {
+      if (val.copy)
+        val.copy(buf, pos, 0, val.length);
+      else for (var i = 0; i < val.length; )
+        buf[pos++] = val[i++];
+    };
+    BufferWriter.prototype.bytes = function write_bytes_buffer(value) {
+      if (util2.isString(value))
+        value = util2._Buffer_from(value, "base64");
+      var len = value.length >>> 0;
+      this.uint32(len);
+      if (len)
+        this._push(writeBytesBuffer, len, value);
+      return this;
+    };
+    function writeStringBuffer(val, buf, pos) {
+      if (val.length < 40)
+        util2.utf8.write(val, buf, pos);
+      else
+        buf.utf8Write(val, pos);
+    }
+    BufferWriter.prototype.string = function write_string_buffer(value) {
+      var len = Buffer2.byteLength(value);
+      this.uint32(len);
+      if (len)
+        this._push(writeStringBuffer, len, value);
+      return this;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/reader.js
+var require_reader2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/reader.js"(exports, module) {
+    "use strict";
+    module.exports = Reader;
+    var util2 = require_minimal3();
+    var BufferReader;
+    var LongBits = util2.LongBits;
+    var utf8 = util2.utf8;
+    function indexOutOfRange(reader, writeLength) {
+      return RangeError("index out of range: " + reader.pos + " + " + (writeLength || 1) + " > " + reader.len);
+    }
+    function Reader(buffer) {
+      this.buf = buffer;
+      this.pos = 0;
+      this.len = buffer.length;
+    }
+    var create_array = typeof Uint8Array !== "undefined" ? function create_typed_array(buffer) {
+      if (buffer instanceof Uint8Array || Array.isArray(buffer))
+        return new Reader(buffer);
+      throw Error("illegal buffer");
+    } : function create_array2(buffer) {
+      if (Array.isArray(buffer))
+        return new Reader(buffer);
+      throw Error("illegal buffer");
+    };
+    Reader.create = util2.Buffer ? function create_buffer_setup(buffer) {
+      return (Reader.create = function create_buffer(buffer2) {
+        return util2.Buffer.isBuffer(buffer2) ? new BufferReader(buffer2) : create_array(buffer2);
+      })(buffer);
+    } : create_array;
+    Reader.prototype._slice = util2.Array.prototype.subarray || /* istanbul ignore next */
+    util2.Array.prototype.slice;
+    Reader.prototype.uint32 = /* @__PURE__ */ (function read_uint32_setup() {
+      var value = 4294967295;
+      return function read_uint32() {
+        value = (this.buf[this.pos] & 127) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 7) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 14) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 127) << 21) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        value = (value | (this.buf[this.pos] & 15) << 28) >>> 0;
+        if (this.buf[this.pos++] < 128) return value;
+        if ((this.pos += 5) > this.len) {
+          this.pos = this.len;
+          throw indexOutOfRange(this, 10);
+        }
+        return value;
+      };
+    })();
+    Reader.prototype.int32 = function read_int32() {
+      return this.uint32() | 0;
+    };
+    Reader.prototype.sint32 = function read_sint32() {
+      var value = this.uint32();
+      return value >>> 1 ^ -(value & 1) | 0;
+    };
+    function readLongVarint() {
+      var bits = new LongBits(0, 0);
+      var i = 0;
+      if (this.len - this.pos > 4) {
+        for (; i < 4; ++i) {
+          bits.lo = (bits.lo | (this.buf[this.pos] & 127) << i * 7) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+        bits.lo = (bits.lo | (this.buf[this.pos] & 127) << 28) >>> 0;
+        bits.hi = (bits.hi | (this.buf[this.pos] & 127) >> 4) >>> 0;
+        if (this.buf[this.pos++] < 128)
+          return bits;
+        i = 0;
+      } else {
+        for (; i < 3; ++i) {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+          bits.lo = (bits.lo | (this.buf[this.pos] & 127) << i * 7) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+        bits.lo = (bits.lo | (this.buf[this.pos++] & 127) << i * 7) >>> 0;
+        return bits;
+      }
+      if (this.len - this.pos > 4) {
+        for (; i < 5; ++i) {
+          bits.hi = (bits.hi | (this.buf[this.pos] & 127) << i * 7 + 3) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+      } else {
+        for (; i < 5; ++i) {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+          bits.hi = (bits.hi | (this.buf[this.pos] & 127) << i * 7 + 3) >>> 0;
+          if (this.buf[this.pos++] < 128)
+            return bits;
+        }
+      }
+      throw Error("invalid varint encoding");
+    }
+    Reader.prototype.bool = function read_bool() {
+      return this.uint32() !== 0;
+    };
+    function readFixed32_end(buf, end) {
+      return (buf[end - 4] | buf[end - 3] << 8 | buf[end - 2] << 16 | buf[end - 1] << 24) >>> 0;
+    }
+    Reader.prototype.fixed32 = function read_fixed32() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      return readFixed32_end(this.buf, this.pos += 4);
+    };
+    Reader.prototype.sfixed32 = function read_sfixed32() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      return readFixed32_end(this.buf, this.pos += 4) | 0;
+    };
+    function readFixed64() {
+      if (this.pos + 8 > this.len)
+        throw indexOutOfRange(this, 8);
+      return new LongBits(readFixed32_end(this.buf, this.pos += 4), readFixed32_end(this.buf, this.pos += 4));
+    }
+    Reader.prototype.float = function read_float() {
+      if (this.pos + 4 > this.len)
+        throw indexOutOfRange(this, 4);
+      var value = util2.float.readFloatLE(this.buf, this.pos);
+      this.pos += 4;
+      return value;
+    };
+    Reader.prototype.double = function read_double() {
+      if (this.pos + 8 > this.len)
+        throw indexOutOfRange(this, 4);
+      var value = util2.float.readDoubleLE(this.buf, this.pos);
+      this.pos += 8;
+      return value;
+    };
+    Reader.prototype.bytes = function read_bytes() {
+      var length = this.uint32(), start = this.pos, end = this.pos + length;
+      if (end > this.len)
+        throw indexOutOfRange(this, length);
+      this.pos += length;
+      if (Array.isArray(this.buf))
+        return this.buf.slice(start, end);
+      return start === end ? new this.buf.constructor(0) : this._slice.call(this.buf, start, end);
+    };
+    Reader.prototype.string = function read_string() {
+      var bytes = this.bytes();
+      return utf8.read(bytes, 0, bytes.length);
+    };
+    Reader.prototype.skip = function skip(length) {
+      if (typeof length === "number") {
+        if (this.pos + length > this.len)
+          throw indexOutOfRange(this, length);
+        this.pos += length;
+      } else {
+        do {
+          if (this.pos >= this.len)
+            throw indexOutOfRange(this);
+        } while (this.buf[this.pos++] & 128);
+      }
+      return this;
+    };
+    Reader.prototype.skipType = function(wireType) {
+      switch (wireType) {
+        case 0:
+          this.skip();
+          break;
+        case 1:
+          this.skip(8);
+          break;
+        case 2:
+          this.skip(this.uint32());
+          break;
+        case 3:
+          while ((wireType = this.uint32() & 7) !== 4) {
+            this.skipType(wireType);
+          }
+          break;
+        case 5:
+          this.skip(4);
+          break;
+        /* istanbul ignore next */
+        default:
+          throw Error("invalid wire type " + wireType + " at offset " + this.pos);
+      }
+      return this;
+    };
+    Reader._configure = function(BufferReader_) {
+      BufferReader = BufferReader_;
+      var fn = util2.Long ? "toLong" : (
+        /* istanbul ignore next */
+        "toNumber"
+      );
+      util2.merge(Reader.prototype, {
+        int64: function read_int64() {
+          return readLongVarint.call(this)[fn](false);
+        },
+        uint64: function read_uint64() {
+          return readLongVarint.call(this)[fn](true);
+        },
+        sint64: function read_sint64() {
+          return readLongVarint.call(this).zzDecode()[fn](false);
+        },
+        fixed64: function read_fixed64() {
+          return readFixed64.call(this)[fn](true);
+        },
+        sfixed64: function read_sfixed64() {
+          return readFixed64.call(this)[fn](false);
+        }
+      });
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/reader_buffer.js
+var require_reader_buffer2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/reader_buffer.js"(exports, module) {
+    "use strict";
+    module.exports = BufferReader;
+    var Reader = require_reader2();
+    (BufferReader.prototype = Object.create(Reader.prototype)).constructor = BufferReader;
+    var util2 = require_minimal3();
+    function BufferReader(buffer) {
+      Reader.call(this, buffer);
+    }
+    if (util2.Buffer)
+      BufferReader.prototype._slice = util2.Buffer.prototype.slice;
+    BufferReader.prototype.string = function read_string_buffer() {
+      var len = this.uint32();
+      return this.buf.utf8Slice(this.pos, this.pos = Math.min(this.pos + len, this.len));
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/rpc/service.js
+var require_service2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/rpc/service.js"(exports, module) {
+    "use strict";
+    module.exports = Service;
+    var util2 = require_minimal3();
+    (Service.prototype = Object.create(util2.EventEmitter.prototype)).constructor = Service;
+    function Service(rpcImpl, requestDelimited, responseDelimited) {
+      if (typeof rpcImpl !== "function")
+        throw TypeError("rpcImpl must be a function");
+      util2.EventEmitter.call(this);
+      this.rpcImpl = rpcImpl;
+      this.requestDelimited = Boolean(requestDelimited);
+      this.responseDelimited = Boolean(responseDelimited);
+    }
+    Service.prototype.rpcCall = function rpcCall(method, requestCtor, responseCtor, request, callback) {
+      if (!request)
+        throw TypeError("request must be specified");
+      var self2 = this;
+      if (!callback)
+        return util2.asPromise(rpcCall, self2, method, requestCtor, responseCtor, request);
+      if (!self2.rpcImpl) {
+        setTimeout(function() {
+          callback(Error("already ended"));
+        }, 0);
+        return void 0;
+      }
+      try {
+        return self2.rpcImpl(
+          method,
+          requestCtor[self2.requestDelimited ? "encodeDelimited" : "encode"](request).finish(),
+          function rpcCallback(err, response) {
+            if (err) {
+              self2.emit("error", err, method);
+              return callback(err);
+            }
+            if (response === null) {
+              self2.end(
+                /* endedByRPC */
+                true
+              );
+              return void 0;
+            }
+            if (!(response instanceof responseCtor)) {
+              try {
+                response = responseCtor[self2.responseDelimited ? "decodeDelimited" : "decode"](response);
+              } catch (err2) {
+                self2.emit("error", err2, method);
+                return callback(err2);
+              }
+            }
+            self2.emit("data", response, method);
+            return callback(null, response);
+          }
+        );
+      } catch (err) {
+        self2.emit("error", err, method);
+        setTimeout(function() {
+          callback(err);
+        }, 0);
+        return void 0;
+      }
+    };
+    Service.prototype.end = function end(endedByRPC) {
+      if (this.rpcImpl) {
+        if (!endedByRPC)
+          this.rpcImpl(null, null, null);
+        this.rpcImpl = null;
+        this.emit("end").off();
+      }
+      return this;
+    };
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/rpc.js
+var require_rpc2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/rpc.js"(exports) {
+    "use strict";
+    var rpc = exports;
+    rpc.Service = require_service2();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/roots.js
+var require_roots2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/roots.js"(exports, module) {
+    "use strict";
+    module.exports = {};
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/index-minimal.js
+var require_index_minimal2 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/src/index-minimal.js"(exports) {
+    "use strict";
+    var protobuf = exports;
+    protobuf.build = "minimal";
+    protobuf.Writer = require_writer2();
+    protobuf.BufferWriter = require_writer_buffer2();
+    protobuf.Reader = require_reader2();
+    protobuf.BufferReader = require_reader_buffer2();
+    protobuf.util = require_minimal3();
+    protobuf.rpc = require_rpc2();
+    protobuf.roots = require_roots2();
+    protobuf.configure = configure;
+    function configure() {
+      protobuf.Reader._configure(protobuf.BufferReader);
+      protobuf.util._configure();
+    }
+    protobuf.Writer._configure(protobuf.BufferWriter);
+    configure();
+  }
+});
+
+// ../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/minimal.js
+var require_minimal4 = __commonJS({
+  "../../node_modules/.pnpm/protobufjs@6.8.8/node_modules/protobufjs/minimal.js"(exports, module) {
+    "use strict";
+    module.exports = require_index_minimal2();
+  }
+});
+
 // ../../node_modules/.pnpm/@whiskeysockets+libsignal-node@https+++codeload.github.com+whiskeysockets+libsignal-nod_bfb842df7de72a4fad554e9f3d575a84/node_modules/@whiskeysockets/libsignal-node/src/WhisperTextProtocol.js
 var require_WhisperTextProtocol = __commonJS({
   "../../node_modules/.pnpm/@whiskeysockets+libsignal-node@https+++codeload.github.com+whiskeysockets+libsignal-nod_bfb842df7de72a4fad554e9f3d575a84/node_modules/@whiskeysockets/libsignal-node/src/WhisperTextProtocol.js"(exports, module) {
     "use strict";
-    var $protobuf2 = __require("protobufjs/minimal");
+    var $protobuf2 = require_minimal4();
     var $Reader2 = $protobuf2.Reader;
     var $Writer2 = $protobuf2.Writer;
     var $util2 = $protobuf2.util;
@@ -37041,10 +39290,10 @@ var require_reach = __commonJS({
       }
       const isChainArray = Array.isArray(chain);
       Assert(!isChainArray || !options.separator, "Separator option is not valid for array-based chain");
-      const path2 = isChainArray ? chain : chain.split(options.separator || ".");
+      const path3 = isChainArray ? chain : chain.split(options.separator || ".");
       let ref = obj;
-      for (let i = 0; i < path2.length; ++i) {
-        let key = path2[i];
+      for (let i = 0; i < path3.length; ++i) {
+        let key = path3[i];
         const type = options.iterables && internals.iterables(ref);
         if (Array.isArray(ref) || type === "set") {
           const number4 = Number(key);
@@ -37054,7 +39303,7 @@ var require_reach = __commonJS({
         }
         if (!ref || typeof ref === "function" && options.functions === false || // Defaults to true
         !type && ref[key] === void 0) {
-          Assert(!options.strict || i + 1 === path2.length, "Missing segment", key, "in reach path ", chain);
+          Assert(!options.strict || i + 1 === path3.length, "Missing segment", key, "in reach path ", chain);
           Assert(typeof ref === "object" || options.functions === true || typeof ref !== "function", "Invalid segment", key, "in reach path ", chain);
           ref = options.default;
           break;
@@ -37371,8 +39620,8 @@ var require_applyToDefaults = __commonJS({
       const nullOverride = options.nullOverride !== void 0 ? options.nullOverride : false;
       return Merge(copy, source, { nullOverride, mergeArrays: false });
     };
-    internals.reachCopy = function(dst, src, path2) {
-      for (const segment of path2) {
+    internals.reachCopy = function(dst, src, path3) {
+      for (const segment of path3) {
         if (!(segment in src)) {
           return;
         }
@@ -37384,14 +39633,14 @@ var require_applyToDefaults = __commonJS({
       }
       const value = src;
       let ref = dst;
-      for (let i = 0; i < path2.length - 1; ++i) {
-        const segment = path2[i];
+      for (let i = 0; i < path3.length - 1; ++i) {
+        const segment = path3[i];
         if (typeof ref[segment] !== "object") {
           ref[segment] = {};
         }
         ref = ref[segment];
       }
-      ref[path2[path2.length - 1]] = value;
+      ref[path3[path3.length - 1]] = value;
     };
   }
 });
@@ -48861,11 +51110,11 @@ function linkParents(element) {
   return element;
 }
 function getElementPath(element) {
-  let path2 = "";
+  let path3 = "";
   if (element.parent && element.parent.name !== "dtd") {
-    path2 += `${getElementPath(element.parent)}/`;
+    path3 += `${getElementPath(element.parent)}/`;
   }
-  return path2 + element.name;
+  return path3 + element.name;
 }
 var import_debug14, debug14, EbmlContentError, ParseAction, EbmlIterator;
 var init_EbmlIterator = __esm({
@@ -49708,8 +51957,8 @@ var MP4Parser_exports = {};
 __export(MP4Parser_exports, {
   MP4Parser: () => MP4Parser
 });
-function distinct(value, index, self) {
-  return self.indexOf(value) === index;
+function distinct(value, index, self2) {
+  return self2.indexOf(value) === index;
 }
 var import_debug18, debug18, tagFormat2, encoderDict, MP4Parser;
 var init_MP4Parser = __esm({
@@ -55796,6 +58045,8 @@ var import_express22 = __toESM(require_express2(), 1);
 var import_cors = __toESM(require_lib3(), 1);
 var import_cookie_parser = __toESM(require_cookie_parser(), 1);
 var import_pino_http = __toESM(require_logger(), 1);
+import path2 from "node:path";
+import { fileURLToPath } from "node:url";
 
 // src/routes/health.ts
 var import_express = __toESM(require_express2(), 1);
@@ -56159,8 +58410,8 @@ function getErrorMap() {
 
 // ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path2, errorMaps, issueData } = params;
-  const fullPath = [...path2, ...issueData.path || []];
+  const { data, path: path3, errorMaps, issueData } = params;
+  const fullPath = [...path3, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -56275,11 +58526,11 @@ var errorUtil;
 
 // ../../node_modules/.pnpm/zod@3.25.76/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path2, key) {
+  constructor(parent, value, path3, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path2;
+    this._path = path3;
     this._key = key;
   }
   get path() {
@@ -61216,7 +63467,7 @@ var SelectionProxyHandler = class _SelectionProxyHandler {
 function mapResultRow(columns, row, joinsNotNullableMap) {
   const nullifyMap = {};
   const result = columns.reduce(
-    (result2, { path: path2, field }, columnIndex) => {
+    (result2, { path: path3, field }, columnIndex) => {
       let decoder;
       if (is(field, Column)) {
         decoder = field;
@@ -61228,8 +63479,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         decoder = field.sql.decoder;
       }
       let node = result2;
-      for (const [pathChunkIndex, pathChunk] of path2.entries()) {
-        if (pathChunkIndex < path2.length - 1) {
+      for (const [pathChunkIndex, pathChunk] of path3.entries()) {
+        if (pathChunkIndex < path3.length - 1) {
           if (!(pathChunk in node)) {
             node[pathChunk] = {};
           }
@@ -61237,8 +63488,8 @@ function mapResultRow(columns, row, joinsNotNullableMap) {
         } else {
           const rawValue = row[columnIndex];
           const value = node[pathChunk] = rawValue === null ? null : decoder.mapFromDriverValue(rawValue);
-          if (joinsNotNullableMap && is(field, Column) && path2.length === 2) {
-            const objectName = path2[0];
+          if (joinsNotNullableMap && is(field, Column) && path3.length === 2) {
+            const objectName = path3[0];
             if (!(objectName in nullifyMap)) {
               nullifyMap[objectName] = value === null ? getTableName(field.table) : false;
             } else if (typeof nullifyMap[objectName] === "string" && nullifyMap[objectName] !== getTableName(field.table)) {
@@ -65239,12 +67490,12 @@ var QueryBuilder = class {
     return { as };
   };
   with(...queries) {
-    const self = this;
+    const self2 = this;
     function select(fields) {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
         session: void 0,
-        dialect: self.getDialect(),
+        dialect: self2.getDialect(),
         withList: queries
       });
     }
@@ -65252,7 +67503,7 @@ var QueryBuilder = class {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
         session: void 0,
-        dialect: self.getDialect(),
+        dialect: self2.getDialect(),
         distinct: true
       });
     }
@@ -65260,7 +67511,7 @@ var QueryBuilder = class {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
         session: void 0,
-        dialect: self.getDialect(),
+        dialect: self2.getDialect(),
         distinct: { on }
       });
     }
@@ -66128,10 +68379,10 @@ var PgDatabase = class {
    * ```
    */
   $with = (alias, selection) => {
-    const self = this;
+    const self2 = this;
     const as = (qb) => {
       if (typeof qb === "function") {
-        qb = qb(new QueryBuilder(self.dialect));
+        qb = qb(new QueryBuilder(self2.dialect));
       }
       return new Proxy(
         new WithSubquery(
@@ -66169,20 +68420,20 @@ var PgDatabase = class {
    * ```
    */
   with(...queries) {
-    const self = this;
+    const self2 = this;
     function select(fields) {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
-        session: self.session,
-        dialect: self.dialect,
+        session: self2.session,
+        dialect: self2.dialect,
         withList: queries
       });
     }
     function selectDistinct(fields) {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
-        session: self.session,
-        dialect: self.dialect,
+        session: self2.session,
+        dialect: self2.dialect,
         withList: queries,
         distinct: true
       });
@@ -66190,20 +68441,20 @@ var PgDatabase = class {
     function selectDistinctOn(on, fields) {
       return new PgSelectBuilder({
         fields: fields ?? void 0,
-        session: self.session,
-        dialect: self.dialect,
+        session: self2.session,
+        dialect: self2.dialect,
         withList: queries,
         distinct: { on }
       });
     }
     function update(table) {
-      return new PgUpdateBuilder(table, self.session, self.dialect, queries);
+      return new PgUpdateBuilder(table, self2.session, self2.dialect, queries);
     }
     function insert(table) {
-      return new PgInsertBuilder(table, self.session, self.dialect, queries);
+      return new PgInsertBuilder(table, self2.session, self2.dialect, queries);
     }
     function delete_(table) {
-      return new PgDeleteBase(table, self.session, self.dialect, queries);
+      return new PgDeleteBase(table, self2.session, self2.dialect, queries);
     }
     return { select, selectDistinct, selectDistinctOn, update, insert, delete: delete_ };
   }
@@ -67497,10 +69748,10 @@ function assignProp(target, prop, value) {
     configurable: true
   });
 }
-function getElementAtPath(obj, path2) {
-  if (!path2)
+function getElementAtPath(obj, path3) {
+  if (!path3)
     return obj;
-  return path2.reduce((acc, key) => acc?.[key], obj);
+  return path3.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -67820,11 +70071,11 @@ function aborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path2, issues) {
+function prefixIssues(path3, issues) {
   return issues.map((iss) => {
     var _a;
     (_a = iss).path ?? (_a.path = []);
-    iss.path.unshift(path2);
+    iss.path.unshift(path3);
     return iss;
   });
 }
@@ -67961,7 +70212,7 @@ function treeifyError(error40, _mapper) {
     return issue2.message;
   };
   const result = { errors: [] };
-  const processError = (error41, path2 = []) => {
+  const processError = (error41, path3 = []) => {
     var _a, _b;
     for (const issue2 of error41.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
@@ -67971,7 +70222,7 @@ function treeifyError(error40, _mapper) {
       } else if (issue2.code === "invalid_element") {
         processError({ issues: issue2.issues }, issue2.path);
       } else {
-        const fullpath = [...path2, ...issue2.path];
+        const fullpath = [...path3, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -68001,9 +70252,9 @@ function treeifyError(error40, _mapper) {
   processError(error40);
   return result;
 }
-function toDotPath(path2) {
+function toDotPath(path3) {
   const segs = [];
-  for (const seg of path2) {
+  for (const seg of path3) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -78794,11 +81045,11 @@ var auth_default = router2;
 var import_express3 = __toESM(require_express2(), 1);
 
 // ../../node_modules/.pnpm/baileys@7.0.0-rc.9/node_modules/baileys/WAProto/index.js
-import $protobuf from "protobufjs/minimal.js";
-var $Reader = $protobuf.Reader;
-var $Writer = $protobuf.Writer;
-var $util = $protobuf.util;
-var $root = $protobuf.roots["default"] || ($protobuf.roots["default"] = {});
+var import_minimal = __toESM(require_minimal2(), 1);
+var $Reader = import_minimal.default.Reader;
+var $Writer = import_minimal.default.Writer;
+var $util = import_minimal.default.util;
+var $root = import_minimal.default.roots["default"] || (import_minimal.default.roots["default"] = {});
 var proto = $root.proto = (() => {
   const proto2 = {};
   proto2.ADVDeviceIdentity = (function() {
@@ -78978,7 +81229,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ADVDeviceIdentity.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ADVDeviceIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79175,7 +81426,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ADVKeyIndexList.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ADVKeyIndexList.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79319,7 +81570,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ADVSignedDeviceIdentity.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ADVSignedDeviceIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79451,7 +81702,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ADVSignedDeviceIdentityHMAC.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ADVSignedDeviceIdentityHMAC.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79573,7 +81824,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ADVSignedKeyIndexList.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ADVSignedKeyIndexList.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79718,7 +81969,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIHomeState.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIHomeState.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -79926,7 +82177,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIHomeOption.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIHomeOption.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -80063,7 +82314,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIQueryFanout.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIQueryFanout.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -80169,7 +82420,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRegenerateMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRegenerateMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -80275,7 +82526,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseCodeMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseCodeMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -80396,7 +82647,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseCodeBlock.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseCodeBlock.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -80527,7 +82778,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseContentItemsMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseContentItemsMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -80602,7 +82853,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseContentItemMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseContentItemMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -80734,7 +82985,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseReelItem.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseReelItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -80901,7 +83152,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseDynamicMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseDynamicMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81016,7 +83267,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseGridImageMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseGridImageMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81129,7 +83380,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseImageURL.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseImageURL.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81280,7 +83531,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseInlineImageMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseInlineImageMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81393,7 +83644,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseLatexMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseLatexMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81618,7 +83869,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseLatexExpression.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseLatexExpression.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -81802,7 +84053,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseMapMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseMapMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -81951,7 +84202,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseMapAnnotation.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseMapAnnotation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -82114,7 +84365,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -82427,7 +84678,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseSubMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseSubMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -82547,7 +84798,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseTableMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseTableMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -82649,7 +84900,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIRichResponseTableRow.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIRichResponseTableRow.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -82729,7 +84980,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIRichResponseUnifiedResponse.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIRichResponseUnifiedResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -82827,7 +85078,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AIThreadInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AIThreadInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -82917,7 +85168,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIThreadClientInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIThreadClientInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -82999,7 +85250,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AIThreadServerInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AIThreadServerInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -83133,7 +85384,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Account.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Account.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -83227,7 +85478,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ActionLink.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ActionLink.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -83359,7 +85610,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AutoDownloadSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AutoDownloadSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -83453,7 +85704,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     AvatarUserSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     AvatarUserSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -83646,7 +85897,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BizAccountLinkInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BizAccountLinkInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -83756,7 +86007,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BizAccountPayload.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BizAccountPayload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -84029,7 +86280,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BizIdentityInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BizIdentityInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -84174,7 +86425,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotAgeCollectionMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotAgeCollectionMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -84331,7 +86582,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotAvatarMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotAvatarMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -84628,7 +86879,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotCapabilityMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotCapabilityMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -84973,7 +87224,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotFeedbackMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotFeedbackMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -85245,7 +87496,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SideBySideSurveyMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SideBySideSurveyMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -85356,7 +87607,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         SideBySideSurveyAnalyticsData.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         SideBySideSurveyAnalyticsData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -85593,7 +87844,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         SidebySideSurveyMetaAiAnalyticsData.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         SidebySideSurveyMetaAiAnalyticsData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -85666,7 +87917,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           SideBySideSurveyAbandonEventData.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SideBySideSurveyAbandonEventData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -85760,7 +88011,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           SideBySideSurveyCTAClickEventData.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SideBySideSurveyCTAClickEventData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -85835,7 +88086,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           SideBySideSurveyCTAImpressionEventData.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SideBySideSurveyCTAImpressionEventData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -85886,7 +88137,7 @@ var proto = $root.proto = (() => {
             return {};
           };
           SideBySideSurveyCardImpressionEventData.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SideBySideSurveyCardImpressionEventData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -85980,7 +88231,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           SideBySideSurveyResponseEventData.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SideBySideSurveyResponseEventData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -86086,7 +88337,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotImagineMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotImagineMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86179,7 +88430,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotLinkedAccount.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotLinkedAccount.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86312,7 +88563,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotLinkedAccountsMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotLinkedAccountsMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86528,7 +88779,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMediaMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMediaMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86629,7 +88880,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMemoryFact.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMemoryFact.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86764,7 +89015,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMemoryMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMemoryMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86850,7 +89101,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMemuMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMemuMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -86934,7 +89185,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMessageOrigin.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMessageOrigin.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -87025,7 +89276,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMessageOriginMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMessageOriginMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -87280,7 +89531,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMessageSharingInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMessageSharingInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -88040,7 +90291,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -88382,7 +90633,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotMetricsMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotMetricsMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -88496,7 +90747,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotModeSelectionMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotModeSelectionMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -88649,7 +90900,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotModelMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotModelMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -89021,7 +91272,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotPluginMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotPluginMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -89142,7 +91393,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotProgressIndicatorMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotProgressIndicatorMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -89372,7 +91623,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BotPlanningStepMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BotPlanningStepMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -89523,7 +91774,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         BotPlanningSearchSourceMetadata.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         BotPlanningSearchSourceMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -89657,7 +91908,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         BotPlanningSearchSourcesMetadata.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         BotPlanningSearchSourcesMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -89790,7 +92041,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         BotPlanningStepSectionMetadata.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         BotPlanningStepSectionMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -89921,7 +92172,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotPromotionMessageMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotPromotionMessageMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90022,7 +92273,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotPromptSuggestion.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotPromptSuggestion.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90108,7 +92359,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotPromptSuggestions.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotPromptSuggestions.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90194,7 +92445,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotQuotaMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotQuotaMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90328,7 +92579,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BotFeatureQuotaMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BotFeatureQuotaMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -90545,7 +92796,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotReminderMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotReminderMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90648,7 +92899,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotRenderingMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotRenderingMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90750,7 +93001,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Keyword.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Keyword.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -90879,7 +93130,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotSessionMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotSessionMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -90976,7 +93227,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotSignatureVerificationMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotSignatureVerificationMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -91137,7 +93388,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotSignatureVerificationUseCaseProof.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotSignatureVerificationUseCaseProof.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -91229,7 +93480,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotSourcesMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotSourcesMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -91441,7 +93692,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BotSourceItem.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BotSourceItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -91596,7 +93847,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotSuggestedPromptMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotSuggestedPromptMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -91704,7 +93955,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     BotUnifiedResponseMutation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     BotUnifiedResponseMutation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -91819,7 +94070,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MediaDetailsMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MediaDetailsMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -91913,7 +94164,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SideBySideMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SideBySideMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -92375,7 +94626,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     CallLogRecord.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     CallLogRecord.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -92538,7 +94789,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ParticipantInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ParticipantInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -92646,7 +94897,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     CertChain.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     CertChain.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -92744,7 +94995,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NoiseCertificate.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NoiseCertificate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -92916,7 +95167,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Details.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Details.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -93016,7 +95267,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ChatLockSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ChatLockSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -93093,7 +95344,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ChatRowOpaqueData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ChatRowOpaqueData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -93256,7 +95507,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DraftMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DraftMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -93558,7 +95809,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CtwaContextData.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CtwaContextData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -93697,7 +95948,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CtwaContextLinkData.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CtwaContextLinkData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -93814,7 +96065,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Citation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Citation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -93927,7 +96178,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ClientPairingProps.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ClientPairingProps.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -94854,7 +97105,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ClientPayload.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ClientPayload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -95011,7 +97262,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DNSSource.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DNSSource.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -95253,7 +97504,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DevicePairingRegistrationData.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DevicePairingRegistrationData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -95386,7 +97637,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InteropData.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InteropData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -95966,7 +98217,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UserAgent.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UserAgent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -96115,7 +98366,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         AppVersion.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         AppVersion.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -96339,7 +98590,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       WebInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       WebInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -96615,7 +98866,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         WebdPayload.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         WebdPayload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -96725,7 +98976,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     CommentMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     CommentMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -96803,7 +99054,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     CompanionCommitment.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     CompanionCommitment.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -97024,7 +99275,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     CompanionEphemeralIdentity.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     CompanionEphemeralIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -97150,7 +99401,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Config.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Config.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -98471,7 +100722,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ContextInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ContextInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -98621,7 +100872,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AdReplyInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AdReplyInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -98703,7 +100954,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BusinessMessageForwardInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BusinessMessageForwardInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -98847,7 +101098,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DataSharingContext.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DataSharingContext.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -99014,7 +101265,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Parameters.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Parameters.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -99618,7 +101869,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ExternalAdReplyInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ExternalAdReplyInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -99782,7 +102033,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       FeatureEligibilities.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       FeatureEligibilities.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -99960,7 +102211,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ForwardedNewsletterMessageInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ForwardedNewsletterMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -100097,7 +102348,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       QuestionReplyQuotedMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       QuestionReplyQuotedMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -100200,7 +102451,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusAudienceMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusAudienceMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -100310,7 +102561,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UTMInfo.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UTMInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -101575,7 +103826,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Conversation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Conversation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -101773,7 +104024,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     DeviceCapabilities.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     DeviceCapabilities.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -101846,7 +104097,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BusinessBroadcast.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BusinessBroadcast.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -101938,7 +104189,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LIDMigration.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LIDMigration.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -102020,7 +104271,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UserHasAvatar.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UserHasAvatar.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -102119,7 +104370,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     DeviceConsistencyCodeMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     DeviceConsistencyCodeMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -102411,7 +104662,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     DeviceListMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     DeviceListMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -102671,7 +104922,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     DeviceProps.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     DeviceProps.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -102820,7 +105071,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppVersion.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppVersion.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -103237,7 +105488,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HistorySyncConfig.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HistorySyncConfig.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -103450,7 +105701,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     DisappearingMode.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     DisappearingMode.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -103562,7 +105813,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EmbeddedContent.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EmbeddedContent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -103658,7 +105909,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EmbeddedMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EmbeddedMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104022,7 +106273,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EmbeddedMusic.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EmbeddedMusic.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104122,7 +106373,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EncryptedPairingRequest.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EncryptedPairingRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104226,7 +106477,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EphemeralSetting.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EphemeralSetting.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104301,7 +106552,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EventAdditionalMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EventAdditionalMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104447,7 +106698,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     EventResponse.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     EventResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104551,7 +106802,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ExitCode.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ExitCode.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104740,7 +106991,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ExternalBlobReference.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ExternalBlobReference.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -104923,7 +107174,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Field.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Field.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105036,7 +107287,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ForwardedAIBotMessageInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ForwardedAIBotMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105527,7 +107778,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     GlobalSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     GlobalSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105648,7 +107899,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     GroupHistoryBundleInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     GroupHistoryBundleInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105753,7 +108004,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     GroupHistoryIndividualMessageInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     GroupHistoryIndividualMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105847,7 +108098,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     GroupMention.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     GroupMention.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -105976,7 +108227,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     GroupParticipant.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     GroupParticipant.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -106102,7 +108353,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     HandshakeMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     HandshakeMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -106222,7 +108473,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ClientFinish.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ClientFinish.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -106385,7 +108636,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ClientHello.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ClientHello.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -106529,7 +108780,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ServerHello.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ServerHello.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -107043,7 +109294,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     HistorySync.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     HistorySync.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -107166,7 +109417,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     HistorySyncMsg.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     HistorySyncMsg.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -107296,7 +109547,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     HydratedTemplateButton.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     HydratedTemplateButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -107388,7 +109639,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HydratedCallButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HydratedCallButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -107482,7 +109733,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HydratedQuickReplyButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HydratedQuickReplyButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -107631,7 +109882,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HydratedURLButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HydratedURLButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -107740,7 +109991,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     IdentityKeyPairStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     IdentityKeyPairStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -108141,7 +110392,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     InThreadSurveyMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     InThreadSurveyMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -108252,7 +110503,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InThreadSurveyOption.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InThreadSurveyOption.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -108346,7 +110597,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InThreadSurveyPrivacyStatementPart.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InThreadSurveyPrivacyStatementPart.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -108471,7 +110722,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InThreadSurveyQuestion.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InThreadSurveyQuestion.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -108706,7 +110957,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     InteractiveAnnotation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     InteractiveAnnotation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -108788,7 +111039,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     InteractiveMessageAdditionalMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     InteractiveMessageAdditionalMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109007,7 +111258,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     KeepInChat.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     KeepInChat.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109177,7 +111428,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     KeyExchangeMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     KeyExchangeMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109255,7 +111506,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     KeyId.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     KeyId.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109398,7 +111649,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LIDMigrationMapping.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LIDMigrationMapping.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109476,7 +111727,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LIDMigrationMappingSyncMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LIDMigrationMappingSyncMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109592,7 +111843,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LIDMigrationMappingSyncPayload.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LIDMigrationMappingSyncPayload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109690,7 +111941,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LegacyMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LegacyMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109853,7 +112104,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LimitSharing.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LimitSharing.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -109974,7 +112225,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     LocalizedName.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     LocalizedName.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -110087,7 +112338,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Location.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Location.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -110162,7 +112413,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MediaData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MediaData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -110288,7 +112539,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MediaNotifyMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MediaNotifyMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -110444,7 +112695,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MediaRetryNotification.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MediaRetryNotification.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -110563,7 +112814,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MemberLabel.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MemberLabel.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -112612,7 +114863,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Message.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Message.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -112725,7 +114976,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AlbumMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AlbumMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -112839,7 +115090,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateFatalExceptionNotification.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateFatalExceptionNotification.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -112937,7 +115188,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKey.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113065,7 +115316,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKeyData.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKeyData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113195,7 +115446,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKeyFingerprint.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKeyFingerprint.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113273,7 +115524,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKeyId.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKeyId.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113359,7 +115610,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKeyRequest.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKeyRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113445,7 +115696,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AppStateSyncKeyShare.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AppStateSyncKeyShare.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -113886,7 +116137,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AudioMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AudioMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -114038,7 +116289,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BCallMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BCallMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -114330,7 +116581,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ButtonsMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ButtonsMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -114481,7 +116732,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Button.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Button.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -114554,7 +116805,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           ButtonText.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           ButtonText.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -114648,7 +116899,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           NativeFlowInfo.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           NativeFlowInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -114817,7 +117068,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ButtonsResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ButtonsResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115061,7 +117312,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Call.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Call.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115288,7 +117539,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CallLogMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CallLogMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115429,7 +117680,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CallParticipant.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CallParticipant.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -115515,7 +117766,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CancelPaymentRequestMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CancelPaymentRequestMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115609,7 +117860,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Chat.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Chat.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115808,7 +118059,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CloudAPIThreadControlNotification.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CloudAPIThreadControlNotification.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -115907,7 +118158,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CloudAPIThreadControlNotificationContent.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CloudAPIThreadControlNotificationContent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -116007,7 +118258,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CommentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CommentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -116122,7 +118373,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ContactMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ContactMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -116249,7 +118500,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ContactsArrayMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ContactsArrayMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -116326,7 +118577,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DeclinePaymentRequestMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DeclinePaymentRequestMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -116441,7 +118692,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DeviceSentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DeviceSentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -116980,7 +119231,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DocumentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DocumentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -117101,7 +119352,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EncCommentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EncCommentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -117222,7 +119473,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EncEventResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EncEventResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -117343,7 +119594,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EncReactionMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EncReactionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -117661,7 +119912,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EventMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EventMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -117805,7 +120056,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EventResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EventResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -118634,7 +120885,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ExtendedTextMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ExtendedTextMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -118739,7 +120990,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       FullHistorySyncOnDemandRequestMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       FullHistorySyncOnDemandRequestMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -118816,7 +121067,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       FutureProofMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       FutureProofMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -119052,7 +121303,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       GroupInviteMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       GroupInviteMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -119307,7 +121558,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HighlyStructuredMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HighlyStructuredMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -119418,7 +121669,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         HSMLocalizableParameter.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         HSMLocalizableParameter.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -119520,7 +121771,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           HSMCurrency.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           HSMCurrency.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -119614,7 +121865,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           HSMDateTime.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           HSMDateTime.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -119847,7 +122098,7 @@ var proto = $root.proto = (() => {
               return d;
             };
             HSMDateTimeComponent.prototype.toJSON = function toJSON() {
-              return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+              return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
             };
             HSMDateTimeComponent.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
               if (typeUrlPrefix === void 0) {
@@ -119949,7 +122200,7 @@ var proto = $root.proto = (() => {
               return d;
             };
             HSMDateTimeUnixEpoch.prototype.toJSON = function toJSON() {
-              return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+              return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
             };
             HSMDateTimeUnixEpoch.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
               if (typeUrlPrefix === void 0) {
@@ -120030,7 +122281,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HistorySyncMessageAccessStatus.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HistorySyncMessageAccessStatus.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -120448,7 +122699,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       HistorySyncNotification.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       HistorySyncNotification.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -121241,7 +123492,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ImageMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ImageMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -121324,7 +123575,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InitialSecurityNotificationSettingSync.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InitialSecurityNotificationSettingSync.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -121557,7 +123808,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InteractiveMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InteractiveMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -121630,7 +123881,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Body.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Body.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -121772,7 +124023,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CarouselMessage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CarouselMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -121892,7 +124143,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CollectionMessage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CollectionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122007,7 +124258,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Footer.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Footer.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122227,7 +124478,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Header7.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Header7.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122352,7 +124603,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         NativeFlowMessage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         NativeFlowMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122444,7 +124695,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           NativeFlowButton.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           NativeFlowButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -122580,7 +124831,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ShopMessage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ShopMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122709,7 +124960,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InteractiveResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InteractiveResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -122814,7 +125065,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Body.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Body.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -122933,7 +125184,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         NativeFlowResponseMessage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         NativeFlowResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -123216,7 +125467,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InvoiceMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InvoiceMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -123364,7 +125615,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       KeepInChatMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       KeepInChatMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -123626,7 +125877,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LinkPreviewMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LinkPreviewMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -123877,7 +126128,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ListMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ListMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -123957,7 +126208,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Product.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Product.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124054,7 +126305,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ProductListHeaderImage.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ProductListHeaderImage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124181,7 +126432,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ProductListInfo.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ProductListInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124287,7 +126538,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ProductSection.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ProductSection.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124400,7 +126651,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Row.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Row.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124506,7 +126757,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Section.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Section.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -124676,7 +126927,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ListResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ListResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -124755,7 +127006,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         SingleSelectReply.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         SingleSelectReply.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -125018,7 +127269,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LiveLocationMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LiveLocationMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -125307,7 +127558,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LocationMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LocationMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -125559,7 +127810,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MMSThumbnailMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MMSThumbnailMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -125799,7 +128050,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MessageHistoryBundle.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MessageHistoryBundle.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -125942,7 +128193,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MessageHistoryMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MessageHistoryMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -126040,7 +128291,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MessageHistoryNotice.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MessageHistoryNotice.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -126225,7 +128476,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NewsletterAdminInviteMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NewsletterAdminInviteMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -126381,7 +128632,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NewsletterFollowerInviteMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NewsletterFollowerInviteMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -126765,7 +129016,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       OrderMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       OrderMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -126890,7 +129141,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PaymentExtendedMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PaymentExtendedMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -127015,7 +129266,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PaymentInviteMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PaymentInviteMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -127142,7 +129393,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PaymentLinkMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PaymentLinkMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -127215,7 +129466,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PaymentLinkButton.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PaymentLinkButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -127303,7 +129554,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PaymentLinkHeader.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PaymentLinkHeader.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -127384,7 +129635,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PaymentLinkProvider.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PaymentLinkProvider.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -127708,7 +129959,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PeerDataOperationRequestMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PeerDataOperationRequestMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -127804,7 +130055,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         FullHistorySyncOnDemandRequest.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         FullHistorySyncOnDemandRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -127926,7 +130177,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         GalaxyFlowAction.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         GalaxyFlowAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128104,7 +130355,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         HistorySyncChunkRetryRequest.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         HistorySyncChunkRetryRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128284,7 +130535,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         HistorySyncOnDemandRequest.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         HistorySyncOnDemandRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128361,7 +130612,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PlaceholderMessageResendRequest.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PlaceholderMessageResendRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128436,7 +130687,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         RequestStickerReupload.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         RequestStickerReupload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128530,7 +130781,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         RequestUrlPreview.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         RequestUrlPreview.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128634,7 +130885,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         SyncDCollectionFatalRecoveryRequest.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         SyncDCollectionFatalRecoveryRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -128814,7 +131065,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PeerDataOperationRequestResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PeerDataOperationRequestResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -129097,7 +131348,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PeerDataOperationResult.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PeerDataOperationResult.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -129208,7 +131459,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           CompanionCanonicalUserNonceFetchResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           CompanionCanonicalUserNonceFetchResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -129283,7 +131534,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           CompanionMetaNonceFetchResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           CompanionMetaNonceFetchResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -129412,7 +131663,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           FullHistorySyncOnDemandRequestResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           FullHistorySyncOnDemandRequestResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -129644,7 +131895,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           HistorySyncChunkRetryResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           HistorySyncChunkRetryResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -129869,7 +132120,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           LinkPreviewResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           LinkPreviewResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -130069,7 +132320,7 @@ var proto = $root.proto = (() => {
               return d;
             };
             LinkPreviewHighQualityThumbnail.prototype.toJSON = function toJSON() {
-              return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+              return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
             };
             LinkPreviewHighQualityThumbnail.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
               if (typeUrlPrefix === void 0) {
@@ -130163,7 +132414,7 @@ var proto = $root.proto = (() => {
               return d;
             };
             PaymentLinkPreviewMetadata.prototype.toJSON = function toJSON() {
-              return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+              return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
             };
             PaymentLinkPreviewMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
               if (typeUrlPrefix === void 0) {
@@ -130243,7 +132494,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           PlaceholderMessageResendResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           PlaceholderMessageResendResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -130340,7 +132591,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           SyncDSnapshotFatalRecoveryResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           SyncDSnapshotFatalRecoveryResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -130434,7 +132685,7 @@ var proto = $root.proto = (() => {
             return d;
           };
           WaffleNonceFetchResponse.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+            return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
           };
           WaffleNonceFetchResponse.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === void 0) {
@@ -130596,7 +132847,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PinInChatMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PinInChatMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -130687,7 +132938,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PlaceholderMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PlaceholderMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -130956,7 +133207,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollCreationMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollCreationMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131048,7 +133299,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Option.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Option.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -131150,7 +133401,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollEncValue.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollEncValue.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131309,7 +133560,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollResultSnapshotMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollResultSnapshotMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131411,7 +133662,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         PollVote.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         PollVote.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -131567,7 +133818,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollUpdateMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollUpdateMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131618,7 +133869,7 @@ var proto = $root.proto = (() => {
         return {};
       };
       PollUpdateMessageMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollUpdateMessageMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131705,7 +133956,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollVoteMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollVoteMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131881,7 +134132,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ProductMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ProductMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -131994,7 +134245,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         CatalogSnapshot.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         CatalogSnapshot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -132300,7 +134551,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ProductSnapshot.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ProductSnapshot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -132982,7 +135233,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ProtocolMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ProtocolMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133108,7 +135359,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       QuestionResponseMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       QuestionResponseMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133252,7 +135503,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ReactionMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ReactionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133467,7 +135718,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RequestPaymentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RequestPaymentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133544,7 +135795,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RequestPhoneNumberMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RequestPhoneNumberMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133632,7 +135883,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RequestWelcomeMessageMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RequestWelcomeMessageMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133778,7 +136029,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ScheduledCallCreationMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ScheduledCallCreationMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -133894,7 +136145,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ScheduledCallEditMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ScheduledCallEditMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134057,7 +136308,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SecretEncryptedMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SecretEncryptedMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134202,7 +136453,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SendPaymentMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SendPaymentMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134299,7 +136550,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SenderKeyDistributionMessage2.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SenderKeyDistributionMessage2.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134437,7 +136688,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusNotificationMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusNotificationMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134541,7 +136792,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusQuestionAnswerMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusQuestionAnswerMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134687,7 +136938,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusQuotedMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusQuotedMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -134820,7 +137071,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusStickerInteractionMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusStickerInteractionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -135353,7 +137604,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StickerMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StickerMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -135903,7 +138154,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StickerPackMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StickerPackMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -136081,7 +138332,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Sticker.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Sticker.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -136223,7 +138474,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StickerSyncRMRMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StickerSyncRMRMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -136376,7 +138627,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       TemplateButtonReplyMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       TemplateButtonReplyMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -136548,7 +138799,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       TemplateMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       TemplateMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -136764,7 +139015,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         FourRowTemplate.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         FourRowTemplate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -137014,7 +139265,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         HydratedFourRowTemplate.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         HydratedFourRowTemplate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -137091,7 +139342,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       URLMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       URLMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -137204,7 +139455,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       VideoEndCard.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       VideoEndCard.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -137993,7 +140244,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       VideoMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       VideoMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -138299,7 +140550,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageAddOn.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageAddOn.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -138415,7 +140666,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageAddOnContextInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageAddOnContextInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -138615,7 +140866,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageAssociation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageAssociation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -139056,7 +141307,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageContextInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageContextInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -139194,7 +141445,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageKey.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -139313,7 +141564,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MessageSecretMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MessageSecretMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -139436,7 +141687,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Money.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Money.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -140411,7 +142662,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MsgOpaqueData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MsgOpaqueData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -140582,7 +142833,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       EventLocation.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       EventLocation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -140683,7 +142934,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollOption.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollOption.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -140785,7 +143036,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollVoteSnapshot.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollVoteSnapshot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -140871,7 +143122,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PollVotesSnapshot.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PollVotesSnapshot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -140971,7 +143222,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     MsgRowOpaqueData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     MsgRowOpaqueData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141148,7 +143399,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     NoiseCertificate.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     NoiseCertificate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141310,7 +143561,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Details.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Details.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -141458,7 +143709,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     NotificationMessageInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     NotificationMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141628,7 +143879,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     NotificationSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     NotificationSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141750,7 +144001,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PairingRequest.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PairingRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141886,7 +144137,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PastParticipant.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PastParticipant.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -141998,7 +144249,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PastParticipants.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PastParticipants.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -142334,7 +144585,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PatchDebugData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PatchDebugData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -142621,7 +144872,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PaymentBackground.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PaymentBackground.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -142789,7 +145040,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MediaData.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MediaData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -143335,7 +145586,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PaymentInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PaymentInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -143487,7 +145738,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PhoneNumberToLIDMapping.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PhoneNumberToLIDMapping.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -143606,7 +145857,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PhotoChange.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PhotoChange.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -143798,7 +146049,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PinInChat.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PinInChat.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -143937,7 +146188,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Point.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Point.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144012,7 +146263,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PollAdditionalMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PollAdditionalMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144112,7 +146363,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PollEncValue.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PollEncValue.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144287,7 +146538,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PollUpdate.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PollUpdate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144406,7 +146657,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PreKeyRecordStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PreKeyRecordStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144585,7 +146836,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PreKeySignalMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PreKeySignalMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144660,7 +146911,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PremiumMessageInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PremiumMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -144760,7 +147011,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     PrimaryEphemeralIdentity.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     PrimaryEphemeralIdentity.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145019,7 +147270,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ProcessedVideo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ProcessedVideo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145126,7 +147377,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ProloguePayload.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ProloguePayload.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145220,7 +147471,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Pushname.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Pushname.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145317,7 +147568,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     QuarantinedMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     QuarantinedMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145480,7 +147731,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Reaction.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Reaction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145574,7 +147825,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     RecentEmojiWeight.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     RecentEmojiWeight.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145682,7 +147933,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     RecordStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     RecordStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145814,7 +148065,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     Reportable.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     Reportable.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -145892,7 +148143,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ReportingTokenInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ReportingTokenInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -146030,7 +148281,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SenderKeyDistributionMessage2.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SenderKeyDistributionMessage2.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -146146,7 +148397,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SenderKeyMessage2.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SenderKeyMessage2.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -146232,7 +148483,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SenderKeyRecordStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SenderKeyRecordStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -146380,7 +148631,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SenderKeyStateStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SenderKeyStateStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -146475,7 +148726,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SenderChainKey2.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SenderChainKey2.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -146572,7 +148823,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SenderMessageKey2.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SenderMessageKey2.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -146672,7 +148923,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SenderSigningKey.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SenderSigningKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -146749,7 +149000,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ServerErrorReceipt.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ServerErrorReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -147082,7 +149333,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SessionStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SessionStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -147232,7 +149483,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Chain.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Chain.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -147327,7 +149578,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         ChainKey.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         ChainKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -147468,7 +149719,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         MessageKey.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         MessageKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -147677,7 +149928,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PendingKeyExchange.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PendingKeyExchange.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -147793,7 +150044,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PendingPreKey.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PendingPreKey.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -147921,7 +150172,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SessionTransparencyMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SessionTransparencyMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -148065,7 +150316,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SignalMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SignalMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -148235,7 +150486,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SignedPreKeyRecordStructure.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SignedPreKeyRecordStructure.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -148476,7 +150727,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     StatusAttribution.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     StatusAttribution.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -148562,7 +150813,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AiCreatedAttribution.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AiCreatedAttribution.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -148749,7 +151000,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ExternalShare.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ExternalShare.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -148839,7 +151090,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       GroupStatus.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       GroupStatus.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -149009,7 +151260,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Music.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Music.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -149105,7 +151356,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RLAttribution.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RLAttribution.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -149234,7 +151485,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusReshare.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusReshare.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -149364,7 +151615,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Metadata.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Metadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -149467,7 +151718,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     StatusMentionMessage.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     StatusMentionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -149582,7 +151833,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     StatusPSA.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     StatusPSA.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -149933,7 +152184,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     StickerMetadata.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     StickerMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -150073,7 +152324,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncActionData.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncActionData.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -151586,7 +153837,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncActionValue.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncActionValue.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -151697,7 +153948,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AgentAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AgentAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -151772,7 +154023,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AiThreadRenameAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AiThreadRenameAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -151847,7 +154098,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AndroidUnsupportedActions.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AndroidUnsupportedActions.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -151943,7 +154194,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ArchiveChatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ArchiveChatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152066,7 +154317,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       AvatarUpdatedAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       AvatarUpdatedAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152148,7 +154399,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BotWelcomeRequestAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BotWelcomeRequestAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152239,7 +154490,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BroadcastListParticipant.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BroadcastListParticipant.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152314,7 +154565,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BusinessBroadcastAssociationAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BusinessBroadcastAssociationAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152439,7 +154690,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       BusinessBroadcastListAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       BusinessBroadcastListAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152516,7 +154767,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CallLogAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CallLogAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152591,7 +154842,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ChatAssignmentAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ChatAssignmentAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152666,7 +154917,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ChatAssignmentOpenedStatusAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ChatAssignmentOpenedStatusAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152743,7 +154994,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ClearChatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ClearChatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152913,7 +155164,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ContactAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ContactAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -152988,7 +155239,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CtwaPerCustomerDataSharingAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CtwaPerCustomerDataSharingAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153118,7 +155369,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CustomPaymentMethod.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CustomPaymentMethod.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153203,7 +155454,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CustomPaymentMethodMetadata.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CustomPaymentMethodMetadata.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153289,7 +155540,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CustomPaymentMethodsAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CustomPaymentMethodsAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153366,7 +155617,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DeleteChatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DeleteChatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153460,7 +155711,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DeleteIndividualCallLogAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DeleteIndividualCallLogAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153564,7 +155815,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DeleteMessageForMeAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DeleteMessageForMeAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153639,7 +155890,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       DetectedOutcomesStatusAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       DetectedOutcomesStatusAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153714,7 +155965,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       ExternalWebBetaAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       ExternalWebBetaAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153800,7 +156051,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       FavoritesAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       FavoritesAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -153873,7 +156124,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Favorite.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Favorite.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -153955,7 +156206,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       InteractiveMessageAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       InteractiveMessageAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154035,7 +156286,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       KeyExpiration.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       KeyExpiration.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154110,7 +156361,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LabelAssociationAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LabelAssociationAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154392,7 +156643,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LabelEditAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LabelEditAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154497,7 +156748,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LabelReorderingAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LabelReorderingAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154610,7 +156861,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LidContactAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LidContactAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154685,7 +156936,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LocaleSetting.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LocaleSetting.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154760,7 +157011,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       LockChatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       LockChatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154852,7 +157103,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MaibaAIFeaturesControlAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MaibaAIFeaturesControlAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -154955,7 +157206,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MarkChatAsReadAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MarkChatAsReadAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155173,7 +157424,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MarketingMessageAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MarketingMessageAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155253,7 +157504,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MarketingMessageBroadcastAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MarketingMessageBroadcastAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155390,7 +157641,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MerchantPaymentPartnerAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MerchantPaymentPartnerAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155519,7 +157770,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MusicUserIdAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MusicUserIdAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155642,7 +157893,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       MuteAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       MuteAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155717,7 +157968,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NewsletterSavedInterestsAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NewsletterSavedInterestsAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155891,7 +158142,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NoteEditAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NoteEditAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -155993,7 +158244,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NotificationActivitySettingAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NotificationActivitySettingAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156076,7 +158327,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       NuxAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       NuxAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156151,7 +158402,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PaymentInfoAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PaymentInfoAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156245,7 +158496,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PaymentTosAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PaymentTosAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156325,7 +158576,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PinAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PinAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156400,7 +158651,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PnForLidChatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PnForLidChatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156484,7 +158735,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrimaryFeature.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrimaryFeature.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156559,7 +158810,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrimaryVersionAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrimaryVersionAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156634,7 +158885,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrivacySettingChannelsPersonalisedRecommendationAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrivacySettingChannelsPersonalisedRecommendationAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156709,7 +158960,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrivacySettingDisableLinkPreviewsAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrivacySettingDisableLinkPreviewsAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156784,7 +159035,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrivacySettingRelayAllCalls.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrivacySettingRelayAllCalls.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156876,7 +159127,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PrivateProcessingSettingAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PrivateProcessingSettingAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -156958,7 +159209,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       PushNameSetting.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       PushNameSetting.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157119,7 +159370,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       QuickReplyAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       QuickReplyAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157205,7 +159456,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RecentEmojiWeightsAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RecentEmojiWeightsAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157290,7 +159541,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       RemoveRecentStickerAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       RemoveRecentStickerAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157365,7 +159616,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StarAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StarAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157440,7 +159691,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusPostOptInNotificationPreferencesAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusPostOptInNotificationPreferencesAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157565,7 +159816,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StatusPrivacyAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StatusPrivacyAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -157892,7 +160143,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       StickerAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       StickerAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158015,7 +160266,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SubscriptionAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SubscriptionAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158121,7 +160372,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SyncActionMessage.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SyncActionMessage.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158266,7 +160517,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       SyncActionMessageRange.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       SyncActionMessageRange.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158341,7 +160592,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       TimeFormatAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       TimeFormatAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158419,7 +160670,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UGCBot.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UGCBot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158494,7 +160745,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UnarchiveChatsSetting.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UnarchiveChatsSetting.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158569,7 +160820,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UserStatusMuteAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UserStatusMuteAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158657,7 +160908,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UsernameChatStartModeAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UsernameChatStartModeAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158755,7 +161006,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       WaffleAccountLinkStateAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       WaffleAccountLinkStateAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158837,7 +161088,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       WamoUserIdentifierAction.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       WamoUserIdentifierAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -158917,7 +161168,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdIndex.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdIndex.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159026,7 +161277,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdMutation.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdMutation.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159118,7 +161369,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdMutations.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdMutations.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159374,7 +161625,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdPatch.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdPatch.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159493,7 +161744,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdRecord.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdRecord.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159644,7 +161895,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdSnapshot.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdSnapshot.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159722,7 +161973,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdValue.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdValue.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159807,7 +162058,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     SyncdVersion.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     SyncdVersion.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -159901,7 +162152,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     TapLinkAction.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     TapLinkAction.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -160031,7 +162282,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     TemplateButton.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     TemplateButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -160127,7 +162378,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       CallButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       CallButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -160223,7 +162474,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       QuickReplyButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       QuickReplyButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -160321,7 +162572,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       URLButton.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       URLButton.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -160436,7 +162687,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     ThreadID.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     ThreadID.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -160529,7 +162780,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     UrlTrackingMap.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     UrlTrackingMap.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -160659,7 +162910,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       UrlTrackingMapElement.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       UrlTrackingMapElement.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -160838,7 +163089,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     UserPassword.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     UserPassword.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -160945,7 +163196,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       TransformerArg.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       TransformerArg.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -161036,7 +163287,7 @@ var proto = $root.proto = (() => {
           return d;
         };
         Value.prototype.toJSON = function toJSON() {
-          return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+          return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
         };
         Value.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
           if (typeUrlPrefix === void 0) {
@@ -161255,7 +163506,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     UserReceipt.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     UserReceipt.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -161377,7 +163628,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     VerifiedNameCertificate.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     VerifiedNameCertificate.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -161558,7 +163809,7 @@ var proto = $root.proto = (() => {
         return d;
       };
       Details.prototype.toJSON = function toJSON() {
-        return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
       };
       Details.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
         if (typeUrlPrefix === void 0) {
@@ -161654,7 +163905,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     WallpaperSettings.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     WallpaperSettings.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -163510,7 +165761,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     WebFeatures.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     WebFeatures.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -165971,7 +168222,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     WebMessageInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     WebMessageInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -166369,7 +168620,7 @@ var proto = $root.proto = (() => {
       return d;
     };
     WebNotificationsInfo.prototype.toJSON = function toJSON() {
-      return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+      return this.constructor.toObject(this, import_minimal.default.util.toJSONOptions);
     };
     WebNotificationsInfo.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
       if (typeUrlPrefix === void 0) {
@@ -169663,8 +171914,8 @@ async function getMediaKeys(buffer, mediaType) {
     macKey: expandedMediaKey.slice(48, 80)
   };
 }
-var extractVideoThumb = async (path2, destPath, time4, size) => new Promise((resolve, reject) => {
-  const cmd = `ffmpeg -ss ${time4} -i ${path2} -y -vf scale=${size.width}:-1 -vframes 1 -f image2 ${destPath}`;
+var extractVideoThumb = async (path3, destPath, time4, size) => new Promise((resolve, reject) => {
+  const cmd = `ffmpeg -ss ${time4} -i ${path3} -y -vf scale=${size.width}:-1 -vframes 1 -f image2 ${destPath}`;
   exec(cmd, (err) => {
     if (err) {
       reject(err);
@@ -176379,11 +178630,11 @@ var initAuthCreds = () => {
 import { mkdir, readFile, stat, unlink, writeFile } from "fs/promises";
 import { join as join2 } from "path";
 var fileLocks = /* @__PURE__ */ new Map();
-var getFileLock = (path2) => {
-  let mutex = fileLocks.get(path2);
+var getFileLock = (path3) => {
+  let mutex = fileLocks.get(path3);
   if (!mutex) {
     mutex = new Mutex();
-    fileLocks.set(path2, mutex);
+    fileLocks.set(path3, mutex);
   }
   return mutex;
 };
@@ -187631,8 +189882,8 @@ router17.post("/invite", requireAccountAdmin, async (req, res) => {
     res.status(400).json({ error: "\u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A \u063A\u064A\u0631 \u0635\u062D\u064A\u062D" });
     return;
   }
-  const [self] = await db.select().from(usersTable).where(eq(usersTable.id, accountId));
-  if (self?.email?.toLowerCase() === cleanEmail) {
+  const [self2] = await db.select().from(usersTable).where(eq(usersTable.id, accountId));
+  if (self2?.email?.toLowerCase() === cleanEmail) {
     res.status(400).json({ error: "\u0644\u0627 \u064A\u0645\u0643\u0646\u0643 \u062F\u0639\u0648\u0629 \u0646\u0641\u0633\u0643" });
     return;
   }
@@ -187656,7 +189907,7 @@ router17.post("/invite", requireAccountAdmin, async (req, res) => {
     await notify(existingUser.id, {
       type: "team.joined",
       title: "\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u062A\u0643 \u0625\u0644\u0649 \u0641\u0631\u064A\u0642",
-      body: `\u0623\u0636\u0627\u0641\u0643 ${self?.firstName ?? "\u0645\u0627\u0644\u0643 \u0627\u0644\u062D\u0633\u0627\u0628"} \u0625\u0644\u0649 \u062D\u0633\u0627\u0628\u0647 \u0628\u062F\u0648\u0631 ${wantedRole}`,
+      body: `\u0623\u0636\u0627\u0641\u0643 ${self2?.firstName ?? "\u0645\u0627\u0644\u0643 \u0627\u0644\u062D\u0633\u0627\u0628"} \u0625\u0644\u0649 \u062D\u0633\u0627\u0628\u0647 \u0628\u062F\u0648\u0631 ${wantedRole}`,
       link: "/team"
     });
     await notify(accountId, {
@@ -188140,6 +190391,12 @@ app.use(import_express22.default.urlencoded({ extended: true }));
 app.use((0, import_cookie_parser.default)());
 app.use(authMiddleware);
 registerRoutes(app);
+var here = path2.dirname(fileURLToPath(import.meta.url));
+app.use("/assets", import_express22.default.static(here, { maxAge: "1h" }));
+app.use(import_express22.default.static(here, { maxAge: "1h" }));
+app.get(/.*/, (_req, res) => {
+  res.sendFile(path2.join(here, "index.html"));
+});
 initAllBotsFromDB().catch(console.error);
 var app_default = app;
 

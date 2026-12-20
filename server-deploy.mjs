@@ -188360,7 +188360,24 @@ function aiBudgetOk(userId) {
 }
 async function captureLead(userId, contactId, phoneNumber, contactName, question, reason) {
   try {
-    await db.update(contactsTable).set({ isLead: true, leadQuestion: String(question || "").slice(0, 1000), leadAt: /* @__PURE__ */ new Date() }).where(eq(contactsTable.id, contactId)).catch(() => {
+    const leadQuestion = String(question || "").slice(0, 1000);
+    const leadAt = /* @__PURE__ */ new Date();
+    await db.insert(contactsTable).values({
+      id: contactId,
+      userId,
+      phoneNumber,
+      name: contactName,
+      messageCount: 1,
+      lastSeen: leadAt,
+      isLead: true,
+      leadQuestion,
+      leadAt
+    }).onConflictDoUpdate({
+      target: contactsTable.id,
+      set: { isLead: true, leadQuestion, leadAt }
+    }).catch(async () => {
+      await db.update(contactsTable).set({ isLead: true, leadQuestion, leadAt }).where(eq(contactsTable.id, contactId)).catch(() => {
+      });
     });
     await notify(userId, {
       type: "lead.new",

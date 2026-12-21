@@ -2424,6 +2424,7 @@ function showQr(text){
     $("waLiveBody").innerHTML='<div class="qrbox">'+qr.createSvgTag({cellSize:4,margin:2})+'</div>';
   }catch(e){ $("waLiveBody").innerHTML='<div class="err">تعذر رسم الـQR</div>'; }
 }
+function fmtCode(c){ c=String(c||""); return c.length===8 ? c.slice(0,4)+"-"+c.slice(4) : c; }
 function renderLive(st){
   if(!st){ $("waLive").hidden=true; return; }
   var status=st.status||"connecting";
@@ -2436,7 +2437,7 @@ function renderLive(st){
             : "⏳ جاري تجهيز الاتصال…";
   $("waLiveHead").innerHTML='<div>'+head+'</div>';
   if(status==="qr" && st.qr){ showQr(st.qr); }
-  else if(status==="pairing" && st.pairingCode){ $("waLiveBody").innerHTML='<div class="code">'+esc(st.pairingCode)+'</div>'; }
+  else if(status==="pairing" && st.pairingCode){ $("waLiveBody").innerHTML='<div class="code">'+esc(fmtCode(st.pairingCode))+'</div>'; }
   else if(st.detail){ $("waLiveBody").innerHTML='<div class="mut">'+esc(st.detail)+'</div>'; }
   else { $("waLiveBody").innerHTML='<div class="empty">استنى لحظة…</div>'; }
 }
@@ -2452,7 +2453,7 @@ function loadList(){
       var who = c.type==="whatsapp" ? ("+"+(c.phone||"—")) : ("@"+(c.username||"—"));
       var name = c.label ? esc(c.label)+"<br>" : "";
       html+='<tr><td>'+(c.type==="whatsapp"?"واتساب":"تليجرام")+'</td><td>'+name+esc(who)+'</td><td>'+badge(c.status)+(c.detail?'<div style="color:#93a4bf;font-size:11.5px;margin-top:3px">'+esc(c.detail)+'</div>':'')+'</td><td>'+fmtDate(c.lastActivity)+'</td>'+
-        '<td><button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button></td></tr>';
+        '<td>'+((c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing"))?'<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ':'')+'<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button></td></tr>';
       if(c.type==="whatsapp" && (c.status==="qr"||c.status==="pairing") ) liveId=c.id;
     });
     html+='</tbody></table>';
@@ -2461,6 +2462,13 @@ function loadList(){
       b.onclick=function(){
         if(!confirm("هتفصل الاتصال ده؟")) return;
         fetch("/api/connections/"+b.getAttribute("data-del"),{method:"DELETE",credentials:"include"}).then(function(){ loadList(); });
+      };
+    });
+    Array.prototype.slice.call($("list").querySelectorAll("[data-show]")).forEach(function(b){
+      b.onclick=function(){
+        liveId=b.getAttribute("data-show");
+        window.scrollTo({top:0,behavior:"smooth"});
+        pollLive();
       };
     });
     Array.prototype.slice.call($("list").querySelectorAll("[data-reconnect]")).forEach(function(b){

@@ -189309,6 +189309,13 @@ async function stopWhatsApp(connId, dropAuth) {
 async function startWhatsApp(connId, userId, opts = {}) {
   const previous = waConns.get(connId);
   if (previous?.timer) clearTimeout(previous.timer);
+  if (previous?.sock) {
+    previous.running = false;
+    try {
+      previous.sock.end?.(void 0);
+    } catch {
+    }
+  }
   const entry = {
     sock: null,
     qr: null,
@@ -191329,8 +191336,9 @@ routerC.post("/telegram", async (req, res) => {
     res.json({ id, status: "connected", username: me.username });
   } catch (err) {
     const message = String(err?.message ?? err).slice(0, 200);
-    await touchConnection(id, { status: "error", detail: message });
-    res.status(400).json({ error: message, id });
+    await stopTelegram(id);
+    await deleteConnection(userId, id);
+    res.status(400).json({ error: message });
   }
 });
 

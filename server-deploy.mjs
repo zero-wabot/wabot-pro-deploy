@@ -189513,6 +189513,8 @@ async function initConnections() {
           if (auth.rows[0]) {
             startWhatsApp(row.id, row.user_id, { resume: true }).catch(() => {
             });
+          } else {
+            await touchConnection(row.id, { status: "stopped", detail: "محتاج تبدأ الاتصال من جديد" });
           }
         } else if (row.type === "telegram" && row.token) {
           startTelegram(row.id, row.user_id, row.token).catch(async (err) => {

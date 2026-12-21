@@ -80859,7 +80859,29 @@ var STATEMENTS = [
   `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS lead_question text`,
   `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS lead_at timestamp`,
   `ALTER TABLE contacts ADD COLUMN IF NOT EXISTS away_sent_at timestamp`,
-  `CREATE INDEX IF NOT EXISTS contacts_lead_idx ON contacts (user_id, is_lead)`
+  `CREATE INDEX IF NOT EXISTS contacts_lead_idx ON contacts (user_id, is_lead)`,
+  // --- connections: multiple WhatsApp numbers + multiple Telegram bots per account ---
+  `CREATE TABLE IF NOT EXISTS connections (
+     id varchar(36) PRIMARY KEY,
+     user_id varchar(255) NOT NULL,
+     type varchar(20) NOT NULL,
+     label varchar(120),
+     phone varchar(40),
+     username varchar(120),
+     status varchar(20) NOT NULL DEFAULT 'stopped',
+     detail varchar(300),
+     token varchar(200),
+     last_activity timestamp,
+     created_at timestamp NOT NULL DEFAULT now(),
+     updated_at timestamp NOT NULL DEFAULT now()
+   )`,
+  `CREATE INDEX IF NOT EXISTS connections_user_idx ON connections (user_id)`,
+  `CREATE TABLE IF NOT EXISTS wa_auth (
+     connection_id varchar(36) NOT NULL,
+     key varchar(200) NOT NULL,
+     value text NOT NULL,
+     PRIMARY KEY (connection_id, key)
+   )`
 ];
 async function ensureSchema() {
   for (const statement of STATEMENTS) {
@@ -189134,11 +189156,392 @@ async function initAllBotsFromDB() {
   }
 }
 
+// src/lib/connections.ts
+// ===== إدارة الاتصالات: أكتر من رقم واتساب (QR أو كود تحقق) + أكتر من بوت تليجرام =====
+var waConns = /* @__PURE__ */ new Map();
+var tgConns = /* @__PURE__ */ new Map();
+var CONN_MAX_RETRIES = 5;
+
+async function connQuery(sqlText, params) {
+  return pool.query(sqlText, params || []);
+}
+
+async function touchConnection(connId, patch) {
+  const keys = Object.keys(patch || {});
+  const sets = keys.map((k, i) => `${k} = $${i + 1}`);
+  const vals = keys.map((k) => patch[k]);
+  sets.push("updated_at = now()");
+  vals.push(connId);
+  try {
+    await connQuery(`UPDATE connections SET ${sets.join(", ")} WHERE id = $${vals.length}`, vals);
+  } catch (err) {
+    console.error("[connections] update failed", err);
+  }
+}
+
+async function listConnections(userId) {
+  try {
+    const r = await connQuery(
+      `SELECT id, type, label, phone, username, status, detail, last_activity, created_at FROM connections WHERE user_id = $1 ORDER BY created_at ASC`,
+      [userId]
+    );
+    return r.rows;
+  } catch (err) {
+    console.error("[connections] list failed", err);
+    return [];
+  }
+}
+
+async function getConnection(userId, connId) {
+  const r = await connQuery(`SELECT * FROM connections WHERE id = $1 AND user_id = $2`, [connId, userId]);
+  return r.rows[0] ?? null;
+}
+
+async function createConnection(userId, type, fields) {
+  const id = crypto6.randomUUID();
+  await connQuery(
+    `INSERT INTO connections (id, user_id, type, label, phone, username, status, detail, token)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+    [
+      id,
+      userId,
+      type,
+      fields.label ?? null,
+      fields.phone ?? null,
+      fields.username ?? null,
+      fields.status ?? "connecting",
+      fields.detail ?? null,
+      fields.token ?? null
+    ]
+  );
+  return id;
+}
+
+async function deleteConnection(userId, connId) {
+  await connQuery(`DELETE FROM wa_auth WHERE connection_id = $1`, [connId]);
+  await connQuery(`DELETE FROM connections WHERE id = $1 AND user_id = $2`, [connId, userId]);
+}
+
+// ---------- Baileys auth state kept in Postgres (survives restarts/redeploys) ----------
+async function useDbAuthState(connId) {
+  const readData = async (key) => {
+    try {
+      const r = await connQuery(`SELECT value FROM wa_auth WHERE connection_id = $1 AND key = $2`, [connId, key]);
+      if (!r.rows[0]) return null;
+      return JSON.parse(r.rows[0].value, BufferJSON.reviver);
+    } catch {
+      return null;
+    }
+  };
+  const writeData = async (data, key) => {
+    await connQuery(
+      `INSERT INTO wa_auth (connection_id, key, value) VALUES ($1,$2,$3)
+       ON CONFLICT (connection_id, key) DO UPDATE SET value = EXCLUDED.value`,
+      [connId, key, JSON.stringify(data, BufferJSON.replacer)]
+    );
+  };
+  const removeData = async (key) => {
+    await connQuery(`DELETE FROM wa_auth WHERE connection_id = $1 AND key = $2`, [connId, key]);
+  };
+  const creds = (await readData("creds")) || initAuthCreds();
+  return {
+    state: {
+      creds,
+      keys: {
+        get: async (type, ids) => {
+          const data = {};
+          await Promise.all(ids.map(async (id) => {
+            let value = await readData(`${type}-${id}`);
+            if (type === "app-state-sync-key" && value) {
+              value = proto.Message.AppStateSyncKeyData.fromObject(value);
+            }
+            data[id] = value;
+          }));
+          return data;
+        },
+        set: async (data) => {
+          const tasks = [];
+          for (const category in data) {
+            for (const id in data[category]) {
+              const value = data[category][id];
+              const key = `${category}-${id}`;
+              tasks.push(value ? writeData(value, key) : removeData(key));
+            }
+          }
+          await Promise.all(tasks);
+        }
+      }
+    },
+    saveCreds: async () => writeData(creds, "creds")
+  };
+}
+
+// ---------- WhatsApp ----------
+async function stopWhatsApp(connId, dropAuth) {
+  const entry = waConns.get(connId);
+  if (entry) {
+    entry.running = false;
+    if (entry.timer) {
+      clearTimeout(entry.timer);
+      entry.timer = null;
+    }
+    if (entry.sock) {
+      try {
+        await entry.sock.logout();
+      } catch {
+        try {
+          entry.sock.end?.(void 0);
+        } catch {
+        }
+      }
+      entry.sock = null;
+    }
+    waConns.delete(connId);
+  }
+  if (dropAuth) {
+    try {
+      await connQuery(`DELETE FROM wa_auth WHERE connection_id = $1`, [connId]);
+    } catch {
+    }
+  }
+}
+
+async function startWhatsApp(connId, userId, opts = {}) {
+  const previous = waConns.get(connId);
+  if (previous?.timer) clearTimeout(previous.timer);
+  const entry = {
+    sock: null,
+    qr: null,
+    pairingCode: null,
+    status: "connecting",
+    detail: null,
+    retries: opts.resume ? (previous?.retries ?? 0) : 0,
+    timer: null,
+    running: true,
+    userId
+  };
+  waConns.set(connId, entry);
+  await touchConnection(connId, { status: "connecting", detail: null });
+  try {
+    const { version } = await fetchLatestBaileysVersion();
+    const { state, saveCreds } = await useDbAuthState(connId);
+    const sock = lib_default({
+      version,
+      auth: state,
+      printQRInTerminal: false,
+      browser: ["WaBot Pro", "Chrome", "3.0.0"]
+    });
+    entry.sock = sock;
+    sock.ev.on("creds.update", saveCreds);
+    sock.ev.on("connection.update", async (update) => {
+      const { connection, lastDisconnect, qr } = update;
+      if (qr && entry.running) {
+        entry.qr = qr;
+        entry.status = "qr";
+        entry.detail = null;
+        await touchConnection(connId, { status: "qr", detail: null });
+      }
+      if (connection === "open") {
+        entry.qr = null;
+        entry.pairingCode = null;
+        entry.status = "connected";
+        entry.retries = 0;
+        const me = sock?.user;
+        const phone = me?.id?.split(":")[0] ?? null;
+        await touchConnection(connId, {
+          status: "connected",
+          phone,
+          detail: me?.name ? String(me.name).slice(0, 200) : null,
+          last_activity: /* @__PURE__ */ new Date()
+        });
+      }
+      if (connection === "close") {
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const loggedOut = statusCode === DisconnectReason.loggedOut;
+        entry.sock = null;
+        entry.qr = null;
+        if (!entry.running) return;
+        if (loggedOut) {
+          entry.running = false;
+          try {
+            await connQuery(`DELETE FROM wa_auth WHERE connection_id = $1`, [connId]);
+          } catch {
+          }
+          await touchConnection(connId, { status: "stopped", detail: "اتشال من الموبايل" });
+          return;
+        }
+        if (entry.retries < CONN_MAX_RETRIES) {
+          entry.retries += 1;
+          entry.status = "connecting";
+          await touchConnection(connId, { status: "connecting", detail: `إعادة محاولة ${entry.retries}` });
+          entry.timer = setTimeout(() => {
+            if (entry.running) startWhatsApp(connId, userId, { resume: true }).catch(() => {
+            });
+          }, Math.min(3e3 * entry.retries, 3e4));
+        } else {
+          entry.running = false;
+          await touchConnection(connId, { status: "stopped", detail: "فشل الاتصال — جرّب reconnect" });
+        }
+      }
+    });
+    sock.ev.on("messages.upsert", async ({ messages }) => {
+      for (const msg of messages) {
+        try {
+          if (msg.key.fromMe || !msg.message) continue;
+          const from = msg.key.remoteJid ?? "";
+          if (!from.includes("@s.whatsapp.net")) continue;
+          const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+          if (!content) continue;
+          await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() });
+          await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
+        } catch (err) {
+          console.error("[connections] inbound failed", err);
+        }
+      }
+    });
+    if (opts.method === "pairing" && opts.phone) {
+      const digits = String(opts.phone).replace(/\D/g, "");
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      try {
+        const code = await sock.requestPairingCode(digits);
+        entry.pairingCode = code;
+        entry.status = "pairing";
+        await touchConnection(connId, { status: "pairing", phone: digits, detail: "كود التحقق جاهز" });
+      } catch (err) {
+        entry.detail = String(err?.message ?? err).slice(0, 200);
+        await touchConnection(connId, { status: "error", detail: entry.detail });
+      }
+    }
+    return { status: entry.status };
+  } catch (err) {
+    const message = String(err?.message ?? err).slice(0, 200);
+    entry.status = "error";
+    entry.detail = message;
+    await touchConnection(connId, { status: "error", detail: message });
+    return { status: "error", detail: message };
+  }
+}
+
+function getWhatsAppState(connId) {
+  const entry = waConns.get(connId);
+  if (!entry) return null;
+  return {
+    status: entry.status,
+    qr: entry.qr,
+    pairingCode: entry.pairingCode,
+    detail: entry.detail
+  };
+}
+
+// ---------- Telegram ----------
+async function tgApi(token, method, params) {
+  const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(params || {})
+  });
+  const data = await res.json().catch(() => null);
+  if (!data?.ok) {
+    throw new Error(data?.description || `HTTP ${res.status}`);
+  }
+  return data.result;
+}
+
+async function stopTelegram(connId) {
+  const entry = tgConns.get(connId);
+  if (entry) {
+    entry.running = false;
+    tgConns.delete(connId);
+  }
+}
+
+async function startTelegram(connId, userId, token) {
+  await stopTelegram(connId);
+  const me = await tgApi(token, "getMe");
+  const username = me?.username ? String(me.username) : String(me?.id ?? "");
+  await touchConnection(connId, {
+    status: "connected",
+    username,
+    detail: me?.first_name ? String(me.first_name).slice(0, 200) : null,
+    last_activity: /* @__PURE__ */ new Date()
+  });
+  const entry = { running: true, offset: 0, token, userId };
+  tgConns.set(connId, entry);
+  (async function pollLoop() {
+    while (entry.running) {
+      try {
+        const updates = await tgApi(token, "getUpdates", { offset: entry.offset, timeout: 25, allowed_updates: ["message"] });
+        for (const update of updates || []) {
+          entry.offset = update.update_id + 1;
+          const msg = update.message;
+          if (!msg || !msg.text) continue;
+          await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() });
+          try {
+            const decision = await decideBotReply(userId, { text: msg.text, phoneNumber: `tg:${connId}:${msg.chat?.id ?? "x"}` });
+            if (decision.reply) {
+              await tgApi(token, "sendMessage", { chat_id: msg.chat.id, text: decision.reply });
+            }
+          } catch (err) {
+            console.error("[connections] telegram reply failed", err);
+          }
+        }
+      } catch (err) {
+        if (!entry.running) break;
+        await new Promise((resolve) => setTimeout(resolve, 3e3));
+      }
+    }
+  })().catch(() => {
+  });
+  return { username };
+}
+
+// ---------- boot: bring every saved connection back up ----------
+async function initConnections() {
+  try {
+    const r = await connQuery(`SELECT * FROM connections`);
+    for (const row of r.rows) {
+      try {
+        if (row.type === "whatsapp") {
+          const auth = await connQuery(`SELECT 1 FROM wa_auth WHERE connection_id = $1 AND key = 'creds' LIMIT 1`, [row.id]);
+          if (auth.rows[0]) {
+            startWhatsApp(row.id, row.user_id, { resume: true }).catch(() => {
+            });
+          }
+        } else if (row.type === "telegram" && row.token) {
+          startTelegram(row.id, row.user_id, row.token).catch(async (err) => {
+            await touchConnection(row.id, { status: "stopped", detail: String(err?.message ?? err).slice(0, 200) });
+          });
+        }
+      } catch (err) {
+        console.error("[connections] restore failed", err);
+      }
+    }
+  } catch (err) {
+    console.error("[connections] init skipped", err);
+  }
+}
+
 // src/routes/bot.ts
 var router3 = (0, import_express3.Router)();
 router3.get("/status", async (req, res) => {
   const userId = req.accountId;
   const status = getBotStatus(userId);
+  if (status.state === "connected") {
+    res.json(status);
+    return;
+  }
+  try {
+    const rows = await connQuery(
+      `SELECT phone, status, detail FROM connections WHERE user_id = $1 AND type = 'whatsapp' ORDER BY (status = 'connected') DESC, created_at ASC LIMIT 1`,
+      [userId]
+    );
+    const row = rows.rows[0];
+    if (row && row.status === "connected") {
+      res.json({ connected: true, phoneNumber: row.phone, name: row.detail, state: "connected", qr: null });
+      return;
+    }
+  } catch {
+  }
   res.json(status);
 });
 router3.post("/connect", async (req, res) => {
@@ -190812,11 +191215,133 @@ router21.get("/messages", async (req, res) => {
 });
 var publicApi_default = router21;
 
+// src/routes/connections.ts
+var import_express_c = __toESM(require_express2(), 1);
+var routerC = (0, import_express_c.Router)();
+
+function connShape(row) {
+  return {
+    id: row.id,
+    type: row.type,
+    label: row.label,
+    phone: row.phone,
+    username: row.username,
+    status: row.status,
+    detail: row.detail,
+    lastActivity: row.last_activity ?? null,
+    createdAt: row.created_at ?? null
+  };
+}
+
+routerC.get("/", async (req, res) => {
+  const userId = req.accountId;
+  const rows = await listConnections(userId);
+  res.json({ connections: rows.map(connShape) });
+});
+
+routerC.post("/whatsapp", async (req, res) => {
+  const userId = req.accountId;
+  const method = String(req.body?.method ?? "qr") === "pairing" ? "pairing" : "qr";
+  const phone = String(req.body?.phone ?? "").replace(/\D/g, "");
+  const label = String(req.body?.label ?? "").trim().slice(0, 120);
+  if (method === "pairing" && phone.length < 8) {
+    res.status(400).json({ error: "اكتب الرقم بالكود الدولي من غير + (مثال 201012345678)" });
+    return;
+  }
+  const id = await createConnection(userId, "whatsapp", {
+    label: label || null,
+    phone: phone || null,
+    status: "connecting"
+  });
+  startWhatsApp(id, userId, { method, phone }).catch((err) => {
+    console.error("[connections] start failed", err);
+  });
+  res.json({ id, status: "connecting", method });
+});
+
+routerC.get("/:id/state", async (req, res) => {
+  const userId = req.accountId;
+  const row = await getConnection(userId, req.params["id"]);
+  if (!row) {
+    res.status(404).json({ error: "الاتصال مش موجود" });
+    return;
+  }
+  const live = row.type === "whatsapp" ? getWhatsAppState(row.id) : null;
+  res.json({
+    ...connShape(row),
+    status: live?.status ?? row.status,
+    qr: live?.qr ?? null,
+    pairingCode: live?.pairingCode ?? null,
+    detail: live?.detail ?? row.detail
+  });
+});
+
+routerC.post("/:id/reconnect", async (req, res) => {
+  const userId = req.accountId;
+  const row = await getConnection(userId, req.params["id"]);
+  if (!row) {
+    res.status(404).json({ error: "الاتصال مش موجود" });
+    return;
+  }
+  if (row.type === "whatsapp") {
+    startWhatsApp(row.id, userId, { resume: false }).catch(() => {
+    });
+    res.json({ status: "connecting" });
+    return;
+  }
+  try {
+    const me = await startTelegram(row.id, userId, row.token);
+    res.json({ status: "connected", username: me.username });
+  } catch (err) {
+    const message = String(err?.message ?? err).slice(0, 200);
+    await touchConnection(row.id, { status: "error", detail: message });
+    res.status(400).json({ error: message });
+  }
+});
+
+routerC.delete("/:id", async (req, res) => {
+  const userId = req.accountId;
+  const row = await getConnection(userId, req.params["id"]);
+  if (!row) {
+    res.status(404).json({ error: "الاتصال مش موجود" });
+    return;
+  }
+  if (row.type === "whatsapp") {
+    await stopWhatsApp(row.id, true);
+  } else {
+    await stopTelegram(row.id);
+  }
+  await deleteConnection(userId, row.id);
+  res.json({ success: true });
+});
+
+routerC.post("/telegram", async (req, res) => {
+  const userId = req.accountId;
+  const token = String(req.body?.token ?? "").trim();
+  const label = String(req.body?.label ?? "").trim().slice(0, 120);
+  if (!/^\d{6,}:[A-Za-z0-9_-]{20,}$/.test(token)) {
+    res.status(400).json({ error: "التوكن مش شكله صح — خده من BotFather" });
+    return;
+  }
+  const id = await createConnection(userId, "telegram", { label: label || null, token, status: "connecting" });
+  try {
+    const me = await startTelegram(id, userId, token);
+    res.json({ id, status: "connected", username: me.username });
+  } catch (err) {
+    const message = String(err?.message ?? err).slice(0, 200);
+    await touchConnection(id, { status: "error", detail: message });
+    res.status(400).json({ error: message, id });
+  }
+});
+
+var connections_default = routerC;
+
 // src/routes/index.ts
 function registerRoutes(app2) {
   app2.use("/api/healthz", health_default);
   app2.use("/api", auth_default);
   app2.use("/api/bot", requireAuth, bot_default);
+  app2.use("/api/connections", requireAuth, connections_default);
   app2.use("/api/messages", requireAuth, messages_default);
   app2.use("/api/commands", requireAuth, commands_default);
   app2.use("/api/contacts", requireAuth, contacts_default);
@@ -190896,6 +191421,9 @@ app.use(import_express22.default.static(here, { maxAge: "1h" }));
 app.get("/bot-settings", (_req, res) => {
   res.sendFile(path2.join(here, "bot-settings.html"));
 });
+app.get("/connections", (_req, res) => {
+  res.sendFile(path2.join(here, "connections.html"));
+});
 app.get(/.*/, (_req, res) => {
   res.sendFile(path2.join(here, "index.html"));
 });
@@ -190914,6 +191442,7 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 ensureSchema().catch((err) => logger.error({ err }, "schema bootstrap failed")).finally(() => {
+  initConnections().catch((err) => logger.error({ err }, "connections bootstrap failed"));
   app_default.listen(port, (err) => {
     if (err) {
       logger.error({ err }, "Error listening on port");

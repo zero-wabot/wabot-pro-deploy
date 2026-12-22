@@ -192004,44 +192004,70 @@ function voicePrepareTranscript(text) {
 }
 
 function voiceLocalMatch(transcript, products) {
-  var norm = " " + voiceNormalize(transcript) + " ";
-  var tokens = norm.trim().split(" ").filter(Boolean);
+  var tokens = voiceNormalize(transcript).split(" ").filter(Boolean).map(voiceBareToken);
   var used = tokens.map(function () { return false; });
-  var items = [];
-  var ordered = products.slice().sort(function (a, b) {
-    return String(b.name).length - String(a.name).length;
-  });
-  for (var p = 0; p < ordered.length; p++) {
-    var product = ordered[p];
+  var candidates = [];
+  for (var p = 0; p < products.length; p++) {
+    var product = products[p];
     var terms = [product.name].concat(String(product.aliases || "").split(/[,،\n]/));
-    var bestIndex = -1;
-    var bestLen = 0;
     for (var t = 0; t < terms.length; t++) {
       var term = voiceNormalize(terms[t]);
       if (!term) continue;
       var termTokens = term.split(" ");
       for (var i = 0; i + termTokens.length <= tokens.length; i++) {
-        if (used[i]) continue;
         var hit = true;
         for (var j = 0; j < termTokens.length; j++) {
-          if (voiceBareToken(tokens[i + j]) !== termTokens[j]) { hit = false; break; }
+          if (tokens[i + j] !== termTokens[j]) { hit = false; break; }
         }
-        if (hit) { bestIndex = i; bestLen = termTokens.length; break; }
+        if (hit) candidates.push({ product: product, start: i, len: termTokens.length });
       }
-      if (bestIndex >= 0) break;
     }
-    if (bestIndex < 0) continue;
-    var qty = 1;
-    for (var back = 1; back <= 3 && bestIndex - back >= 0; back++) {
-      var candidate = tokens[bestIndex - back];
-      var parsed = voiceParseNumber(candidate);
-      if (parsed != null) { qty = parsed; used[bestIndex - back] = true; break; }
+  }
+  candidates.sort(function (a, b) {
+    if (b.len !== a.len) return b.len - a.len;
+    return a.start - b.start;
+  });
+  var spans = [];
+  for (var c = 0; c < candidates.length; c++) {
+    var cand = candidates[c];
+    var clash = false;
+    for (var k = 0; k < cand.len; k++) if (used[cand.start + k]) { clash = true; break; }
+    if (clash) continue;
+    for (var m = 0; m < cand.len; m++) used[cand.start + m] = true;
+    spans.push({ product: cand.product, start: cand.start, len: cand.len, qty: 1 });
+  }
+  spans.sort(function (a, b) { return a.start - b.start; });
+  for (var sp = 0; sp < spans.length; sp++) {
+    var prevIndex = spans[sp].start - 1;
+    if (prevIndex < 0) continue;
+    var insideOther = false;
+    for (var o = 0; o < spans.length; o++) {
+      if (prevIndex >= spans[o].start && prevIndex < spans[o].start + spans[o].len) { insideOther = true; break; }
     }
-    for (var k = 0; k < bestLen; k++) used[bestIndex + k] = true;
+    if (insideOther) continue;
+    var parsedQty = voiceParseNumber(tokens[prevIndex]);
+    if (parsedQty != null && parsedQty > 0) {
+      spans[sp].qty = parsedQty;
+      used[prevIndex] = true;
+    }
+  }
+  var items = [];
+  for (var q = 0; q < spans.length; q++) {
+    var item = spans[q];
     var existing = null;
-    for (var e = 0; e < items.length; e++) if (items[e].id === product.id) existing = items[e];
-    if (existing) existing.qty += qty;
-    else items.push({ id: product.id, name: product.name, qty: qty, unitPrice: product.price, lineTotal: Math.round(product.price * qty * 100) / 100 });
+    for (var e = 0; e < items.length; e++) if (items[e].id === item.product.id) existing = items[e];
+    if (existing) {
+      existing.qty = Math.round((existing.qty + item.qty) * 100) / 100;
+      existing.lineTotal = Math.round(item.product.price * existing.qty * 100) / 100;
+    } else {
+      items.push({
+        id: item.product.id,
+        name: item.product.name,
+        qty: item.qty,
+        unitPrice: item.product.price,
+        lineTotal: Math.round(item.product.price * item.qty * 100) / 100
+      });
+    }
   }
   var leftovers = [];
   for (var x = 0; x < tokens.length; x++) {
@@ -192053,7 +192079,7 @@ function voiceLocalMatch(transcript, products) {
     if (leftovers.indexOf(tok) < 0) leftovers.push(tok);
   }
   var total = 0;
-  for (var s = 0; s < items.length; s++) total += items[s].lineTotal;
+  for (var z = 0; z < items.length; z++) total += items[z].lineTotal;
   return { items: items, unknown: leftovers.slice(0, 6), total: Math.round(total * 100) / 100 };
 }
 
@@ -192421,8 +192447,7 @@ async function voiceProcess(userId, opts) {
   var order;
   if (parsed.ok) {
     var aiOrder = { items: parsed.items, unknown: parsed.unknown, total: parsed.total };
-    var localBetter = localOrder.items.length > aiOrder.items.length ||
-      (localOrder.items.length === aiOrder.items.length && localOrder.unknown.length < aiOrder.unknown.length);
+    var localBetter = localOrder.items.length >= aiOrder.items.length;
     order = localBetter ? localOrder : aiOrder;
   } else {
     order = localOrder;

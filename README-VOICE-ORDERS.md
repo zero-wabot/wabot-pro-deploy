@@ -65,18 +65,21 @@ POST   /api/voice-orders/test          raw audio (audio/ogg, audio/mpeg…) or {
 
 ---
 
-## ٩٠ ثانية ديمو · 90-second demo script
+## ديمو ٢:٣٠ دقيقة · 2.5-minute demo script
 
-Setup before recording: open https://wabot-pro.onrender.com/voice-orders on a phone-width window, logged in, with the six sample products already seeded, and the shop name set in البوت الذكي.
+Cosmo Hacks asks for a **2–3 minute** demo video (the earlier 90-second cut was too short for their rules). Target 2:30. State the division at the start ("High School" or "College/University") — the rules make a video without it ineligible.
 
-| Time | What you say | What is on screen |
+| Time | Voice-over (Arabic) | What is on screen |
 |---|---|---|
-| 0:00–0:10 | «أي محل صغير في مصر بياخد طلباته فويس نوت على واتساب. حد لازم يسمع، يحسب، ويرد. ده بياخد وقت وبيتغلط.» | The `/voice-orders` page, products list visible. |
-| 0:10–0:20 | «صوت دكان بياخد الفويس، يفهمه، ويطلّع منه طلب بأسعار المحل نفسه.» | Scroll to «جرّب فويس نوت من هنا». |
-| 0:20–0:35 | «العميل بعت الفويس ده:» — play the voice note on screen (phone speaker) | Upload the audio file, or hold the phone showing the WhatsApp voice note. |
-| 0:35–0:50 | «اتفهم في ثانية، وطابق القايمة، ورد بالإجمالي.» | Press «جرّب الطلب» → النص اللي اتسمع appears, then the reply with 2 × كشري كبير = 90, 3 × بيبسي = 45, 1 × عصير مانجو = 25, الإجمالي: 160 ج.م. |
-| 0:50–1:05 | «والحاجة اللي مش في القايمة؟ مبيخترعش سعر — بيقول هتأكد من صاحب المحل.» | Point at «تورته شوكولاته: مش في القايمة، هتأكد من صاحب المحل.» |
-| 1:05–1:20 | «وصاحب المحل بيوصله الطلب على طول، ويقدر يظبط القايمة والأسعار والرد من نفس اللوحة.» | Scroll to «آخر الطلبات» (the order with its transcript), then back to the products table and the on/off switch. |
-| 1:20–1:30 | «صوت دكان: الفويس بقى أوردر، بالسعر الصح، من غير ما حد يسمع حاجة.» | Hold on the order reply. |
+| 0:00–0:12 | «أي محل صغير في مصر بياخد طلباته فويس نوت على واتساب: العميل بيتكلم، وحد لازم يسمع ويحسب ويرد.» | Title card: صوت دكان — طلبات واتساب بالفويس. |
+| 0:12–0:28 | «وده بياخد وقت، وبيتغلط. لو السعر غلط المحل بيخسر، ولو الرد اتأخر العميل بيروح لمحل تاني.» | The problem, over a plain WhatsApp-style chat mock or the dashboard. |
+| 0:28–0:42 | «صوت دكان بيعمل الشغل ده جوه WaBot Pro: بيسمع الفويس، يفهمه، ويطلّع منه أوردر بأسعار المحل نفسه.» | /voice-orders page, product list visible. |
+| 0:42–1:00 | «صاحب المحل بيكتب قايمته وأسعاره مرة واحدة من اللوحة، ويقدر يوقف الخدمة أو يظبطها في أي وقت.» | Scroll the products table, then the on/off switch and the unclear-audio setting. |
+| 1:00–1:15 | «العميل بعت الفويس ده:» (play the voice note) | Upload the voice note in «جرّب فويس نوت», press «جرّب الطلب». |
+| 1:15–1:40 | «اتفرّغ في ثانية، واتطابق على القايمة، والرد جه بالبنود والإجمالي.» | النص اللي اتسمع + the reply: 2 × كشري كبير = 90، 3 × بيبسي = 45، 1 × عصير مانجو = 25، الإجمالي 160 ج.م. |
+| 1:40–1:58 | «والحاجة اللي مش في القايمة؟ مبيخترعش سعر — بيقول هتأكد من صاحب المحل.» | Point at «تورته شوكولاته: مش في القايمة، هتأكد من صاحب المحل». |
+| 1:58–2:12 | «وكل طلب بيتسجل، وصاحب المحل بيوصله إشعار على طول.» | آخر الطلبات with the stored order and its transcript. |
+| 2:12–2:25 | «اللي شغال فعلاً: التفريغ، المطابقة، الرد بالإجمالي، التسجيل، والإشعار. اللي لسه محتاج رقم: واتساب متوصل على رقم مخصص للمحل.» | Back to the order reply. Say what is real and what is demo honestly. |
+| 2:25–2:30 | «صوت دكان: الفويس بقى أوردر، بالسعر الصح.» | Closing card with the live URL. |
 
-**Say these exact numbers if asked:** transcription ≈ 0.9–1.6 s per voice note; total reply time from upload to answer ≈ 3–6 s; order total is computed from the shop's own prices only.
+**Numbers to say if asked:** transcription 0.9–1.6 s per voice note on a good day; upload-to-answer about 3–6 s; totals come only from the shop's own prices. Record at 1280×720 or 1080p, Arabic voice-over, and keep the phone/app legible.

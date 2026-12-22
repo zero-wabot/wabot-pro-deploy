@@ -191833,6 +191833,12 @@ function voiceNormalize(input) {
   return s;
 }
 
+function voiceBareToken(token) {
+  var t = String(token || "");
+  if (t.length > 2 && t.charCodeAt(0) === 1608) return t.slice(1);
+  return t;
+}
+
 var VOICE_QTY_WORDS = {
   "واحد": 1, "واحده": 1, "واحدة": 1, "اتنين": 2, "اثنين": 2, "تنين": 2, "اتنتين": 2,
   "تلاته": 3, "ثلاثه": 3, "تلات": 3, "اربعه": 4, "اربع": 4, "خمسه": 5, "خمس": 5,
@@ -191851,6 +191857,7 @@ function voiceParseNumber(raw) {
   for (var i = 0; i < parts.length; i++) {
     var w = parts[i];
     var bare = w.indexOf("\u0627\u0644") === 0 ? w.slice(2) : w;
+    if (bare.length > 2 && bare.charCodeAt(0) === 1608) bare = bare.slice(1);
     if (VOICE_QTY_WORDS[w] != null) { total += VOICE_QTY_WORDS[w]; any = true; continue; }
     if (VOICE_QTY_WORDS[bare] != null) { total += VOICE_QTY_WORDS[bare]; any = true; continue; }
     if (/^\d+(\.\d+)?$/.test(w)) { total += Number(w); any = true; continue; }
@@ -191988,6 +191995,7 @@ function voicePrepareTranscript(text) {
     var clean = voiceNormalize(tok);
     if (!clean) return tok;
     var bare = clean.indexOf("\u0627\u0644") === 0 ? clean.slice(2) : clean;
+    if (bare.length > 2 && bare.charCodeAt(0) === 1608) bare = bare.slice(1);
     var qty = VOICE_QTY_WORDS[clean] != null ? VOICE_QTY_WORDS[clean] : (VOICE_QTY_WORDS[bare] != null ? VOICE_QTY_WORDS[bare] : null);
     if (qty == null) return tok;
     return String(qty);
@@ -192016,7 +192024,7 @@ function voiceLocalMatch(transcript, products) {
         if (used[i]) continue;
         var hit = true;
         for (var j = 0; j < termTokens.length; j++) {
-          if (tokens[i + j] !== termTokens[j]) { hit = false; break; }
+          if (voiceBareToken(tokens[i + j]) !== termTokens[j]) { hit = false; break; }
         }
         if (hit) { bestIndex = i; bestLen = termTokens.length; break; }
       }
@@ -192129,6 +192137,68 @@ async function voiceAiParse(settings, transcript, products) {
     clearTimeout(timer);
     return { ok: false, ms: Date.now() - started, error: err && err.message ? err.message : "ai failed" };
   }
+}
+
+function voiceCleanUnknowns(unknown, transcript, products, items) {
+  var matched = [];
+  for (var i = 0; i < items.length; i++) matched.push(voiceNormalize(items[i].name));
+  var catalogue = [];
+  for (var c = 0; c < products.length; c++) {
+    catalogue.push(voiceNormalize(products[c].name));
+    var aliases = String(products[c].aliases || "").split(/[,،\n]/);
+    for (var a = 0; a < aliases.length; a++) {
+      var norm = voiceNormalize(aliases[a]);
+      if (norm) catalogue.push(norm);
+    }
+  }
+  var kept = [];
+  for (var u = 0; u < unknown.length; u++) {
+    var text = String(unknown[u] || "").trim();
+    var norm2 = voiceBareToken(voiceNormalize(text));
+    if (!norm2 || norm2.length < 3) continue;
+    if (VOICE_QTY_WORDS[norm2] != null) continue;
+    if (VOICE_STOPWORDS.indexOf(norm2) >= 0) continue;
+    var drop = false;
+    for (var m = 0; m < matched.length; m++) {
+      if (matched[m] && (matched[m].indexOf(norm2) >= 0 || norm2.indexOf(matched[m]) >= 0)) { drop = true; break; }
+    }
+    if (!drop) {
+      for (var g = 0; g < catalogue.length; g++) {
+        if (catalogue[g] && catalogue[g].indexOf(norm2) >= 0) { drop = true; break; }
+      }
+    }
+    if (drop) continue;
+    kept.push({ text: text, norm: norm2 });
+  }
+  var tokens = voiceNormalize(transcript).split(" ").filter(Boolean).map(voiceBareToken);
+  var spans = [];
+  for (var k = 0; k < kept.length; k++) {
+    var parts = kept[k].norm.split(" ");
+    var start = -1;
+    for (var t = 0; t + parts.length <= tokens.length; t++) {
+      var ok = true;
+      for (var j = 0; j < parts.length; j++) {
+        if (tokens[t + j] !== parts[j]) { ok = false; break; }
+      }
+      if (ok) { start = t; break; }
+    }
+    spans.push({ start: start < 0 ? 9999 : start, end: start < 0 ? 9999 : start + parts.length - 1, text: kept[k].text, norm: kept[k].norm });
+  }
+  spans.sort(function (x, y) { return x.start - y.start; });
+  var merged = [];
+  for (var s2 = 0; s2 < spans.length; s2++) {
+    var cur = spans[s2];
+    var prev = merged[merged.length - 1];
+    if (prev && cur.start !== 9999 && prev.end !== 9999 && cur.start === prev.end + 1 && prev.norm !== cur.norm) {
+      prev.text = prev.text + " " + cur.text;
+      prev.norm = prev.norm + " " + cur.norm;
+      prev.end = cur.end;
+      continue;
+    }
+    if (prev && prev.norm === cur.norm) continue;
+    merged.push({ start: cur.start, end: cur.end, text: cur.text, norm: cur.norm });
+  }
+  return merged.map(function (m2) { return m2.text; }).slice(0, 6);
 }
 
 function voiceComposeReply(settings, order) {
@@ -192345,14 +192415,22 @@ async function voiceProcess(userId, opts) {
   }
 
   var workingText = voicePrepareTranscript(out.transcript);
+  var localOrder = voiceLocalMatch(workingText, products);
   var parsed = await voiceAiParse(settings, workingText, products);
   out.parseMs = parsed.ms || 0;
   var order;
   if (parsed.ok) {
-    order = { items: parsed.items, unknown: parsed.unknown, total: parsed.total };
+    var aiOrder = { items: parsed.items, unknown: parsed.unknown, total: parsed.total };
+    var localBetter = localOrder.items.length > aiOrder.items.length ||
+      (localOrder.items.length === aiOrder.items.length && localOrder.unknown.length < aiOrder.unknown.length);
+    order = localBetter ? localOrder : aiOrder;
   } else {
-    order = voiceLocalMatch(workingText, products);
+    order = localOrder;
   }
+  order.unknown = voiceCleanUnknowns(order.unknown, workingText, products, order.items);
+  var recomputed = 0;
+  for (var oi = 0; oi < order.items.length; oi++) recomputed += order.items[oi].lineTotal;
+  order.total = Math.round(recomputed * 100) / 100;
   out.items = order.items;
   out.unknown = order.unknown;
   out.total = order.total;

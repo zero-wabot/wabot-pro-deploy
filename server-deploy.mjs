@@ -191850,7 +191850,9 @@ function voiceParseNumber(raw) {
   var any = false;
   for (var i = 0; i < parts.length; i++) {
     var w = parts[i];
+    var bare = w.indexOf("\u0627\u0644") === 0 ? w.slice(2) : w;
     if (VOICE_QTY_WORDS[w] != null) { total += VOICE_QTY_WORDS[w]; any = true; continue; }
+    if (VOICE_QTY_WORDS[bare] != null) { total += VOICE_QTY_WORDS[bare]; any = true; continue; }
     if (/^\d+(\.\d+)?$/.test(w)) { total += Number(w); any = true; continue; }
     return null;
   }
@@ -191979,6 +191981,20 @@ async function voiceTranscribe(settings, audioBuffer, mimetype) {
 
 var VOICE_STOPWORDS = ["عايز", "عاوز", "محتاج", "ممكن", "لو", "سمحت", "من", "في", "علي", "على", "مع", "و", "يا", "استاذ", "مهندس", "فندم", "باشا", "لو", "كام", "بكام", "سعر", "بس", "كمان", "زياده", "اضافه", "طلب", "اوردر", "اورد", "دلوقتي", "النهارده", "بعد", "قبل", "شكرا", "الله", "خير", "هو", "هي", "انا", "احنا", "ال", "ده", "دي", "ايه", "اكون", "تبعتلي", "تبعت", "هات", "خد", "يجي", "تعالي"];
 
+function voicePrepareTranscript(text) {
+  var tokens = String(text || "").split(/(\s+)/);
+  var out = tokens.map(function (tok) {
+    if (!tok || /^\s+$/.test(tok)) return tok;
+    var clean = voiceNormalize(tok);
+    if (!clean) return tok;
+    var bare = clean.indexOf("\u0627\u0644") === 0 ? clean.slice(2) : clean;
+    var qty = VOICE_QTY_WORDS[clean] != null ? VOICE_QTY_WORDS[clean] : (VOICE_QTY_WORDS[bare] != null ? VOICE_QTY_WORDS[bare] : null);
+    if (qty == null) return tok;
+    return String(qty);
+  });
+  return out.join("");
+}
+
 function voiceLocalMatch(transcript, products) {
   var norm = " " + voiceNormalize(transcript) + " ";
   var tokens = norm.trim().split(" ").filter(Boolean);
@@ -192049,6 +192065,7 @@ async function voiceAiParse(settings, transcript, products) {
     "1. استخدم بس المنتجات اللي في القايمة. متخترعش منتج ولا سعر.",
     "2. لو العميل طلب حاجة مش في القايمة، حطها في unknown زي ما قالها.",
     "3. الكمية: لو مفيش رقم، خليها 1.",
+    "3b. الكميات بالحروف (اتنين، التنين، تلاتة) دي كمية مش منتج، ومتحطهاش في unknown.",
     "4. رد بـ JSON بس، من غير أي كلام تاني، بالشكل ده:",
     '{"items":[{"id":1,"qty":2}],"unknown":["حاجة مش في القايمة"],"confidence":"high"}'
   ].join("\n");
@@ -192327,13 +192344,14 @@ async function voiceProcess(userId, opts) {
     return out;
   }
 
-  var parsed = await voiceAiParse(settings, out.transcript, products);
+  var workingText = voicePrepareTranscript(out.transcript);
+  var parsed = await voiceAiParse(settings, workingText, products);
   out.parseMs = parsed.ms || 0;
   var order;
   if (parsed.ok) {
     order = { items: parsed.items, unknown: parsed.unknown, total: parsed.total };
   } else {
-    order = voiceLocalMatch(out.transcript, products);
+    order = voiceLocalMatch(workingText, products);
   }
   out.items = order.items;
   out.unknown = order.unknown;

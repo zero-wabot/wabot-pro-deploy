@@ -189083,7 +189083,13 @@ async function startBotConnection(userId, isManual = false) {
         const from = msg.key.remoteJid ?? "";
         if (!from.includes("@s.whatsapp.net")) continue;
         const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
-        if (!content) continue;
+        if (!content) {
+          const voiceAudio = msg.message.audioMessage || msg.message.pttMessage || null;
+          if (voiceAudio) {
+            voiceHandleWhatsApp(userId, sock, from, msg.pushName ?? null, msg).catch((err) => console.error("[voice] handler failed", err));
+          }
+          continue;
+        }
         await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
       }
     });
@@ -189398,7 +189404,13 @@ async function startWhatsApp(connId, userId, opts = {}) {
           const from = msg.key.remoteJid ?? "";
           if (!from.includes("@s.whatsapp.net")) continue;
           const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
-          if (!content) continue;
+          if (!content) {
+            const voiceAudio = msg.message.audioMessage || msg.message.pttMessage || null;
+            if (voiceAudio) {
+              voiceHandleWhatsApp(userId, sock, from, msg.pushName ?? null, msg).catch((err) => console.error("[voice] handler failed", err));
+            }
+            continue;
+          }
           await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() });
           await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
         } catch (err) {
@@ -191425,6 +191437,7 @@ app.use((req, res, next) => {
 });
 app.use(authMiddleware);
 registerRoutes(app);
+app.use("/api/voice-orders", voiceApiHandler);
 var here = path2.dirname(fileURLToPath(import.meta.url));
 app.use("/assets", import_express22.default.static(here, { maxAge: "1h" }));
 app.use(import_express22.default.static(here, { maxAge: "1h" }));
@@ -191433,6 +191446,9 @@ app.get("/bot-settings", (_req, res) => {
 });
 app.get("/connections", (_req, res) => {
   res.sendFile(path2.join(here, "connections.html"));
+});
+app.get("/voice-orders", (_req, res) => {
+  res.sendFile(path2.join(here, "voice-orders.html"));
 });
 app.get(/.*/, (_req, res) => {
   res.sendFile(path2.join(here, "index.html"));
@@ -191793,3 +191809,869 @@ long/index.js:
    *)
 */
 //# sourceMappingURL=index.mjs.map
+
+// ===== voice-orders module (appended) =====
+// =====================================================================
+// صوت دكان · Voice ordering for WaBot Pro
+// A customer sends an Egyptian-Arabic voice note; it is transcribed,
+// matched against the shop's own product list, answered with the order
+// and total, and the owner is notified. Everything below is additive:
+// it registers new tables, new API routes and one extra inbound-message
+// path. Nothing that already existed is modified.
+// =====================================================================
+
+var VOICE_DEFAULT_STT = "https://wabot-stt.zero-wabot.workers.dev/";
+var VOICE_TAG = "[voice]";
+
+function voiceNormalize(input) {
+  var s = String(input == null ? "" : input);
+  s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");          // diacritics + tatweel
+  s = s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه");
+  s = s.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+  s = s.replace(/[^\p{L}\p{N} ]+/gu, " ");
+  s = s.replace(/\s+/g, " ").trim().toLowerCase();
+  return s;
+}
+
+var VOICE_QTY_WORDS = {
+  "واحد": 1, "واحده": 1, "واحدة": 1, "اتنين": 2, "اثنين": 2, "تنين": 2, "اتنتين": 2,
+  "تلاته": 3, "ثلاثه": 3, "تلات": 3, "اربعه": 4, "اربع": 4, "خمسه": 5, "خمس": 5,
+  "سته": 6, "ست": 6, "سبعه": 7, "سبع": 7, "تمانيه": 8, "تمنيه": 8, "تمن": 8,
+  "تسعه": 9, "تسع": 9, "عشره": 10, "عشر": 10, "نص": 0.5, "ربع": 0.25,
+  "دستة": 12, "دسته": 12, "دستتين": 24
+};
+
+function voiceParseNumber(raw) {
+  var t = voiceNormalize(raw);
+  if (!t) return null;
+  if (/^\d+(\.\d+)?$/.test(t)) return Number(t);
+  var total = 0;
+  var parts = t.split(" و").map(function (p) { return p.trim(); }).filter(Boolean);
+  var any = false;
+  for (var i = 0; i < parts.length; i++) {
+    var w = parts[i];
+    if (VOICE_QTY_WORDS[w] != null) { total += VOICE_QTY_WORDS[w]; any = true; continue; }
+    if (/^\d+(\.\d+)?$/.test(w)) { total += Number(w); any = true; continue; }
+    return null;
+  }
+  return any ? total : null;
+}
+
+function voiceMoney(n) {
+  var v = Number(n || 0);
+  if (!isFinite(v)) v = 0;
+  var rounded = Math.round(v * 100) / 100;
+  return (rounded % 1 === 0 ? String(Math.round(rounded)) : rounded.toFixed(2)) + " ج.م";
+}
+
+async function voiceEnsureSchema() {
+  var statements = [
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_orders_enabled boolean NOT NULL DEFAULT true",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_unclear_mode varchar(20) NOT NULL DEFAULT 'ask_again'",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_unclear_message text",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_notify_owner boolean NOT NULL DEFAULT true",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_owner_whatsapp boolean NOT NULL DEFAULT false",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_stt_endpoint varchar(300)",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_max_seconds integer NOT NULL DEFAULT 120",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS currency varchar(10) NOT NULL DEFAULT 'ج.م'",
+    "CREATE TABLE IF NOT EXISTS shop_products (id serial PRIMARY KEY, user_id varchar(255) NOT NULL, name text NOT NULL, aliases text, price numeric(10,2) NOT NULL DEFAULT 0, unit varchar(40), active boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS shop_products_user_idx ON shop_products (user_id)",
+    "CREATE TABLE IF NOT EXISTS voice_orders (id serial PRIMARY KEY, user_id varchar(255) NOT NULL, phone_number varchar(60), contact_name text, transcript text, items jsonb, unknown_items jsonb, total numeric(10,2) NOT NULL DEFAULT 0, status varchar(20) NOT NULL DEFAULT 'confirmed', reply text, source varchar(20) NOT NULL DEFAULT 'whatsapp', audio_seconds integer, stt_ms integer, parse_ms integer, created_at timestamp NOT NULL DEFAULT now())",
+    "CREATE INDEX IF NOT EXISTS voice_orders_user_idx ON voice_orders (user_id, created_at DESC)"
+  ];
+  for (var i = 0; i < statements.length; i++) {
+    try {
+      await pool.query(statements[i]);
+    } catch (err) {
+      console.error("[voice] schema statement failed:", statements[i].slice(0, 70), err && err.message);
+    }
+  }
+}
+
+async function voiceLoadSettings(userId) {
+  var out = {
+    enabled: true,
+    unclearMode: "ask_again",
+    unclearMessage: "",
+    notifyOwner: true,
+    ownerWhatsapp: false,
+    sttEndpoint: VOICE_DEFAULT_STT,
+    maxSeconds: 120,
+    currency: "ج.م",
+    businessName: "",
+    businessPhone: "",
+    aiEndpoint: "",
+    aiApiKey: ""
+  };
+  try {
+    var res = await pool.query(
+      "SELECT voice_orders_enabled, voice_unclear_mode, voice_unclear_message, voice_notify_owner, voice_owner_whatsapp, voice_stt_endpoint, voice_max_seconds, currency, business_name, business_phone, ai_endpoint, ai_api_key FROM bot_settings WHERE user_id = $1",
+      [userId]
+    );
+    var row = res.rows[0];
+    if (!row) return out;
+    out.enabled = row.voice_orders_enabled !== false;
+    out.unclearMode = row.voice_unclear_mode === "handoff" ? "handoff" : "ask_again";
+    out.unclearMessage = String(row.voice_unclear_message || "").trim();
+    out.notifyOwner = row.voice_notify_owner !== false;
+    out.ownerWhatsapp = row.voice_owner_whatsapp === true;
+    out.sttEndpoint = String(row.voice_stt_endpoint || "").trim() || VOICE_DEFAULT_STT;
+    out.maxSeconds = Number(row.voice_max_seconds || 120) || 120;
+    out.currency = String(row.currency || "ج.م").trim() || "ج.م";
+    out.businessName = String(row.business_name || "").trim();
+    out.businessPhone = String(row.business_phone || "").trim();
+    out.aiEndpoint = String(row.ai_endpoint || "").trim();
+    out.aiApiKey = String(row.ai_api_key || "").trim();
+    return out;
+  } catch (err) {
+    console.error("[voice] load settings failed", err && err.message);
+    return out;
+  }
+}
+
+async function voiceLoadProducts(userId) {
+  try {
+    var res = await pool.query(
+      "SELECT id, name, aliases, price, unit, active FROM shop_products WHERE user_id = $1 AND active = true ORDER BY id ASC",
+      [userId]
+    );
+    return res.rows.map(function (r) {
+      return {
+        id: Number(r.id),
+        name: String(r.name || ""),
+        aliases: String(r.aliases || ""),
+        price: Number(r.price || 0),
+        unit: String(r.unit || "")
+      };
+    });
+  } catch (err) {
+    console.error("[voice] load products failed", err && err.message);
+    return [];
+  }
+}
+
+async function voiceTranscribe(settings, audioBuffer, mimetype) {
+  var endpoint = String(settings.sttEndpoint || "").trim() || VOICE_DEFAULT_STT;
+  var started = Date.now();
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 25000);
+  try {
+    var res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": mimetype || "audio/ogg" },
+      body: audioBuffer,
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      var detail = "";
+      try { detail = JSON.stringify(await res.json()).slice(0, 300); } catch (e) { detail = ""; }
+      return { ok: false, text: "", ms: Date.now() - started, error: "HTTP " + res.status + " " + detail };
+    }
+    var data = await res.json().catch(function () { return null; });
+    var text = String((data && (data.text || data.transcript || data.result)) || "").trim();
+    return { ok: Boolean(text), text: text, ms: Date.now() - started, error: text ? "" : "empty transcript" };
+  } catch (err) {
+    clearTimeout(timer);
+    return { ok: false, text: "", ms: Date.now() - started, error: err && err.message ? err.message : "stt failed" };
+  }
+}
+
+var VOICE_STOPWORDS = ["عايز", "عاوز", "محتاج", "ممكن", "لو", "سمحت", "من", "في", "علي", "على", "مع", "و", "يا", "استاذ", "مهندس", "فندم", "باشا", "لو", "كام", "بكام", "سعر", "بس", "كمان", "زياده", "اضافه", "طلب", "اوردر", "اورد", "دلوقتي", "النهارده", "بعد", "قبل", "شكرا", "الله", "خير", "هو", "هي", "انا", "احنا", "ال", "ده", "دي", "ايه", "اكون", "تبعتلي", "تبعت", "هات", "خد", "يجي", "تعالي"];
+
+function voiceLocalMatch(transcript, products) {
+  var norm = " " + voiceNormalize(transcript) + " ";
+  var tokens = norm.trim().split(" ").filter(Boolean);
+  var used = tokens.map(function () { return false; });
+  var items = [];
+  var ordered = products.slice().sort(function (a, b) {
+    return String(b.name).length - String(a.name).length;
+  });
+  for (var p = 0; p < ordered.length; p++) {
+    var product = ordered[p];
+    var terms = [product.name].concat(String(product.aliases || "").split(/[,،\n]/));
+    var bestIndex = -1;
+    var bestLen = 0;
+    for (var t = 0; t < terms.length; t++) {
+      var term = voiceNormalize(terms[t]);
+      if (!term) continue;
+      var termTokens = term.split(" ");
+      for (var i = 0; i + termTokens.length <= tokens.length; i++) {
+        if (used[i]) continue;
+        var hit = true;
+        for (var j = 0; j < termTokens.length; j++) {
+          if (tokens[i + j] !== termTokens[j]) { hit = false; break; }
+        }
+        if (hit) { bestIndex = i; bestLen = termTokens.length; break; }
+      }
+      if (bestIndex >= 0) break;
+    }
+    if (bestIndex < 0) continue;
+    var qty = 1;
+    for (var back = 1; back <= 3 && bestIndex - back >= 0; back++) {
+      var candidate = tokens[bestIndex - back];
+      var parsed = voiceParseNumber(candidate);
+      if (parsed != null) { qty = parsed; used[bestIndex - back] = true; break; }
+    }
+    for (var k = 0; k < bestLen; k++) used[bestIndex + k] = true;
+    var existing = null;
+    for (var e = 0; e < items.length; e++) if (items[e].id === product.id) existing = items[e];
+    if (existing) existing.qty += qty;
+    else items.push({ id: product.id, name: product.name, qty: qty, unitPrice: product.price, lineTotal: Math.round(product.price * qty * 100) / 100 });
+  }
+  var leftovers = [];
+  for (var x = 0; x < tokens.length; x++) {
+    if (used[x]) continue;
+    var tok = tokens[x];
+    if (tok.length < 3) continue;
+    if (VOICE_STOPWORDS.indexOf(tok) >= 0) continue;
+    if (voiceParseNumber(tok) != null) continue;
+    if (leftovers.indexOf(tok) < 0) leftovers.push(tok);
+  }
+  var total = 0;
+  for (var s = 0; s < items.length; s++) total += items[s].lineTotal;
+  return { items: items, unknown: leftovers.slice(0, 6), total: Math.round(total * 100) / 100 };
+}
+
+async function voiceAiParse(settings, transcript, products) {
+  var endpoint = String(settings.aiEndpoint || "").trim() || "https://jarvis.zero-wabot.workers.dev/";
+  var catalogue = products.map(function (p) {
+    return p.id + " | " + p.name + (p.unit ? " (" + p.unit + ")" : "") + " | " + p.price + " | " + (p.aliases || "");
+  }).join("\n");
+  var prompt = [
+    "انت بتفهم طلبات عملاء مصريين من رسالة فويس متحولة لنص، وبتحولها لطلب منظم.",
+    "قايمة منتجات المحل (ID | الاسم | السعر | كلمات بديلة):",
+    catalogue || "(فاضية)",
+    "",
+    "نص رسالة العميل: " + String(transcript || "").slice(0, 900),
+    "",
+    "قواعد:",
+    "1. استخدم بس المنتجات اللي في القايمة. متخترعش منتج ولا سعر.",
+    "2. لو العميل طلب حاجة مش في القايمة، حطها في unknown زي ما قالها.",
+    "3. الكمية: لو مفيش رقم، خليها 1.",
+    "4. رد بـ JSON بس، من غير أي كلام تاني، بالشكل ده:",
+    '{"items":[{"id":1,"qty":2}],"unknown":["حاجة مش في القايمة"],"confidence":"high"}'
+  ].join("\n");
+  var started = Date.now();
+  var controller = new AbortController();
+  var timer = setTimeout(function () { controller.abort(); }, 20000);
+  try {
+    var headers = { "content-type": "application/json" };
+    if (settings.aiApiKey) headers["authorization"] = "Bearer " + settings.aiApiKey;
+    var res = await fetch(endpoint, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({ message: prompt, prompt: prompt }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { ok: false, ms: Date.now() - started, error: "HTTP " + res.status };
+    var data = await res.json().catch(function () { return null; });
+    var raw = String((data && (data.reply || data.response || data.text || data.message)) || "").trim();
+    if (!raw) return { ok: false, ms: Date.now() - started, error: "empty reply" };
+    var match = raw.match(/\{[\s\S]*\}/);
+    if (!match) return { ok: false, ms: Date.now() - started, error: "no json" };
+    var parsed;
+    try { parsed = JSON.parse(match[0]); } catch (e) { return { ok: false, ms: Date.now() - started, error: "bad json" }; }
+    var byId = {};
+    for (var i = 0; i < products.length; i++) byId[products[i].id] = products[i];
+    var items = [];
+    var list = Array.isArray(parsed.items) ? parsed.items : [];
+    for (var k = 0; k < list.length; k++) {
+      var entry = list[k] || {};
+      var product = byId[Number(entry.id)];
+      if (!product) {
+        var guess = voiceLocalMatch(String(entry.name || ""), products);
+        if (guess.items.length === 1) product = byId[guess.items[0].id];
+      }
+      if (!product) continue;
+      var qty = Number(entry.qty);
+      if (!isFinite(qty) || qty <= 0) qty = 1;
+      qty = Math.round(qty * 100) / 100;
+      var existing = null;
+      for (var e = 0; e < items.length; e++) if (items[e].id === product.id) existing = items[e];
+      if (existing) {
+        existing.qty = Math.round((existing.qty + qty) * 100) / 100;
+        existing.lineTotal = Math.round(product.price * existing.qty * 100) / 100;
+      } else {
+        items.push({ id: product.id, name: product.name, qty: qty, unitPrice: product.price, lineTotal: Math.round(product.price * qty * 100) / 100 });
+      }
+    }
+    var unknown = Array.isArray(parsed.unknown) ? parsed.unknown.map(function (u) { return String(u).trim(); }).filter(Boolean) : [];
+    var total = 0;
+    for (var s = 0; s < items.length; s++) total += items[s].lineTotal;
+    return {
+      ok: items.length > 0 || unknown.length > 0,
+      items: items,
+      unknown: unknown.slice(0, 8),
+      total: Math.round(total * 100) / 100,
+      ms: Date.now() - started,
+      error: ""
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    return { ok: false, ms: Date.now() - started, error: err && err.message ? err.message : "ai failed" };
+  }
+}
+
+function voiceComposeReply(settings, order) {
+  var lines = [];
+  var name = String(settings.businessName || "").trim();
+  lines.push(name ? "تمام يا فندم، سجلت طلبك عند " + name + " 👇" : "تمام يا فندم، سجلت طلبك 👇");
+  lines.push("");
+  for (var i = 0; i < order.items.length; i++) {
+    var it = order.items[i];
+    lines.push("• " + it.qty + " × " + it.name + " = " + voiceMoney(it.lineTotal));
+  }
+  if (order.items.length) {
+    lines.push("");
+    lines.push("الإجمالي: " + voiceMoney(order.total));
+  }
+  if (order.unknown.length) {
+    lines.push("");
+    for (var u = 0; u < order.unknown.length; u++) {
+      lines.push("• " + order.unknown[u] + ": مش في القايمة، هتأكد من صاحب المحل.");
+    }
+  }
+  lines.push("");
+  lines.push(order.items.length
+    ? "هبعت الطلب لصاحب المحل يتأكد ويجهزه 🙏"
+    : "هتأكد من صاحب المحل وأرد عليك 🙏");
+  return lines.join("\n");
+}
+
+function voiceUnclearReply(settings) {
+  if (String(settings.unclearMessage || "").trim()) return String(settings.unclearMessage).trim();
+  if (settings.unclearMode === "handoff") return "معلش مش سامع الرسالة كويس 🙏 هتأكد من صاحب المحل ويرد عليك.";
+  return "معلش مش سامع الرسالة كويس 🙏 ابعت تاني بصوت أوضح، أو اكتب طلبك هنا وأنا أجهزه.";
+}
+
+function voiceNodeCrypto() {
+  try {
+    return require("node:crypto");
+  } catch (e) {
+    return require("crypto");
+  }
+}
+
+function voiceDeriveMediaKeys(mediaKey, info) {
+  var crypto = voiceNodeCrypto();
+  var ikm = Buffer.from(mediaKey);
+  var salt = Buffer.alloc(32);
+  var out = Buffer.from(crypto.hkdfSync("sha256", ikm, salt, Buffer.from(info), 112));
+  return {
+    iv: out.subarray(0, 16),
+    cipherKey: out.subarray(16, 48),
+    macKey: out.subarray(48, 80)
+  };
+}
+
+async function voiceDownloadWhatsAppAudio(audio) {
+  if (!audio || !audio.url) return { ok: false, error: "no media url" };
+  var res = await fetch(audio.url, {
+    headers: { origin: "https://web.whatsapp.com", referer: "https://web.whatsapp.com/" }
+  });
+  if (!res.ok) return { ok: false, error: "download HTTP " + res.status };
+  var encrypted = Buffer.from(await res.arrayBuffer());
+  if (!audio.mediaKey) return { ok: true, buffer: encrypted, mimetype: audio.mimetype || "audio/ogg" };
+  try {
+    var crypto = voiceNodeCrypto();
+    var keys = voiceDeriveMediaKeys(audio.mediaKey, "WhatsApp Audio Keys");
+    var mac = crypto.createHmac("sha256", keys.macKey).update(encrypted.subarray(0, encrypted.length - 10)).digest();
+    var body = encrypted.subarray(0, encrypted.length - 10);
+    var expected = encrypted.subarray(encrypted.length - 10);
+    if (mac.subarray(0, 10).compare(Buffer.from(expected)) !== 0) {
+      return { ok: false, error: "media mac mismatch" };
+    }
+    var decipher = crypto.createDecipheriv("aes-256-cbc", keys.cipherKey, keys.iv);
+    var decrypted = Buffer.concat([decipher.update(body), decipher.final()]);
+    return { ok: true, buffer: decrypted, mimetype: audio.mimetype || "audio/ogg" };
+  } catch (err) {
+    return { ok: false, error: "decrypt failed: " + (err && err.message ? err.message : String(err)) };
+  }
+}
+
+async function voiceRecordIncoming(userId, phoneNumber, contactName) {
+  try {
+    await db.insert(messagesTable).values({
+      userId: userId,
+      phoneNumber: phoneNumber,
+      contactName: contactName,
+      direction: "incoming",
+      content: "🎤 فويس نوت",
+      isRead: false
+    });
+  } catch (err) {
+    console.error(VOICE_TAG, "incoming log failed", err && err.message);
+  }
+}
+
+async function voiceNotifyOwner(userId, settings, order, transcript, contactName, phoneNumber) {
+  if (!settings.notifyOwner) return;
+  try {
+    var title = "طلب صوتي جديد" + (contactName ? " من " + contactName : phoneNumber ? " من " + phoneNumber : "");
+    var bodyLines = order.items.map(function (it) { return it.qty + " × " + it.name; });
+    if (order.unknown.length) bodyLines.push("مش في القايمة: " + order.unknown.join(", "));
+    bodyLines.push("الإجمالي: " + voiceMoney(order.total));
+    await notify(userId, {
+      type: "order.new",
+      title: title.slice(0, 200),
+      body: bodyLines.join(" | ").slice(0, 900),
+      link: "/voice-orders"
+    });
+  } catch (err) {
+    console.error(VOICE_TAG, "owner notify failed", err && err.message);
+  }
+}
+
+async function voiceSaveOrder(userId, record) {
+  try {
+    var res = await pool.query(
+      "INSERT INTO voice_orders (user_id, phone_number, contact_name, transcript, items, unknown_items, total, status, reply, source, audio_seconds, stt_ms, parse_ms) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id",
+      [
+        userId,
+        record.phoneNumber || null,
+        record.contactName || null,
+        record.transcript || null,
+        JSON.stringify(record.items || []),
+        JSON.stringify(record.unknown || []),
+        record.total || 0,
+        record.status || "confirmed",
+        record.reply || null,
+        record.source || "whatsapp",
+        record.seconds || null,
+        record.sttMs || null,
+        record.parseMs || null
+      ]
+    );
+    return res.rows[0] ? Number(res.rows[0].id) : null;
+  } catch (err) {
+    console.error(VOICE_TAG, "save order failed", err && err.message);
+    return null;
+  }
+}
+
+async function voiceProcess(userId, opts) {
+  var started = Date.now();
+  var settings = await voiceLoadSettings(userId);
+  var out = {
+    ok: false,
+    enabled: settings.enabled,
+    transcript: "",
+    items: [],
+    unknown: [],
+    total: 0,
+    reply: "",
+    status: "unclear",
+    sttMs: 0,
+    parseMs: 0,
+    sttError: "",
+    orderId: null,
+    products: 0,
+    source: opts.source || "whatsapp"
+  };
+  if (!settings.enabled) {
+    out.status = "disabled";
+    return out;
+  }
+  if (!opts.transcript) {
+    if (!opts.audioBuffer || !opts.audioBuffer.length) {
+      out.reply = voiceUnclearReply(settings);
+      out.sttError = "no audio";
+      return out;
+    }
+    var stt = await voiceTranscribe(settings, opts.audioBuffer, opts.mimetype);
+    out.sttMs = stt.ms;
+    out.sttError = stt.error || "";
+    out.transcript = stt.text || "";
+    if (!stt.ok) {
+      out.reply = voiceUnclearReply(settings);
+      out.status = "unclear";
+      out.orderId = await voiceSaveOrder(userId, {
+        phoneNumber: opts.phoneNumber,
+        contactName: opts.contactName,
+        transcript: "",
+        items: [],
+        unknown: [],
+        total: 0,
+        status: "unclear",
+        reply: out.reply,
+        source: out.source,
+        seconds: opts.seconds,
+        sttMs: out.sttMs
+      });
+      return out;
+    }
+  } else {
+    out.transcript = String(opts.transcript);
+  }
+
+  var products = await voiceLoadProducts(userId);
+  out.products = products.length;
+  if (!products.length) {
+    out.status = "no_catalogue";
+    out.reply = "هتأكد من صاحب المحل وأرد عليك 🙏 (قايمة الأسعار لسه مش متسجلة)";
+    out.orderId = await voiceSaveOrder(userId, {
+      phoneNumber: opts.phoneNumber,
+      contactName: opts.contactName,
+      transcript: out.transcript,
+      items: [],
+      unknown: [],
+      total: 0,
+      status: "no_catalogue",
+      reply: out.reply,
+      source: out.source,
+      seconds: opts.seconds,
+      sttMs: out.sttMs
+    });
+    return out;
+  }
+
+  var parsed = await voiceAiParse(settings, out.transcript, products);
+  out.parseMs = parsed.ms || 0;
+  var order;
+  if (parsed.ok) {
+    order = { items: parsed.items, unknown: parsed.unknown, total: parsed.total };
+  } else {
+    order = voiceLocalMatch(out.transcript, products);
+  }
+  out.items = order.items;
+  out.unknown = order.unknown;
+  out.total = order.total;
+  if (!order.items.length && !order.unknown.length) {
+    out.status = "unclear";
+    out.reply = voiceUnclearReply(settings);
+  } else {
+    out.status = "confirmed";
+    out.reply = voiceComposeReply(settings, order);
+  }
+  out.ok = out.status === "confirmed";
+  out.orderId = await voiceSaveOrder(userId, {
+    phoneNumber: opts.phoneNumber,
+    contactName: opts.contactName,
+    transcript: out.transcript,
+    items: out.items,
+    unknown: out.unknown,
+    total: out.total,
+    status: out.status,
+    reply: out.reply,
+    source: out.source,
+    seconds: opts.seconds,
+    sttMs: out.sttMs,
+    parseMs: out.parseMs
+  });
+  out.ms = Date.now() - started;
+  if (out.ok) {
+    await voiceNotifyOwner(userId, settings, order, out.transcript, opts.contactName, opts.phoneNumber);
+  }
+  return out;
+}
+
+async function voiceHandleWhatsApp(userId, sock, from, contactName, msg) {
+  try {
+    var settings = await voiceLoadSettings(userId);
+    if (!settings.enabled) return;
+    var cleanPhone = String(from).replace("@s.whatsapp.net", "").replace("@c.us", "");
+    var audio = msg.message.audioMessage || msg.message.pttMessage || null;
+    var seconds = audio && audio.seconds ? Number(audio.seconds) : 0;
+    await voiceRecordIncoming(userId, cleanPhone, contactName);
+    if (settings.maxSeconds && seconds > settings.maxSeconds) {
+      var tooLong = "الرسالة طويلة شوية 🙏 خليها أقل من " + settings.maxSeconds + " ثانية وأنا أجهز طلبك.";
+      await sock.sendMessage(from, { text: tooLong });
+      return;
+    }
+    var downloaded = await voiceDownloadWhatsAppAudio(audio);
+    if (!downloaded.ok) {
+      console.error(VOICE_TAG, "download failed", downloaded.error);
+      var failMsg = voiceUnclearReply(settings);
+      await sock.sendMessage(from, { text: failMsg });
+      return;
+    }
+    var result = await voiceProcess(userId, {
+      audioBuffer: downloaded.buffer,
+      mimetype: downloaded.mimetype,
+      seconds: seconds,
+      phoneNumber: cleanPhone,
+      contactName: contactName,
+      source: "whatsapp"
+    });
+    if (!result.reply) return;
+    await sock.sendMessage(from, { text: result.reply });
+    try {
+      await db.insert(messagesTable).values({
+        userId: userId,
+        phoneNumber: cleanPhone,
+        contactName: contactName,
+        direction: "outgoing",
+        content: result.reply,
+        isRead: true
+      });
+    } catch (err) {
+      console.error(VOICE_TAG, "outgoing log failed", err && err.message);
+    }
+    if (result.status === "confirmed" && settings.ownerWhatsapp && settings.businessPhone) {
+      var digits = String(settings.businessPhone).replace(/[^\d]/g, "");
+      if (digits.length >= 8) {
+        try {
+          await sock.sendMessage(digits + "@s.whatsapp.net", {
+            text: "🧾 طلب صوتي جديد" + (contactName ? " من " + contactName : "") + "\n\n" + result.reply
+          });
+        } catch (err) {
+          console.error(VOICE_TAG, "owner whatsapp failed", err && err.message);
+        }
+      }
+    }
+  } catch (err) {
+    console.error(VOICE_TAG, "handle failed", err && err.stack ? err.stack : err);
+  }
+}
+
+async function voiceReadRawBody(req, limitBytes) {
+  return new Promise(function (resolve, reject) {
+    var chunks = [];
+    var size = 0;
+    req.on("data", function (chunk) {
+      size += chunk.length;
+      if (size > limitBytes) {
+        reject(new Error("audio too large"));
+        try { req.destroy(); } catch (e) {}
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", function () { resolve(Buffer.concat(chunks)); });
+    req.on("error", reject);
+  });
+}
+
+function voiceApiHandler(req, res) {
+  var method = String(req.method || "GET").toUpperCase();
+  var path = String(req.path || "/").replace(/\/+$/, "");
+  if (!path) path = "/";
+
+  (async function () {
+    if (path === "/health") {
+      res.json({ ok: true, feature: "voice-orders", stt: VOICE_DEFAULT_STT });
+      return;
+    }
+    if (!req.isAuthenticated()) {
+      res.status(401).json({ error: "auth" });
+      return;
+    }
+    var userId = String(req.accountId);
+
+    if (path === "/settings" && method === "GET") {
+      var current = await voiceLoadSettings(userId);
+      res.json({
+        enabled: current.enabled,
+        unclearMode: current.unclearMode,
+        unclearMessage: current.unclearMessage,
+        notifyOwner: current.notifyOwner,
+        ownerWhatsapp: current.ownerWhatsapp,
+        sttEndpoint: current.sttEndpoint,
+        maxSeconds: current.maxSeconds,
+        businessName: current.businessName,
+        businessPhone: current.businessPhone
+      });
+      return;
+    }
+
+    if (path === "/settings" && method === "PUT") {
+      var body = req.body || {};
+      var sets = [];
+      var values = [];
+      function push(column, value) {
+        values.push(value);
+        sets.push(column + " = $" + values.length);
+      }
+      if (body.enabled !== undefined) push("voice_orders_enabled", Boolean(body.enabled));
+      if (body.unclearMode !== undefined) push("voice_unclear_mode", String(body.unclearMode) === "handoff" ? "handoff" : "ask_again");
+      if (body.unclearMessage !== undefined) push("voice_unclear_message", String(body.unclearMessage).slice(0, 2000));
+      if (body.notifyOwner !== undefined) push("voice_notify_owner", Boolean(body.notifyOwner));
+      if (body.ownerWhatsapp !== undefined) push("voice_owner_whatsapp", Boolean(body.ownerWhatsapp));
+      if (body.sttEndpoint !== undefined) push("voice_stt_endpoint", String(body.sttEndpoint).trim().slice(0, 300));
+      if (body.businessPhone !== undefined) push("business_phone", String(body.businessPhone).replace(/[^0-9+]/g, "").slice(0, 50));
+      if (body.maxSeconds !== undefined) {
+        var maxSeconds = Number(body.maxSeconds);
+        if (!isFinite(maxSeconds) || maxSeconds < 10 || maxSeconds > 600) maxSeconds = 120;
+        push("voice_max_seconds", Math.round(maxSeconds));
+      }
+      if (!sets.length) {
+        res.json({ ok: true, updated: 0 });
+        return;
+      }
+      await pool.query("INSERT INTO bot_settings (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [userId]);
+      values.push(userId);
+      await pool.query("UPDATE bot_settings SET " + sets.join(", ") + ", updated_at = now() WHERE user_id = $" + values.length, values);
+      if (typeof clearBotSettingsCache === "function") clearBotSettingsCache(userId);
+      res.json({ ok: true, updated: sets.length });
+      return;
+    }
+
+    if (path === "/products" && method === "GET") {
+      var rows = await pool.query(
+        "SELECT id, name, aliases, price, unit, active FROM shop_products WHERE user_id = $1 ORDER BY active DESC, id ASC",
+        [userId]
+      );
+      res.json({
+        products: rows.rows.map(function (r) {
+          return { id: Number(r.id), name: r.name, aliases: r.aliases || "", price: Number(r.price), unit: r.unit || "", active: r.active !== false };
+        })
+      });
+      return;
+    }
+
+    if (path === "/products" && method === "POST") {
+      var payload = req.body || {};
+      var incoming = Array.isArray(payload.items) ? payload.items : [payload];
+      var added = 0;
+      for (var i = 0; i < incoming.length; i++) {
+        var item = incoming[i] || {};
+        var name = String(item.name || "").trim();
+        if (!name) continue;
+        var price = Number(item.price);
+        if (!isFinite(price) || price < 0) price = 0;
+        await pool.query(
+          "INSERT INTO shop_products (user_id, name, aliases, price, unit, active) VALUES ($1,$2,$3,$4,$5,$6)",
+          [userId, name.slice(0, 120), String(item.aliases || "").slice(0, 300), price, String(item.unit || "").slice(0, 40), item.active === false ? false : true]
+        );
+        added++;
+      }
+      res.json({ ok: true, added: added });
+      return;
+    }
+
+    var idMatch = path.match(/^\/products\/(\d+)$/);
+    if (idMatch) {
+      var productId = Number(idMatch[1]);
+      if (method === "PUT") {
+        var update = req.body || {};
+        var sets2 = [];
+        var values2 = [];
+        function push2(column, value) {
+          values2.push(value);
+          sets2.push(column + " = $" + values2.length);
+        }
+        if (update.name !== undefined) push2("name", String(update.name).slice(0, 120));
+        if (update.aliases !== undefined) push2("aliases", String(update.aliases).slice(0, 300));
+        if (update.price !== undefined) {
+          var newPrice = Number(update.price);
+          push2("price", isFinite(newPrice) && newPrice >= 0 ? newPrice : 0);
+        }
+        if (update.unit !== undefined) push2("unit", String(update.unit).slice(0, 40));
+        if (update.active !== undefined) push2("active", Boolean(update.active));
+        if (!sets2.length) {
+          res.json({ ok: true, updated: 0 });
+          return;
+        }
+        values2.push(productId);
+        values2.push(userId);
+        await pool.query(
+          "UPDATE shop_products SET " + sets2.join(", ") + ", updated_at = now() WHERE id = $" + (values2.length - 1) + " AND user_id = $" + values2.length,
+          values2
+        );
+        res.json({ ok: true, updated: sets2.length });
+        return;
+      }
+      if (method === "DELETE") {
+        await pool.query("DELETE FROM shop_products WHERE id = $1 AND user_id = $2", [productId, userId]);
+        res.json({ ok: true, deleted: true });
+        return;
+      }
+    }
+
+    if (path === "/orders" && method === "GET") {
+      var limit = Number(req.query && req.query.limit);
+      if (!isFinite(limit) || limit <= 0 || limit > 200) limit = 50;
+      var orders = await pool.query(
+        "SELECT id, phone_number, contact_name, transcript, items, unknown_items, total, status, reply, source, audio_seconds, stt_ms, parse_ms, created_at FROM voice_orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2",
+        [userId, limit]
+      );
+      res.json({
+        orders: orders.rows.map(function (r) {
+          return {
+            id: Number(r.id),
+            phoneNumber: r.phone_number,
+            contactName: r.contact_name,
+            transcript: r.transcript,
+            items: r.items || [],
+            unknown: r.unknown_items || [],
+            total: Number(r.total || 0),
+            status: r.status,
+            reply: r.reply,
+            source: r.source,
+            seconds: r.audio_seconds,
+            sttMs: r.stt_ms,
+            parseMs: r.parse_ms,
+            createdAt: r.created_at
+          };
+        })
+      });
+      return;
+    }
+
+    if (path === "/seed" && method === "POST") {
+      var existing = await pool.query("SELECT count(*)::int AS n FROM shop_products WHERE user_id = $1", [userId]);
+      if (Number(existing.rows[0].n) > 0) {
+        res.json({ ok: true, seeded: 0, note: "already has products" });
+        return;
+      }
+      var demo = [
+        { name: "كشري كبير", aliases: "كشري وسط,كشري", price: 45, unit: "طبق" },
+        { name: "كشري صغير", aliases: "", price: 30, unit: "طبق" },
+        { name: "بيبسي", aliases: "ببسي,كولا,بيبسي كانز", price: 15, unit: "ازازة" },
+        { name: "عصير مانجو", aliases: "مانجو", price: 25, unit: "كوباية" },
+        { name: "رز بلبن", aliases: "رزباللبن,رز بلبن", price: 20, unit: "طبق" },
+        { name: "سلطة", aliases: "سلطه,طحينة", price: 10, unit: "طبق" }
+      ];
+      for (var d = 0; d < demo.length; d++) {
+        await pool.query(
+          "INSERT INTO shop_products (user_id, name, aliases, price, unit) VALUES ($1,$2,$3,$4,$5)",
+          [userId, demo[d].name, demo[d].aliases, demo[d].price, demo[d].unit]
+        );
+      }
+      res.json({ ok: true, seeded: demo.length });
+      return;
+    }
+
+    if (path === "/test" && method === "POST") {
+      var testBody = req.body || {};
+      var overrideTranscript = typeof testBody.transcript === "string" ? testBody.transcript.trim() : "";
+      var result;
+      if (overrideTranscript) {
+        result = await voiceProcess(userId, { transcript: overrideTranscript, source: "dashboard", contactName: "تجربة من اللوحة" });
+      } else {
+        var rawBuffer = await voiceReadRawBody(req, 9 * 1024 * 1024);
+        if (!rawBuffer.length) {
+          res.status(400).json({ error: "no audio" });
+          return;
+        }
+        var contentType = String(req.headers["content-type"] || "audio/ogg");
+        result = await voiceProcess(userId, {
+          audioBuffer: rawBuffer,
+          mimetype: contentType,
+          seconds: Math.round(rawBuffer.length / 4000),
+          source: "dashboard",
+          contactName: "تجربة من اللوحة"
+        });
+      }
+      res.json(result);
+      return;
+    }
+
+    res.status(404).json({ error: "not_found" });
+  })().catch(function (err) {
+    console.error(VOICE_TAG, "api error", err && err.stack ? err.stack : err);
+    try {
+      res.status(500).json({ error: err && err.message ? err.message : "server error" });
+    } catch (e) {}
+  });
+}
+
+setTimeout(function () {
+  voiceEnsureSchema().then(function () {
+    console.log(VOICE_TAG, "schema ready");
+  }).catch(function (err) {
+    console.error(VOICE_TAG, "schema bootstrap failed", err && err.message);
+  });
+}, 3500);

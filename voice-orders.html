@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>صوت دكان · طلبات بالفويس · WaBot Pro</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eef8;--mut:#93a4bf;--green:#25D366;--red:#ef4444;--gold:#ffd98a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1727;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+  input[type=text],input[type=number],textarea,select{width:100%;background:#0b1424;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:inherit}
+  textarea{min-height:70px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  .switch{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;background:#0b1424;border:1px solid var(--line);border-radius:12px}
+  .switch input{width:20px;height:20px;accent-color:var(--green)}
+  button{background:var(--green);color:#06281a;border:0;border-radius:12px;padding:11px 18px;font:600 14px system-ui;cursor:pointer}
+  button.ghost{background:#1b2740;color:var(--txt);padding:7px 12px;font-size:12.5px}
+  button.danger{background:#2a1a22;color:#ff9aa8}
+  button:disabled{opacity:.55;cursor:default}
+  .bar{position:fixed;inset-inline:0;bottom:0;background:#0e1727;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .status{font-size:13px;color:var(--mut)}
+  .ok{color:var(--green)} .err{color:var(--red)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  td input{padding:6px 8px;font-size:13px}
+  .empty{color:var(--mut);font-size:13px;padding:8px 0}
+  .login{max-width:420px;margin:60px auto;text-align:center}
+  .login a{color:var(--green)}
+  .reply{margin-top:10px;background:#0b1424;border:1px dashed var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:14px;min-height:20px}
+  .badge{font-size:11px;background:#1b2740;color:var(--mut);border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+  .order{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#0b1424}
+  .order .meta{font-size:11.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .order .tr{font-size:13px;color:var(--gold);margin-bottom:6px}
+  .order .items{font-size:13px}
+  .pill{font-size:11px;border-radius:999px;padding:2px 8px}
+  .pill.confirmed{background:#12341f;color:#7ee2a0}
+  .pill.unclear{background:#3a2a12;color:#ffcf8a}
+  .pill.no_catalogue{background:#2a1a22;color:#ff9aa8}
+  .pill.disabled{background:#1b2740;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ صوت دكان</h1>
+  <span class="status" id="topStatus"></span>
+  <a href="/bot-settings">البوت الذكي</a>
+  <a href="/connections">الاتصالات</a>
+  <a style="margin-inline-start:auto" href="/dashboard">← لوحة التحكم</a>
+</header>
+<main id="app" hidden>
+  <div class="card">
+    <h2>الطلبات بالفويس <span class="badge">جديد</span></h2>
+    <p class="hint">العميل يبعت فويس نوت بالعامية، البوت يسمعه ويكتب الطلب بالأسعار من قايمة المحل ويبعتهوله بالإجمالي، ويبلغك انت بالطلب.</p>
+    <div class="switch"><input type="checkbox" id="enabled"><span>تشغيل استقبال الطلبات بالفويس</span></div>
+    <div class="row">
+      <div><label>أقصى مدة للفويس نوت (ثانية)</label><input type="number" id="maxSeconds" min="10" max="600" step="5" /></div>
+      <div><label>خدمة تفريغ الصوت</label><input type="text" id="sttEndpoint" placeholder="https://wabot-stt.zero-wabot.workers.dev/" /></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>لما الصوت يبقى مش واضح</h2>
+    <p class="hint">لو التفريغ فشل أو الكلام مش مفهوم، البوت يعمل إيه؟</p>
+    <label>السلوك</label>
+    <select id="unclearMode">
+      <option value="ask_again">أطلب منه يبعت تاني</option>
+      <option value="handoff">أبلغه إنك هتتأكد من صاحب المحل</option>
+    </select>
+    <label>رسالة مخصصة (اختياري — لو فاضية نستخدم الافتراضي)</label>
+    <textarea id="unclearMessage" placeholder="معلش مش سامع الرسالة كويس 🙏 ابعت تاني بصوت أوضح..."></textarea>
+  </div>
+
+  <div class="card">
+    <h2>إشعار صاحب المحل</h2>
+    <p class="hint">كل طلب متأكد بيظهر في إشعارات اللوحة وفي آخر الطلبات تحت.</p>
+    <div class="switch"><input type="checkbox" id="notifyOwner"><span>إشعار داخل اللوحة مع كل طلب</span></div>
+    <div class="switch"><input type="checkbox" id="ownerWhatsapp"><span>كمان رسالة واتساب على رقم المحل (لو البوت متصل)</span></div>
+    <label>رقم واتساب المحل (من بيانات البوت الذكي)</label>
+    <input type="text" id="businessPhone" placeholder="01xxxxxxxxx" />
+  </div>
+
+  <div class="card">
+    <h2>قايمة المنتجات والأسعار <span class="badge" id="prodCount"></span></h2>
+    <p class="hint">دي القايمة اللي البوت بيطابق كلام العميل عليها. أي حاجة مش موجودة هنا، البوت يقول «هتأكد من صاحب المحل» ومخترعش سعر.</p>
+    <table id="prodTable">
+      <thead><tr><th>المنتج</th><th>كلمات بديلة (بفاصلة)</th><th>السعر</th><th>الوحدة</th><th>شغال</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="prodEmpty" hidden>مفيش منتجات لسه. ضيف منتج أو املأ قايمة تجريبية.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="ghost" id="addProd">+ ضيف منتج</button>
+      <button class="ghost" id="seedProd">املأ ٦ منتجات تجريبية</button>
+      <button id="saveProds">حفظ القايمة</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>جرّب فويس نوت من هنا</h2>
+    <p class="hint">نفس المسار اللي بيشتغل على واتساب: تفريغ صوت ← مطابقة القايمة ← رد بالطلب والإجمالي. ارفع تسجيل صوتي أو اكتب الطلب زي ما العميل قاله.</p>
+    <label>تسجيل صوتي (mp3 / ogg / m4a / wav)</label>
+    <input type="file" id="audioFile" accept="audio/*" />
+    <label>أو اكتب الطلب زي ما العميل قاله</label>
+    <textarea id="manualText" placeholder="عايز اتنين كشري كبير وبيبسي"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button id="runTest">جرّب الطلب</button>
+      <button class="ghost" id="clearTest">مسح</button>
+    </div>
+    <div id="testOut" hidden>
+      <label>النص اللي اتسمع</label>
+      <div class="reply" id="testTranscript"></div>
+      <label>الرد اللي هيتبعت للعميل على واتساب</label>
+      <div class="reply" id="testReply"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>آخر الطلبات</h2>
+    <p class="hint">كل طلب صوتي بيتسجل هنا بالنص اللي اتسمع والرد اللي اتبعت.</p>
+    <div id="orders"><div class="empty">لسه مفيش طلبات.</div></div>
+  </div>
+
+  <div class="login" id="loginBox" hidden>
+    <h2>محتاج تسجيل الدخول</h2>
+    <p><a href="/login">اضغط هنا للدخول</a> وبعدها ارجع للصفحة دي.</p>
+  </div>
+</main>
+<div class="bar">
+  <span class="status" id="saveStatus"></span>
+  <div style="display:flex;gap:8px">
+    <button class="ghost" id="reload">تحديث</button>
+    <button id="saveSettings">حفظ الإعدادات</button>
+  </div>
+</div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function api(path, opts) {
+  opts = opts || {};
+  opts.credentials = "include";
+  return fetch("/api/voice-orders" + path, opts).then(function (r) {
+    if (r.status === 401) { throw new Error("auth"); }
+    return r.json().then(function (d) {
+      if (!r.ok) { throw new Error((d && d.error) || ("HTTP " + r.status)); }
+      return d;
+    });
+  });
+}
+function status(msg, ok) {
+  var el = $("saveStatus");
+  el.textContent = msg || "";
+  el.className = "status " + (ok ? "ok" : "err");
+  if (msg) { setTimeout(function () { if (el.textContent === msg) { el.textContent = ""; } }, 4000); }
+}
+function money(n) {
+  var v = Number(n || 0);
+  return (Math.round(v * 100) / 100) + " ج.م";
+}
+var products = [];
+
+function renderProducts() {
+  var tbody = $("prodTable").querySelector("tbody");
+  tbody.innerHTML = "";
+  $("prodEmpty").hidden = products.length > 0;
+  $("prodCount").textContent = products.length ? products.length + " منتج" : "";
+  products.forEach(function (p, i) {
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input type="text" data-f="name" value="' + esc(p.name) + '"></td>' +
+      '<td><input type="text" data-f="aliases" value="' + esc(p.aliases || "") + '"></td>' +
+      '<td><input type="number" step="0.5" min="0" data-f="price" value="' + Number(p.price) + '" style="max-width:90px"></td>' +
+      '<td><input type="text" data-f="unit" value="' + esc(p.unit || "") + '" style="max-width:90px"></td>' +
+      '<td style="text-align:center"><input type="checkbox" data-f="active"' + (p.active === false ? "" : " checked") + '></td>' +
+      '<td><button class="ghost danger" data-del="' + (p.id || "") + '" data-idx="' + i + '">حذف</button></td>';
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll("[data-del]").forEach(function (btn) {
+    btn.onclick = function () {
+      var id = btn.getAttribute("data-del");
+      var idx = Number(btn.getAttribute("data-idx"));
+      if (!id) { products.splice(idx, 1); renderProducts(); return; }
+      api("/products/" + id, { method: "DELETE" }).then(function () {
+        products.splice(idx, 1);
+        renderProducts();
+        status("اتحذف", true);
+      }).catch(function (e) { status("مشكلة: " + e.message, false); });
+    };
+  });
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function collectProducts() {
+  var rows = $("prodTable").querySelectorAll("tbody tr");
+  var out = [];
+  rows.forEach(function (tr, i) {
+    var get = function (f) { var el = tr.querySelector('[data-f="' + f + '"]'); return el ? el.value : ""; };
+    var name = String(get("name") || "").trim();
+    if (!name) return;
+    out.push({
+      id: products[i] && products[i].id ? products[i].id : null,
+      name: name,
+      aliases: String(get("aliases") || "").trim(),
+      price: Number(get("price") || 0),
+      unit: String(get("unit") || "").trim(),
+      active: tr.querySelector('[data-f="active"]').checked
+    });
+  });
+  return out;
+}
+function renderOrders(list) {
+  var box = $("orders");
+  if (!list || !list.length) {
+    box.innerHTML = '<div class="empty">لسه مفيش طلبات.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function (o) {
+    var items = (o.items || []).map(function (it) { return it.qty + " × " + esc(it.name) + " = " + money(it.lineTotal); }).join("<br>");
+    var unknown = (o.unknown || []).map(function (u) { return "• " + esc(u) + ": هتأكد من صاحب المحل"; }).join("<br>");
+    var when = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
+    return '<div class="order">' +
+      '<div class="meta"><span>' + when + '</span><span>' + esc(o.contactName || o.phoneNumber || "—") + '</span>' +
+      '<span class="pill ' + o.status + '">' + labelStatus(o.status) + '</span>' +
+      (o.sttMs ? '<span>تفريغ ' + o.sttMs + 'ms</span>' : '') +
+      (o.source ? '<span>' + (o.source === "whatsapp" ? "واتساب" : "تجربة") + '</span>' : '') + '</div>' +
+      (o.transcript ? '<div class="tr">🎙️ ' + esc(o.transcript) + '</div>' : '') +
+      (items ? '<div class="items">' + items + '</div>' : '') +
+      (unknown ? '<div class="items" style="color:var(--gold)">' + unknown + '</div>' : '') +
+      (o.total ? '<div class="items"><b>الإجمالي: ' + money(o.total) + '</b></div>' : '') +
+      '</div>';
+  }).join("");
+}
+function labelStatus(s) {
+  if (s === "confirmed") return "متأكد";
+  if (s === "unclear") return "مش واضح";
+  if (s === "no_catalogue") return "مفيش قايمة";
+  return s || "";
+}
+function loadAll() {
+  return Promise.all([
+    api("/settings"),
+    api("/products"),
+    api("/orders?limit=25")
+  ]).then(function (res) {
+    var s = res[0];
+    $("app").hidden = false;
+    $("enabled").checked = s.enabled !== false;
+    $("unclearMode").value = s.unclearMode || "ask_again";
+    $("unclearMessage").value = s.unclearMessage || "";
+    $("notifyOwner").checked = s.notifyOwner !== false;
+    $("ownerWhatsapp").checked = s.ownerWhatsapp === true;
+    $("maxSeconds").value = s.maxSeconds || 120;
+    $("sttEndpoint").value = s.sttEndpoint || "";
+    $("businessPhone").value = s.businessPhone || "";
+    $("topStatus").textContent = s.businessName ? s.businessName : "";
+    products = res[1].products || [];
+    renderProducts();
+    renderOrders(res[2].orders || []);
+  }).catch(function (e) {
+    if (e.message === "auth") { $("loginBox").hidden = false; return; }
+    status("مشكلة في التحميل: " + e.message, false);
+  });
+}
+$("saveSettings").onclick = function () {
+  var body = {
+    enabled: $("enabled").checked,
+    unclearMode: $("unclearMode").value,
+    unclearMessage: $("unclearMessage").value,
+    notifyOwner: $("notifyOwner").checked,
+    ownerWhatsapp: $("ownerWhatsapp").checked,
+    maxSeconds: Number($("maxSeconds").value || 120),
+    sttEndpoint: $("sttEndpoint").value,
+    businessPhone: $("businessPhone").value
+  };
+  api("/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+    .then(function () { status("اتحفظ ✅", true); })
+    .catch(function (e) { status("مشكلة: " + e.message, false); });
+};
+$("addProd").onclick = function () {
+  products.push({ id: null, name: "", aliases: "", price: 0, unit: "", active: true });
+  renderProducts();
+  var rows = $("prodTable").querySelectorAll("tbody tr");
+  var last = rows[rows.length - 1];
+  if (last) { last.querySelector('[data-f="name"]').focus(); }
+};
+$("seedProd").onclick = function () {
+  api("/seed", { method: "POST" }).then(function (r) {
+    status(r.seeded ? ("اتضاف " + r.seeded + " منتج") : "القايمة فيها منتجات بالفعل", true);
+    return api("/products");
+  }).then(function (r) { products = r.products || []; renderProducts(); }).catch(function (e) { status("مشكلة: " + e.message, false); });
+};
+$("saveProds").onclick = function () {
+  var rows = collectProducts();
+  var creates = rows.filter(function (r) { return !r.id; });
+  var updates = rows.filter(function (r) { return r.id; });
+  var chain = Promise.resolve();
+  updates.forEach(function (p) {
+    chain = chain.then(function () {
+      return api("/products/" + p.id, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(p) });
+    });
+  });
+  if (creates.length) {
+    chain = chain.then(function () {
+      return api("/products", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: creates }) });
+    });
+  }
+  chain.then(function () { return api("/products"); })
+    .then(function (r) { products = r.products || []; renderProducts(); status("القايمة اتحفظت ✅", true); })
+    .catch(function (e) { status("مشكلة: " + e.message, false); });
+};
+$("runTest").onclick = function () {
+  var file = $("audioFile").files[0];
+  var text = String($("manualText").value || "").trim();
+  $("testOut").hidden = false;
+  $("testTranscript").textContent = "بشتغل...";
+  $("testReply").textContent = "";
+  var request;
+  if (file) {
+    request = fetch("/api/voice-orders/test", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": file.type || "audio/ogg" },
+      body: file
+    });
+  } else if (text) {
+    request = fetch("/api/voice-orders/test", {
+      method: "POST",
+      credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ transcript: text })
+    });
+  } else {
+    status("ارفع فويس نوت أو اكتب الطلب الأول", false);
+    return;
+  }
+  request.then(function (r) { return r.json(); }).then(function (d) {
+    if (d.error && !d.reply) { throw new Error(d.error); }
+    $("testTranscript").textContent = d.transcript || "(مفيش نص — " + (d.sttError || "صوت مش واضح") + ")";
+    $("testReply").textContent = d.reply || "";
+    status(d.ok ? "الطلب اتفهم ✅" : "الرد جاهز بس الطلب مش متأكد", d.ok);
+    return loadAll();
+  }).catch(function (e) { status("مشكلة: " + e.message, false); });
+};
+$("clearTest").onclick = function () {
+  $("audioFile").value = "";
+  $("manualText").value = "";
+  $("testOut").hidden = true;
+};
+$("reload").onclick = function () { loadAll(); };
+loadAll();
+</script>
+</body>
+</html>

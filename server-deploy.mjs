@@ -188215,6 +188215,20 @@ var aiRate = /* @__PURE__ */ new Map();
 var HUMAN_WORDS = ["موظف", "بشري", "انسان", "إنسان", "حد من الفريق", "كلمني مع حد", "اتكلم مع حد", "أتكلم مع حد", "مسؤول", "المسؤول", "صاحب المكان", "صاحب العمل", "حد يكلمني", "اتصل بيا", "كلموني", "محتاج حد"];
 var PRICE_WORDS = ["بكام", "بكم", "كام", "سعر", "السعر", "أسعار", "اسعار", "تكلفة", "التكلفة", "price", "cost"];
 var NEEDS_HUMAN_MARKERS = ["هتأكد", "هتوصل", "هوصل", "هبلغ", "مش متأكد", "مش عارف", "معرفش", "مش موجود عندي"];
+async function attachHubSettings(userId, row) {
+  if (!row) return row;
+  try {
+    const res = await pool.query("SELECT hub_chat_enabled, hub_chat_url, hub_chat_key FROM bot_settings WHERE user_id = $1", [userId]);
+    const extra = res.rows[0] || {};
+    row.hubChatEnabled = extra.hub_chat_enabled !== false;
+    row.hubChatUrl = String(extra.hub_chat_url || "").trim() || HUB_CHAT_DEFAULT_URL;
+    row.hubChatKey = String(extra.hub_chat_key || "").trim();
+  } catch (err) {
+    console.error("[botBrain] hub settings load failed", err && err.message);
+  }
+  return row;
+}
+
 async function loadBotSettings(userId) {
   const hit = settingsCache.get(userId);
   if (hit && Date.now() - hit.at < 3e4) return hit.row;
@@ -188225,7 +188239,10 @@ async function loadBotSettings(userId) {
       const inserted = await db.insert(botSettingsTable).values({ userId }).onConflictDoNothing().returning();
       row = inserted[0] ?? (await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId)))[0];
     }
-    if (row) settingsCache.set(userId, { at: Date.now(), row });
+    if (row) {
+      await attachHubSettings(userId, row);
+      settingsCache.set(userId, { at: Date.now(), row });
+    }
     return row ?? null;
   } catch (err) {
     console.error("[botBrain] load settings failed", err);
@@ -188328,7 +188345,39 @@ function composeAiPrompt(settings, history, message) {
   lines.push(`رسالة العميل دلوقتي: ${message}`);
   return lines.join("\n");
 }
+async function callHubChat(settings, prompt) {
+  const url = String(settings.hubChatUrl || "").trim();
+  const key = String(settings.hubChatKey || "").trim();
+  if (!url || !key) return { ok: false, error: "hub not configured" };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45e3);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-hub-key": key },
+      body: JSON.stringify({ text: prompt }),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false, error: `hub HTTP ${res.status} ${data && data.error ? data.error : ""}`.trim() };
+    const text = String((data && (data.answer || data.reply || data.text)) || "").trim();
+    if (!text) return { ok: false, error: "hub empty answer" };
+    return { ok: true, text: text.slice(0, 1200), conversationId: data.conversationId };
+  } catch (err) {
+    clearTimeout(timer);
+    return { ok: false, error: err instanceof Error ? err.message : "hub request failed" };
+  }
+}
+
 async function callAiModel(settings, prompt) {
+  if (settings.hubChatEnabled !== false) {
+    const hub = await callHubChat(settings, prompt);
+    if (hub.ok) return hub;
+    if (hub.error && hub.error !== "hub not configured") {
+      console.error("[botBrain] hub chat failed, falling back to the model endpoint:", hub.error);
+    }
+  }
   const endpoint = String(settings.aiEndpoint || "").trim() || DEFAULT_AI_ENDPOINT;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12e3);
@@ -190082,7 +190131,17 @@ var router13 = (0, import_express13.Router)();
 router13.get("/", async (req, res) => {
   const userId = String(req.accountId);
   const rows = await db.select().from(botSettingsTable).where(eq(botSettingsTable.userId, userId));
-  const shape = (row) => ({ ...row, aiApiKey: row?.aiApiKey ? "********" : "", aiApiKeySet: Boolean(row?.aiApiKey) });
+  const hubRes = await pool.query("SELECT hub_chat_enabled, hub_chat_url, hub_chat_key FROM bot_settings WHERE user_id = $1", [userId]).catch(() => ({ rows: [] }));
+  const hubRow = hubRes.rows[0] || {};
+  const shape = (row) => ({
+    ...row,
+    aiApiKey: row?.aiApiKey ? "********" : "",
+    aiApiKeySet: Boolean(row?.aiApiKey),
+    hubChatEnabled: hubRow.hub_chat_enabled !== false,
+    hubChatUrl: String(hubRow.hub_chat_url || "").trim() || HUB_CHAT_DEFAULT_URL,
+    hubChatKey: hubRow.hub_chat_key ? "********" : "",
+    hubChatKeySet: Boolean(hubRow.hub_chat_key)
+  });
   if (!rows[0]) {
     const [defaults2] = await db.insert(botSettingsTable).values({ userId }).returning();
     res.json(shape(defaults2));
@@ -190133,6 +190192,19 @@ router13.put("/", async (req, res) => {
     updatedAt: /* @__PURE__ */ new Date()
   }).where(eq(botSettingsTable.userId, userId)).returning();
   clearBotSettingsCache(userId);
+  const hubSets = [];
+  const hubVals = [];
+  if (req.body.hubChatEnabled !== undefined) { hubVals.push(Boolean(req.body.hubChatEnabled)); hubSets.push("hub_chat_enabled = $" + hubVals.length); }
+  if (req.body.hubChatUrl !== undefined) { hubVals.push(String(req.body.hubChatUrl).trim().slice(0, 300)); hubSets.push("hub_chat_url = $" + hubVals.length); }
+  if (req.body.hubChatKey !== undefined) {
+    const hubKey = String(req.body.hubChatKey).trim();
+    if (hubKey && hubKey !== "********") { hubVals.push(hubKey.slice(0, 300)); hubSets.push("hub_chat_key = $" + hubVals.length); }
+  }
+  if (hubSets.length) {
+    hubVals.push(userId);
+    await pool.query("UPDATE bot_settings SET " + hubSets.join(", ") + ", updated_at = now() WHERE user_id = $" + hubVals.length, hubVals).catch((err) => console.error("[botSettings] hub update failed", err && err.message));
+    clearBotSettingsCache(userId);
+  }
   res.json(updated);
 });
 var botSettings_default = router13;
@@ -191821,6 +191893,7 @@ long/index.js:
 // =====================================================================
 
 var VOICE_DEFAULT_STT = "https://wabot-stt.zero-wabot.workers.dev/";
+var HUB_CHAT_DEFAULT_URL = "https://zero-hub-api.zero-wabot.workers.dev/studio/chat";
 var VOICE_TAG = "[voice]";
 
 function voiceNormalize(input) {
@@ -191883,6 +191956,9 @@ async function voiceEnsureSchema() {
     "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_stt_endpoint varchar(300)",
     "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS voice_max_seconds integer NOT NULL DEFAULT 120",
     "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS currency varchar(10) NOT NULL DEFAULT 'ج.م'",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS hub_chat_enabled boolean NOT NULL DEFAULT true",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS hub_chat_url varchar(300)",
+    "ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS hub_chat_key varchar(300)",
     "CREATE TABLE IF NOT EXISTS shop_products (id serial PRIMARY KEY, user_id varchar(255) NOT NULL, name text NOT NULL, aliases text, price numeric(10,2) NOT NULL DEFAULT 0, unit varchar(40), active boolean NOT NULL DEFAULT true, created_at timestamp NOT NULL DEFAULT now(), updated_at timestamp NOT NULL DEFAULT now())",
     "CREATE INDEX IF NOT EXISTS shop_products_user_idx ON shop_products (user_id)",
     "CREATE TABLE IF NOT EXISTS voice_orders (id serial PRIMARY KEY, user_id varchar(255) NOT NULL, phone_number varchar(60), contact_name text, transcript text, items jsonb, unknown_items jsonb, total numeric(10,2) NOT NULL DEFAULT 0, status varchar(20) NOT NULL DEFAULT 'confirmed', reply text, source varchar(20) NOT NULL DEFAULT 'whatsapp', audio_seconds integer, stt_ms integer, parse_ms integer, created_at timestamp NOT NULL DEFAULT now())",

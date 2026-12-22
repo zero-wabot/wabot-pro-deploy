@@ -60,6 +60,12 @@
       <div><label>نبرة الرد</label><input type="text" id="aiTone" placeholder="ودود ومحترم" /></div>
       <div><label>مفتاح المسار (اختياري)</label><input type="password" id="aiApiKey" placeholder="لو المسار محتاج مفتاح" /></div>
     </div>
+    <div class="switch" style="margin-top:14px"><input type="checkbox" id="hubChatEnabled"><span>خلّي البوت يرد بعقل البوت بتاع تلجرام (Momen) الأول</span></div>
+    <p class="hint" style="margin-top:-4px">لو المسار ده وقع أو رجّع رد فاضي، البوت يرجع تلقائي للمسار اللي فوق. سيب المفتاح فاضي = المسار ده مقفول.</p>
+    <label>مسار العقل المشترك</label>
+    <input type="text" id="hubChatUrl" placeholder="https://zero-hub-api.zero-wabot.workers.dev/studio/chat" />
+    <label>مفتاح المسار (X-Hub-Key)</label>
+    <input type="password" id="hubChatKey" placeholder="لو محفوظ قبل كده هتلاقيه ********" />
   </div>
 
   <div class="card">
@@ -163,6 +169,7 @@ function fill(s){
   setChk("outOfHoursEnabled",s.outOfHoursEnabled); setVal("outOfHoursMode",s.outOfHoursMode||"away_only"); setVal("outOfHoursMessage",s.outOfHoursMessage);
   setChk("leadCaptureEnabled",s.leadCaptureEnabled);
   setVal("fallbackMessage",s.fallbackMessage); setVal("humanHandoffMessage",s.humanHandoffMessage); setVal("unknownPriceMessage",s.unknownPriceMessage);
+  setChk("hubChatEnabled",s.hubChatEnabled!==false); setVal("hubChatUrl",s.hubChatUrl||"https://zero-hub-api.zero-wabot.workers.dev/studio/chat"); setVal("hubChatKey","");
 }
 function collect(){
   var body={
@@ -172,7 +179,8 @@ function collect(){
     workingHours:val("workingHours"), workingDays:pickedDays(), timezone:val("timezone"),
     outOfHoursEnabled:chk("outOfHoursEnabled"), outOfHoursMode:val("outOfHoursMode"), outOfHoursMessage:val("outOfHoursMessage"),
     leadCaptureEnabled:chk("leadCaptureEnabled"), fallbackMessage:val("fallbackMessage"),
-    humanHandoffMessage:val("humanHandoffMessage"), unknownPriceMessage:val("unknownPriceMessage")
+    humanHandoffMessage:val("humanHandoffMessage"), unknownPriceMessage:val("unknownPriceMessage"),
+    hubChatEnabled:chk("hubChatEnabled"), hubChatUrl:val("hubChatUrl"), hubChatKey:val("hubChatKey")
   };
   var k=val("aiApiKey");
   if(k) body.aiApiKey=k;

@@ -1,0 +1,567 @@
+
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --cell-hover: rgba(46, 30, 90, 0.9);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-gold: #ffb703;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --x-color: #a855f7;
+  --o-color: #ffb703;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  animation: grid-move 8s linear infinite;
+  z-index: 0;
+}
+
+@keyframes grid-move {
+  from { background-position: 0 0; }
+  to { background-position: 26px 26px; }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 370px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--neon-teal);
+  text-shadow: 0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4);
+  letter-spacing: 0.5px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--neon-violet);
+  font-weight: 700;
+  text-shadow: 0 0 8px var(--neon-violet);
+}
+
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--neon-violet);
+  box-shadow: 0 0 10px var(--neon-violet);
+  animation: blink 1.3s ease-in-out infinite;
+}
+
+@keyframes blink { 50% { opacity: .3; } }
+
+.badges-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  min-height: 22px;
+  flex-wrap: wrap;
+}
+
+.achievement {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(255,224,102,0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  animation: badge-in .3s ease;
+}
+
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.score-box {
+  background: var(--cell);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 4px;
+}
+
+.score-title { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.score-val { font-size: 17px; font-weight: 800; }
+
+.status {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 20px;
+  margin-bottom: 12px;
+  color: var(--neon-teal);
+  text-shadow: 0 0 8px rgba(34,224,200,0.4);
+}
+
+.board-wrap { position: relative; margin-bottom: 12px; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  background: var(--cell);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.cell:hover { background: var(--cell-hover); box-shadow: 0 0 16px rgba(168,85,247,0.3); }
+.cell:active { transform: scale(0.9); }
+
+.cell.x { color: var(--x-color); text-shadow: 0 0 12px var(--x-color); animation: mark-in .2s ease; }
+.cell.o { color: var(--o-color); text-shadow: 0 0 12px var(--o-color); animation: mark-in .2s ease; }
+
+@keyframes mark-in {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.cell.hint-cell {
+  box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,224,102,0.5);
+  animation: hint-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.cell.win-cell {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(255,224,102,0.6);
+}
+
+#winLineSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#winLineSvg line {
+  stroke: var(--gold);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--gold));
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  animation: draw-line .4s ease forwards;
+}
+
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn {
+  border: 0;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: transform .1s ease, opacity .2s ease;
+}
+
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.restart-btn {
+  background: linear-gradient(90deg, var(--neon-violet), var(--neon-teal));
+  color: #0a0518;
+}
+
+.hint-btn {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+</style>
+
+<main class="stage">
+  <div class="card">
+    <div class="header">
+      <div class="title">❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 XO</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+
+    <div class="badges-row" id="badgesRow"></div>
+
+    <div class="scores">
+      <div class="score-box">
+        <div class="score-title">❌ أنت</div>
+        <div class="score-val" id="scoreX">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-title">🤝 تعادل</div>
+        <div class="score-val" id="scoreDraw">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-title">🤖 البوت</div>
+        <div class="score-val" id="scoreO">0</div>
+      </div>
+    </div>
+
+    <div class="status" id="status">دورك للعب (❌)</div>
+
+    <div class="board-wrap">
+      <div class="board" id="board">
+        <div class="cell" data-i="0"></div>
+        <div class="cell" data-i="1"></div>
+        <div class="cell" data-i="2"></div>
+        <div class="cell" data-i="3"></div>
+        <div class="cell" data-i="4"></div>
+        <div class="cell" data-i="5"></div>
+        <div class="cell" data-i="6"></div>
+        <div class="cell" data-i="7"></div>
+        <div class="cell" data-i="8"></div>
+      </div>
+      <svg id="winLineSvg" viewBox="0 0 300 300"></svg>
+    </div>
+
+    <div class="controls">
+      <button class="btn hint-btn" id="hintBtn">💡 تلميح (<span id="hintCount">3</span>)</button>
+      <button class="btn restart-btn" id="restart">🔄 إعادة</button>
+    </div>
+
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Smart Engine</div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const cells = document.querySelectorAll('.cell');
+  const statusEl = document.getElementById('status');
+  const restartBtn = document.getElementById('restart');
+  const hintBtn = document.getElementById('hintBtn');
+  const hintCountEl = document.getElementById('hintCount');
+  const scoreXEl = document.getElementById('scoreX');
+  const scoreOEl = document.getElementById('scoreO');
+  const scoreDrawEl = document.getElementById('scoreDraw');
+  const winLineSvg = document.getElementById('winLineSvg');
+  const badgesRow = document.getElementById('badgesRow');
+
+  let board = ['', '', '', '', '', '', '', '', ''];
+  let currentPlayer = 'X';
+  let isGameActive = true;
+  let hintsLeft = 3;
+  let winStreak = 0;
+  const unlockedBadges = new Set();
+
+  let scores = { X: 0, O: 0, draw: 0 };
+
+  const human = 'X';
+  const ai = 'O';
+
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  function playSound(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === 'click') {
+        osc.frequency.setValueAtTime(500, now);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      } else if (type === 'win') {
+        osc.frequency.setValueAtTime(700, now);
+        osc.frequency.setValueAtTime(1000, now + 0.1);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      } else if (type === 'lose') {
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.setValueAtTime(140, now + 0.1);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      } else if (type === 'hint') {
+        osc.frequency.setValueAtTime(900, now);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      }
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } catch (e) {}
+  }
+
+  function unlockBadge(key, label) {
+    if (unlockedBadges.has(key)) return;
+    unlockedBadges.add(key);
+    const el = document.createElement('span');
+    el.className = 'achievement';
+    el.textContent = label;
+    badgesRow.appendChild(el);
+  }
+
+  function handleCellClick(e) {
+    const idx = e.target.dataset.i;
+    if (idx === undefined || board[idx] !== '' || !isGameActive || currentPlayer !== human) return;
+    clearHint();
+    makeMove(idx, human);
+
+    if (isGameActive && currentPlayer === ai) {
+      statusEl.textContent = '🤖 البوت يفكر...';
+      setTimeout(smartMove, 350);
+    }
+  }
+
+  function makeMove(idx, player) {
+    board[idx] = player;
+    cells[idx].textContent = player === 'X' ? '❌' : '⭕';
+    cells[idx].classList.add(player.toLowerCase());
+    playSound('click');
+
+    const winInfo = getWinPattern(board, player);
+    if (winInfo) {
+      drawWinLine(winInfo);
+      winInfo.forEach(i => cells[i].classList.add('win-cell'));
+
+      if (player === human) {
+        statusEl.textContent = '🎉 مبارك! لقد انتصرت!';
+        scores.X++;
+        winStreak++;
+        if (winStreak === 3) unlockBadge('streak3', '🔥 ثلاث انتصارات متتالية');
+        if (scores.X === 1) unlockBadge('first-win', '🏆 أول فوز');
+        playSound('win');
+      } else {
+        statusEl.textContent = '🤖 فاز البوت هذه المرة!';
+        scores.O++;
+        winStreak = 0;
+        playSound('lose');
+      }
+      updateScores();
+      isGameActive = false;
+      return;
+    }
+
+    if (board.every(cell => cell !== '')) {
+      statusEl.textContent = '🤝 تعادل ممتاز!';
+      scores.draw++;
+      updateScores();
+      isGameActive = false;
+      return;
+    }
+
+    currentPlayer = currentPlayer === human ? ai : human;
+    if (currentPlayer === human) {
+      statusEl.textContent = 'دورك للعب (❌)';
+    }
+  }
+
+  function smartMove() {
+    let emptyIndices = board.map((val, idx) => val === '' ? idx : null).filter(v => v !== null);
+    if (emptyIndices.length === 0 || !isGameActive) return;
+
+    let makeMistake = Math.random() < 0.2;
+
+    if (makeMistake) {
+      let randomChoice = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      makeMove(randomChoice, ai);
+      return;
+    }
+
+    const move = bestMoveFor(ai);
+    makeMove(move, ai);
+  }
+
+  function bestMoveFor(player) {
+    const opponent = player === ai ? human : ai;
+    let bestScore = -Infinity;
+    let move;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === '') {
+        board[i] = player;
+        let score = minimax(board, 0, false, player, opponent);
+        board[i] = '';
+        if (score > bestScore) {
+          bestScore = score;
+          move = i;
+        }
+      }
+    }
+    return move;
+  }
+
+  function minimax(currBoard, depth, isMaximizing, me, opp) {
+    if (checkWin(currBoard, me)) return 10 - depth;
+    if (checkWin(currBoard, opp)) return depth - 10;
+    if (currBoard.every(cell => cell !== '')) return 0;
+
+    if (isMaximizing) {
+      let bestScore = -Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (currBoard[i] === '') {
+          currBoard[i] = me;
+          bestScore = Math.max(bestScore, minimax(currBoard, depth + 1, false, me, opp));
+          currBoard[i] = '';
+        }
+      }
+      return bestScore;
+    } else {
+      let bestScore = Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (currBoard[i] === '') {
+          currBoard[i] = opp;
+          bestScore = Math.min(bestScore, minimax(currBoard, depth + 1, true, me, opp));
+          currBoard[i] = '';
+        }
+      }
+      return bestScore;
+    }
+  }
+
+  function checkWin(b, player) {
+    return winPatterns.some(pattern => pattern.every(idx => b[idx] === player));
+  }
+
+  function getWinPattern(b, player) {
+    return winPatterns.find(pattern => pattern.every(idx => b[idx] === player)) || null;
+  }
+
+  function drawWinLine(pattern) {
+    const centers = [
+      [50,50],[150,50],[250,50],
+      [50,150],[150,150],[250,150],
+      [50,250],[150,250],[250,250]
+    ];
+    const [a, , c] = pattern;
+    const [x1, y1] = centers[a];
+    const [x2, y2] = centers[c];
+    winLineSvg.innerHTML = '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"></line>';
+  }
+
+  function clearHint() {
+    cells.forEach(c => c.classList.remove('hint-cell'));
+  }
+
+  hintBtn.addEventListener('click', () => {
+    if (hintsLeft <= 0 || !isGameActive || currentPlayer !== human) return;
+    clearHint();
+    const suggestion = bestMoveFor(human);
+    if (suggestion === undefined) return;
+    cells[suggestion].classList.add('hint-cell');
+    hintsLeft--;
+    hintCountEl.textContent = hintsLeft;
+    if (hintsLeft === 0) hintBtn.disabled = true;
+    playSound('hint');
+    if (hintsLeft === 0) unlockBadge('hint-master', '💡 استخدمت كل التلميحات');
+  });
+
+  function updateScores() {
+    scoreXEl.textContent = scores.X;
+    scoreOEl.textContent = scores.O;
+    scoreDrawEl.textContent = scores.draw;
+  }
+
+  function resetGame() {
+    board = ['', '', '', '', '', '', '', '', ''];
+    currentPlayer = human;
+    isGameActive = true;
+    statusEl.textContent = 'دورك للعب (❌)';
+    winLineSvg.innerHTML = '';
+    hintsLeft = 3;
+    hintCountEl.textContent = hintsLeft;
+    hintBtn.disabled = false;
+    cells.forEach(cell => {
+      cell.textContent = '';
+      cell.className = 'cell';
+    });
+  }
+
+  cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+  restartBtn.onclick = resetGame;
+})();
+</script>

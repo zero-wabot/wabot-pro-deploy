@@ -1,0 +1,882 @@
+
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --cell-hover: rgba(46, 30, 90, 0.9);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-gold: #ffb703;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --red-suit: #ff5c7a;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Color Emoji", sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  min-height: 100vh;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  user-select: none;
+}
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 0%, #170b30 0%, #08060f 55%, #06050f 100%);
+}
+
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  animation: grid-move 8s linear infinite;
+  z-index: 0;
+}
+
+@keyframes grid-move {
+  from { background-position: 0 0; }
+  to { background-position: 26px 26px; }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 370px;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--neon-teal);
+  text-shadow: 0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4);
+  letter-spacing: 0.5px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--neon-violet);
+  font-weight: 700;
+  text-shadow: 0 0 8px var(--neon-violet);
+}
+
+.dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--neon-violet);
+  box-shadow: 0 0 10px var(--neon-violet);
+  animation: blink 1.3s ease-in-out infinite;
+}
+
+@keyframes blink { 50% { opacity: .3; } }
+
+.badges-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  min-height: 22px;
+  flex-wrap: wrap;
+}
+
+.achievement {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(255,224,102,0.12);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  animation: badge-in .3s ease;
+}
+
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.score-box {
+  background: var(--cell);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 4px;
+}
+
+.score-title { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.score-val { font-size: 17px; font-weight: 800; }
+
+.status {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 20px;
+  margin-bottom: 10px;
+  color: var(--neon-teal);
+  text-shadow: 0 0 8px rgba(34,224,200,0.4);
+}
+
+.status.final-win { color: var(--gold); text-shadow: 0 0 12px var(--gold); font-size: 16px; }
+.status.final-lose { color: var(--red-suit); text-shadow: 0 0 12px rgba(255,92,122,.6); font-size: 16px; }
+.status.final-draw { color: var(--neon-violet); text-shadow: 0 0 12px rgba(168,85,247,.6); font-size: 16px; }
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.deck-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+  min-height: 56px;
+}
+
+.mini {
+  aspect-ratio: 0.72;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  animation: card-in .25s ease;
+}
+
+.mini.back {
+  background: repeating-linear-gradient(45deg, #1a0f33, #1a0f33 5px, #241345 5px, #241345 10px);
+  border: 1px solid var(--line);
+  color: rgba(168,85,247,.75);
+  box-shadow: inset 0 0 12px rgba(168,85,247,.15);
+}
+
+.mini.empty {
+  background: transparent;
+  border: 1px dashed rgba(168,85,247,0.15);
+}
+
+.mini.face {
+  direction: ltr;
+  background: linear-gradient(160deg, rgba(40,27,76,0.95), rgba(18,12,34,0.95));
+  border: 1px solid var(--line);
+  font-size: 12px;
+  aspect-ratio: auto;
+  height: 34px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+.mini.face.red { color: var(--red-suit); text-shadow: 0 0 8px rgba(255,92,122,.45); }
+.mini.face.dark { color: #ece6ff; }
+.mini.face.gold { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,209,102,.35); }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+
+.table-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  min-height: 104px;
+}
+
+.slot {
+  width: 76px;
+  aspect-ratio: 0.72;
+  border-radius: 12px;
+  border: 1px dashed rgba(168,85,247,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(154,143,194,0.5);
+  font-size: 18px;
+  font-weight: 800;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.slot.filled { border: 0; }
+
+.slot-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.slot-cap {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.vs {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.verdict {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 16px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  transition: color .2s ease;
+}
+
+.verdict.v-win { color: var(--gold); text-shadow: 0 0 10px rgba(255,209,102,.5); }
+.verdict.v-lose { color: var(--red-suit); text-shadow: 0 0 10px rgba(255,92,122,.4); }
+
+.cface {
+  position: relative;
+  background: linear-gradient(160deg, rgba(40,27,76,0.95), rgba(18,12,34,0.95));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, opacity .2s ease;
+  animation: card-in .22s ease;
+}
+
+.cface .rank { font-size: 14px; font-weight: 900; line-height: 1; align-self: flex-start; }
+.cface .suit { font-size: 25px; line-height: 1; text-align: center; margin: auto 0; }
+
+.cface.red .rank, .cface.red .suit { color: var(--red-suit); text-shadow: 0 0 8px rgba(255,92,122,.45); }
+.cface.dark .rank, .cface.dark .suit { color: #ece6ff; text-shadow: 0 0 8px rgba(236,230,255,.25); }
+
+.cface.win {
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(255,209,102,0.6);
+}
+
+.cface.lose { opacity: .45; }
+
+.cface.hint-card {
+  box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(255,224,102,0.5);
+  animation: hint-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes hint-pulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.hand {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+  min-height: 74px;
+}
+
+.hand .cface:hover { transform: translateY(-6px); box-shadow: 0 0 18px rgba(168,85,247,0.45); border-color: var(--neon-violet); }
+.hand .cface:active { transform: scale(0.94); }
+.hand .cface.dead { cursor: default; opacity: .5; }
+.hand .cface.dead:hover { transform: none; box-shadow: none; border-color: var(--line); }
+
+.piles {
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn {
+  border: 0;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+  transition: transform .1s ease, opacity .2s ease;
+}
+
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.restart-btn {
+  background: linear-gradient(90deg, var(--neon-violet), var(--neon-teal));
+  color: #0a0518;
+}
+
+.hint-btn {
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+.footer {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+</style>
+
+<main class="stage" dir="rtl">
+  <div class="card">
+    <div class="header">
+      <div class="title">🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 ورق</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+
+    <div class="badges-row" id="badgesRow"></div>
+
+    <div class="scores">
+      <div class="score-box">
+        <div class="score-title">🏆 أنت</div>
+        <div class="score-val" id="scoreWin">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-title">🤝 تعادل</div>
+        <div class="score-val" id="scoreDraw">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-title">🤖 البوت</div>
+        <div class="score-val" id="scoreLose">0</div>
+      </div>
+    </div>
+
+    <div class="status" id="status">دورك — اختار ورقة</div>
+
+    <div class="label-row">
+      <span>ورق البوت</span>
+      <span id="botCount">4 ورقات</span>
+    </div>
+    <div class="deck-row" id="botHand"></div>
+
+    <div class="table-area">
+      <div class="slot-wrap">
+        <div class="slot" id="slotPlayer"><span>—</span></div>
+        <div class="slot-cap">أنت</div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="slot-wrap">
+        <div class="slot" id="slotBot"><span>—</span></div>
+        <div class="slot-cap">البوت</div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <div class="label-row">
+      <span>ورقك</span>
+      <span id="roundLabel">الجولة 1 / 4</span>
+    </div>
+    <div class="hand" id="playerHand"></div>
+
+    <div class="piles" id="piles">ورقك: 0 • ورق البوت: 0</div>
+
+    <div class="controls">
+      <button class="btn hint-btn" id="hintBtn">تلميح (<span id="hintCount">3</span>)</button>
+      <button class="btn restart-btn" id="restart">إعادة</button>
+    </div>
+
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Cards Engine</div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const SUITS = [
+    { ch: '♠', red: false },
+    { ch: '♥', red: true },
+    { ch: '♦', red: true },
+    { ch: '♣', red: false }
+  ];
+  const RANKS = [
+    { v: 2, t: '2' }, { v: 3, t: '3' }, { v: 4, t: '4' }, { v: 5, t: '5' },
+    { v: 6, t: '6' }, { v: 7, t: '7' }, { v: 8, t: '8' }, { v: 9, t: '9' },
+    { v: 10, t: '10' }, { v: 11, t: 'J' }, { v: 12, t: 'Q' }, { v: 13, t: 'K' },
+    { v: 14, t: 'A' }
+  ];
+  const HAND_SIZE = 4;
+
+  const statusEl = document.getElementById('status');
+  const verdictEl = document.getElementById('verdict');
+  const restartBtn = document.getElementById('restart');
+  const hintBtn = document.getElementById('hintBtn');
+  const hintCountEl = document.getElementById('hintCount');
+  const scoreWinEl = document.getElementById('scoreWin');
+  const scoreDrawEl = document.getElementById('scoreDraw');
+  const scoreLoseEl = document.getElementById('scoreLose');
+  const badgesRow = document.getElementById('badgesRow');
+  const botHandEl = document.getElementById('botHand');
+  const playerHandEl = document.getElementById('playerHand');
+  const slotPlayer = document.getElementById('slotPlayer');
+  const slotBot = document.getElementById('slotBot');
+  const roundLabel = document.getElementById('roundLabel');
+  const botCountEl = document.getElementById('botCount');
+  const pilesEl = document.getElementById('piles');
+
+  let playerHand = [];
+  let botHand = [];
+  let playedP = null;
+  let playedB = null;
+  let roundNo = 0;
+  let pileP = 0;
+  let pileB = 0;
+  let collectedP = [];
+  let collectedB = [];
+  let phase = 'player';
+  let hintsLeft = 3;
+  let winStreak = 0;
+  const unlockedBadges = new Set();
+  let games = { win: 0, draw: 0, lose: 0 };
+
+  function playSound(type) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === 'click') {
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      } else if (type === 'win') {
+        osc.frequency.setValueAtTime(700, now);
+        osc.frequency.setValueAtTime(1000, now + 0.1);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      } else if (type === 'lose') {
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.setValueAtTime(140, now + 0.1);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      } else if (type === 'hint') {
+        osc.frequency.setValueAtTime(900, now);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      }
+      osc.start(now);
+      osc.stop(now + 0.4);
+    } catch (e) {}
+  }
+
+  function unlockBadge(key, label) {
+    if (unlockedBadges.has(key)) return;
+    unlockedBadges.add(key);
+    const el = document.createElement('span');
+    el.className = 'achievement';
+    el.textContent = label;
+    badgesRow.appendChild(el);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  function buildDeck() {
+    const deck = [];
+    SUITS.forEach(s => {
+      RANKS.forEach(r => {
+        deck.push({ v: r.v, t: r.t, ch: s.ch, red: s.red });
+      });
+    });
+    return shuffle(deck);
+  }
+
+  function faceEl(card, extraClass) {
+    const el = document.createElement('div');
+    el.className = 'cface ' + (card.red ? 'red' : 'dark') + (extraClass ? ' ' + extraClass : '');
+    const rank = document.createElement('div');
+    rank.className = 'rank';
+    rank.textContent = card.t;
+    const suit = document.createElement('div');
+    suit.className = 'suit';
+    suit.textContent = card.ch;
+    el.appendChild(rank);
+    el.appendChild(suit);
+    return el;
+  }
+
+  function renderHands() {
+    playerHandEl.innerHTML = '';
+    playerHand.forEach((card, i) => {
+      const el = faceEl(card, phase === 'player' ? '' : 'dead');
+      el.dataset.i = String(i);
+      el.addEventListener('click', onCardClick);
+      playerHandEl.appendChild(el);
+    });
+
+    botHandEl.innerHTML = '';
+    for (let i = 0; i < botHand.length; i++) {
+      const el = document.createElement('div');
+      el.className = 'mini back';
+      el.textContent = '𝐒𝐀𝐀𝐃';
+      botHandEl.appendChild(el);
+    }
+    botCountEl.textContent = botHand.length + ' ورقات';
+  }
+
+  function renderTable() {
+    slotPlayer.innerHTML = '';
+    slotBot.innerHTML = '';
+    if (playedP) {
+      slotPlayer.classList.add('filled');
+      const p = faceEl(playedP);
+      slotPlayer.appendChild(p);
+    } else {
+      slotPlayer.classList.remove('filled');
+      const dash = document.createElement('span');
+      dash.textContent = '—';
+      slotPlayer.appendChild(dash);
+    }
+    if (playedB) {
+      slotBot.classList.add('filled');
+      const b = faceEl(playedB);
+      slotBot.appendChild(b);
+    } else {
+      slotBot.classList.remove('filled');
+      const dash = document.createElement('span');
+      dash.textContent = '—';
+      slotBot.appendChild(dash);
+    }
+  }
+
+  function renderScores() {
+    scoreWinEl.textContent = games.win;
+    scoreDrawEl.textContent = games.draw;
+    scoreLoseEl.textContent = games.lose;
+    roundLabel.textContent = 'الجولة ' + ltr(Math.min(roundNo + 1, HAND_SIZE) + ' / ' + HAND_SIZE);
+    pilesEl.textContent = 'ورقك: ' + pileP + ' • ورق البوت: ' + pileB;
+  }
+
+  function setStatus(text, cls) {
+    statusEl.className = 'status' + (cls ? ' ' + cls : '');
+    statusEl.textContent = text;
+  }
+
+  function setVerdict(text, cls) {
+    verdictEl.className = 'verdict' + (cls ? ' ' + cls : '');
+    verdictEl.textContent = text || '';
+  }
+
+  function onCardClick(e) {
+    const el = e.currentTarget;
+    if (phase !== 'player') return;
+    const idx = Number(el.dataset.i);
+    if (isNaN(idx) || !playerHand[idx]) return;
+    clearHint();
+    playedP = playerHand.splice(idx, 1)[0];
+    phase = 'bot';
+    playSound('click');
+    setStatus('🤖 البوت بيفكر...');
+    setVerdict('');
+    renderHands();
+    renderTable();
+    setTimeout(botPlay, 420);
+  }
+
+  function botPick() {
+    const pv = playedP ? playedP.v : 0;
+    const order = botHand.map((c, i) => ({ c: c, i: i }));
+    if (Math.random() < 0.2) {
+      return order[Math.floor(Math.random() * order.length)].i;
+    }
+    const winners = order.filter(o => o.c.v > pv).sort((a, b) => a.c.v - b.c.v);
+    if (winners.length) return winners[0].i;
+    return order.sort((a, b) => a.c.v - b.c.v)[0].i;
+  }
+
+  function botPlay() {
+    if (phase !== 'bot' || !botHand.length) return;
+    const idx = botPick();
+    playedB = botHand.splice(idx, 1)[0];
+    phase = 'reveal';
+    renderHands();
+    renderTable();
+    setTimeout(resolveRound, 700);
+  }
+
+  function resolveRound() {
+    if (!playedP || !playedB) return;
+    const pv = playedP.v;
+    const bv = playedB.v;
+    const pCard = slotPlayer.querySelector('.cface');
+    const bCard = slotBot.querySelector('.cface');
+
+    if (pv > bv) {
+      pileP += 2;
+      collectedP.push(playedP, playedB);
+      if (pCard) pCard.classList.add('win');
+      if (bCard) bCard.classList.add('lose');
+      setVerdict('👑 الجولة ليك — ' + ltr(playedP.t) + ' أعلى من ' + ltr(playedB.t), 'v-win');
+      playSound('win');
+    } else if (bv > pv) {
+      pileB += 2;
+      collectedB.push(playedP, playedB);
+      if (bCard) bCard.classList.add('win');
+      if (pCard) pCard.classList.add('lose');
+      setVerdict('🤖 الجولة للبوت — ' + ltr(playedB.t) + ' أعلى من ' + ltr(playedP.t), 'v-lose');
+      playSound('lose');
+    } else {
+      if (pCard) pCard.classList.add('lose');
+      if (bCard) bCard.classList.add('lose');
+      setVerdict('🤝 تعادل الجولة — ' + ltr(playedP.t) + ' قصاد ' + ltr(playedB.t), '');
+      playSound('click');
+    }
+    renderScores();
+    setStatus('');
+    phase = 'wait';
+    setTimeout(nextRound, 1200);
+  }
+
+  function nextRound() {
+    roundNo++;
+    if (roundNo >= HAND_SIZE) {
+      finishGame();
+      return;
+    }
+    playedP = null;
+    playedB = null;
+    renderTable();
+    phase = 'player';
+    setStatus('دورك — اختار ورقة');
+    setVerdict('');
+    renderHands();
+    renderScores();
+  }
+
+  function highestPile(cards) {
+    return cards.map(c => c.v).sort((a, b) => b - a);
+  }
+
+  function topCard(cards) {
+    return cards.slice().sort((a, b) => b.v - a.v)[0];
+  }
+
+  function renderFinal() {
+    playerHandEl.innerHTML = '';
+    collectedP.slice().sort((a, b) => b.v - a.v).forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'mini face gold ' + (c.red ? 'red' : 'dark');
+      el.textContent = c.t + c.ch;
+      playerHandEl.appendChild(el);
+    });
+    botHandEl.innerHTML = '';
+    collectedB.slice().sort((a, b) => b.v - a.v).forEach(c => {
+      const el = document.createElement('div');
+      el.className = 'mini face ' + (c.red ? 'red' : 'dark');
+      el.textContent = c.t + c.ch;
+      botHandEl.appendChild(el);
+    });
+    botCountEl.textContent = collectedB.length + ' ورقة';
+  }
+
+  function tieBreak() {
+    const hp = highestPile(collectedP);
+    const hb = highestPile(collectedB);
+    for (let i = 0; i < Math.min(hp.length, hb.length); i++) {
+      if (hp[i] !== hb[i]) return hp[i] > hb[i] ? 'p' : 'b';
+    }
+    return 'd';
+  }
+
+  function finishGame() {
+    phase = 'over';
+    let msg = '';
+    let cls = '';
+    let verdictText = '';
+    if (pileP === pileB) {
+      const tb = tieBreak();
+      if (tb === 'p') {
+
+        verdictText = '⚖️ التعادل اتحسم بأعلى ورقة كسبتها: ' + ltr(topCard(collectedP).t + topCard(collectedP).ch);
+      } else if (tb === 'b') {
+        verdictText = '⚖️ التعادل اتحسم بأعلى ورقة كسبها البوت: ' + ltr(topCard(collectedB).t + topCard(collectedB).ch);
+      } else {
+        verdictText = '⚖️ تعادل كامل حتى في أعلى ورقة';
+      }
+      if (tb === 'p') {
+        msg = '🎉 كسبت بالحسم! ' + pileP + ' قصاد ' + pileB;
+        cls = 'final-win';
+        games.win++;
+        winStreak++;
+        unlockBadge('first-win', '🏆 أول فوز');
+        if (winStreak === 3) unlockBadge('streak3', '🔥 ثلاث انتصارات متتالية');
+        playSound('win');
+        setStatus(msg, cls);
+        setVerdict(verdictText, 'v-win');
+        renderScores();
+        renderFinal();
+        return;
+      }
+      if (tb === 'b') {
+        msg = '🤖 البوت كسب بالحسم ' + pileB + ' قصاد ' + pileP;
+        cls = 'final-lose';
+        games.lose++;
+        winStreak = 0;
+        playSound('lose');
+        setStatus(msg, cls);
+        setVerdict(verdictText, 'v-lose');
+        renderScores();
+        renderFinal();
+        return;
+      }
+      msg = '🤝 تعادل — ' + pileP + ' لكل واحد';
+      cls = 'final-draw';
+      games.draw++;
+      winStreak = 0;
+      unlockBadge('draw', '🤝 أول تعادل');
+      playSound('click');
+      setStatus(msg, cls);
+      setVerdict(verdictText, '');
+      renderScores();
+      renderFinal();
+      return;
+    }
+    if (pileP > pileB) {
+      msg = '🎉 كسبت اللعبة! ' + pileP + ' قصاد ' + pileB;
+      cls = 'final-win';
+      games.win++;
+      winStreak++;
+      unlockBadge('first-win', '🏆 أول فوز');
+      if (winStreak === 3) unlockBadge('streak3', '🔥 ثلاث انتصارات متتالية');
+      if (pileB === 0) unlockBadge('sweep', '👑 اكتساح كامل');
+      playSound('win');
+    } else if (pileB > pileP) {
+      msg = '🤖 البوت كسب اللعبة ' + pileB + ' قصاد ' + pileP;
+      cls = 'final-lose';
+      games.lose++;
+      winStreak = 0;
+      playSound('lose');
+    } else {
+      msg = '🤝 تعادل — ' + pileP + ' لكل واحد';
+      cls = 'final-draw';
+      games.draw++;
+      winStreak = 0;
+      unlockBadge('draw', '🤝 أول تعادل');
+      playSound('click');
+    }
+    setStatus(msg, cls);
+    setVerdict('دوس إعادة لتوزيع جديد', '');
+    renderScores();
+    renderFinal();
+  }
+
+  function ltr(text) {
+    return '⁦' + text + '⁩';
+  }
+
+  function clearHint() {
+    playerHandEl.querySelectorAll('.hint-card').forEach(c => c.classList.remove('hint-card'));
+  }
+
+  hintBtn.addEventListener('click', () => {
+    if (hintsLeft <= 0 || phase !== 'player' || !playerHand.length) return;
+    clearHint();
+    let best = 0;
+    for (let i = 1; i < playerHand.length; i++) {
+      if (playerHand[i].v > playerHand[best].v) best = i;
+    }
+    const el = playerHandEl.children[best];
+    if (el) el.classList.add('hint-card');
+    hintsLeft--;
+    hintCountEl.textContent = hintsLeft;
+    if (hintsLeft === 0) hintBtn.disabled = true;
+    setVerdict('💡 أقوى ورقة عندك: ' + ltr(playerHand[best].t + playerHand[best].ch), 'v-win');
+    playSound('hint');
+    if (hintsLeft === 0) unlockBadge('hint-master', '💡 استخدمت كل التلميحات');
+  });
+
+  function deal() {
+    const deck = buildDeck();
+    playerHand = deck.slice(0, HAND_SIZE).sort((a, b) => a.v - b.v);
+    botHand = deck.slice(HAND_SIZE, HAND_SIZE * 2);
+    playedP = null;
+    playedB = null;
+    roundNo = 0;
+    pileP = 0;
+    pileB = 0;
+    collectedP = [];
+    collectedB = [];
+    phase = 'player';
+    hintsLeft = 3;
+    hintCountEl.textContent = hintsLeft;
+    hintBtn.disabled = false;
+    setStatus('دورك — اختار ورقة');
+    setVerdict('');
+    renderTable();
+    renderHands();
+    renderScores();
+  }
+
+  restartBtn.onclick = () => {
+    playSound('click');
+    deal();
+  };
+
+  deal();
+})();
+</script>

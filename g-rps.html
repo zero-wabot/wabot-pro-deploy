@@ -1,0 +1,189 @@
+
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --red-suit: #ff5c7a;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Color Emoji", sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100vh; background:transparent; color:var(--text); font-family:var(--font); user-select:none; }
+.stage {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px 12px; position:relative; overflow:hidden;
+  background: radial-gradient(circle at 50% 0%, #170b30 0%, #08060f 55%, #06050f 100%);
+}
+.stage::before {
+  content:''; position:absolute; inset:0;
+  background-image: linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size:26px 26px; animation:grid-move 8s linear infinite; z-index:0;
+}
+@keyframes grid-move { from { background-position:0 0; } to { background-position:26px 26px; } }
+.card {
+  position:relative; z-index:1; width:100%; max-width:370px; background:var(--card);
+  backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:22px; padding:18px;
+  box-shadow:var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+.header { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+.title { font-size:18px; font-weight:800; color:var(--neon-teal); text-shadow:0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4); letter-spacing:0.5px; }
+.badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neon-violet); font-weight:700; text-shadow:0 0 8px var(--neon-violet); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--neon-violet); box-shadow:0 0 10px var(--neon-violet); animation:blink 1.3s ease-in-out infinite; }
+@keyframes blink { 50% { opacity:.3; } }
+.badges-row { display:flex; gap:6px; margin-bottom:10px; min-height:22px; flex-wrap:wrap; }
+.achievement { font-size:10px; padding:3px 8px; border-radius:20px; background:rgba(255,224,102,0.12); border:1px solid var(--gold); color:var(--gold); animation:badge-in .3s ease; }
+@keyframes badge-in { from { opacity:0; transform:scale(0.6); } to { opacity:1; transform:scale(1); } }
+.scores { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px; text-align:center; }
+.score-box { background:var(--cell); border:1px solid var(--line); border-radius:12px; padding:8px 4px; }
+.score-title { font-size:11px; color:var(--muted); margin-bottom:2px; }
+.score-val { font-size:17px; font-weight:800; }
+.status { text-align:center; font-size:14px; font-weight:700; min-height:20px; margin-bottom:10px; color:var(--neon-teal); text-shadow:0 0 8px rgba(34,224,200,0.4); }
+.status.win { color:var(--gold); text-shadow:0 0 12px var(--gold); }
+.status.lose { color:var(--red-suit); text-shadow:0 0 12px rgba(255,92,122,.6); }
+.verdict { text-align:center; font-size:12px; font-weight:800; min-height:16px; margin-bottom:10px; color:var(--muted); }
+.verdict.v-win { color:var(--gold); text-shadow:0 0 10px rgba(255,209,102,.5); }
+.verdict.v-lose { color:var(--red-suit); }
+.controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btn { border:0; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0; cursor:pointer; transition:transform .1s ease, opacity .2s ease; font-family:inherit; }
+.btn:active { transform:scale(0.96); }
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+.primary { background:linear-gradient(90deg, var(--neon-violet), var(--neon-teal)); color:#0a0518; }
+.ghost { background:transparent; border:1px solid var(--gold); color:var(--gold); }
+.footer { text-align:center; margin-top:12px; font-size:11px; color:var(--muted); }
+</style>
+<main class="stage" dir="rtl">
+  <div class="card">
+    <div class="header">
+      <div class="title">✊ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 حجرة ورقة مقص</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+    <div class="badges-row" id="badgesRow"></div>
+
+    <div class="scores">
+      <div class="score-box"><div class="score-title">🏆 أنت</div><div class="score-val" id="wins">0</div></div>
+      <div class="score-box"><div class="score-title">🤝 تعادل</div><div class="score-val" id="draws">0</div></div>
+      <div class="score-box"><div class="score-title">🤖 البوت</div><div class="score-val" id="losses">0</div></div>
+    </div>
+    <div class="status" id="status">اختار حركتك</div>
+    <div class="arena">
+      <div class="pick" id="pickYou">❔</div>
+      <div class="vs">VS</div>
+      <div class="pick" id="pickBot">❔</div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="moves">
+      <button class="move" data-move="rock">✊<span>حجرة</span></button>
+      <button class="move" data-move="paper">✋<span>ورقة</span></button>
+      <button class="move" data-move="scissors">✌️<span>مقص</span></button>
+    </div>
+    <style>
+      .arena { display:flex; align-items:center; justify-content:center; gap:12px; margin:4px 0 10px; }
+      .pick { width:92px; height:92px; border-radius:20px; background:var(--cell); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:38px; }
+      .pick.win { border-color:var(--gold); box-shadow:0 0 20px rgba(255,209,102,.5); }
+      .pick.lose { opacity:.5; }
+      .vs { font-size:11px; font-weight:900; color:var(--muted); }
+      .moves { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+      .move { border:1px solid var(--line); background:var(--cell); color:var(--text); border-radius:16px; padding:10px 0 8px; font-size:26px; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; transition:transform .1s ease, border-color .15s ease; }
+      .move span { font-size:11px; color:var(--muted); font-weight:700; }
+      .move:hover { border-color:var(--neon-violet); }
+      .move:active { transform:scale(0.95); }
+    </style>
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Games Engine</div>
+  </div>
+</main>
+<script>
+
+(() => {
+  const ICON = { rock: '✊', paper: '✋', scissors: '✌️' };
+  const NAME = { rock: 'حجرة', paper: 'ورقة', scissors: 'مقص' };
+  const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+  const pickYou = document.getElementById('pickYou');
+  const pickBot = document.getElementById('pickBot');
+  const statusEl = document.getElementById('status');
+  const verdictEl = document.getElementById('verdict');
+  const winsEl = document.getElementById('wins');
+  const drawsEl = document.getElementById('draws');
+  const lossesEl = document.getElementById('losses');
+  const badgesRow = document.getElementById('badgesRow');
+  let wins = 0, draws = 0, losses = 0, streak = 0, busy = false;
+  const unlocked = new Set();
+
+  function badge(key, label) {
+    if (unlocked.has(key)) return;
+    unlocked.add(key);
+    const el = document.createElement('span');
+    el.className = 'achievement';
+    el.textContent = label;
+    badgesRow.appendChild(el);
+  }
+
+  function sound(freq, ms) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.03, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+      o.start(); o.stop(ctx.currentTime + ms / 1000);
+    } catch (e) {}
+  }
+
+  function play(move) {
+    if (busy) return;
+    busy = true;
+    statusEl.className = 'status';
+    statusEl.textContent = '🤖 البوت بيختار...';
+    verdictEl.textContent = '';
+    pickYou.textContent = ICON[move];
+    pickYou.className = 'pick';
+    pickBot.className = 'pick';
+    let ticks = 0;
+    const keys = Object.keys(ICON);
+    const spin = setInterval(() => {
+      pickBot.textContent = ICON[keys[Math.floor(Math.random() * 3)]];
+      if (++ticks > 6) clearInterval(spin);
+    }, 80);
+
+    setTimeout(() => {
+      const bot = keys[Math.floor(Math.random() * 3)];
+      pickBot.textContent = ICON[bot];
+      if (bot === move) {
+        draws++;
+        pickYou.classList.add('lose'); pickBot.classList.add('lose');
+        statusEl.textContent = '🤝 تعادل — الاتنين ' + NAME[move];
+        verdictEl.textContent = '';
+        streak = 0;
+      } else if (BEATS[move] === bot) {
+        wins++;
+        pickYou.classList.add('win');
+        statusEl.textContent = '🎉 كسبت — ' + NAME[move] + ' بتغلب ' + NAME[bot];
+        verdictEl.textContent = 'البوت لعب ' + NAME[bot];
+        streak++;
+        if (streak === 3) badge('streak3', '🔥 تلات كسبات ورا بعض');
+        if (wins === 1) badge('first', '🏆 أول فوز');
+        sound(900, 140);
+      } else {
+        losses++;
+        pickBot.classList.add('win');
+        statusEl.textContent = '🤖 البوت كسب — ' + NAME[bot] + ' بتغلب ' + NAME[move];
+        verdictEl.textContent = '';
+        streak = 0;
+        sound(320, 160);
+      }
+      winsEl.textContent = wins; drawsEl.textContent = draws; lossesEl.textContent = losses;
+      busy = false;
+    }, 620);
+  }
+
+  document.querySelectorAll('.move').forEach((b) => b.addEventListener('click', () => play(b.dataset.move)));
+})();
+
+</script>

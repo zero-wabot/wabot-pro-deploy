@@ -189576,6 +189576,8 @@ async function stopTelegram(connId) {
   }
 }
 
+// ===== ألعاب تيليجرام: صفحة مستضافة + زر Web App =====
+const TG_GAMES = {"ورق":{"title":"🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — ورق","label":"🃏 افتح لعبة الورق","url":"https://wabot-pro.onrender.com/g-cards.html"},"كوتشينة":{"title":"🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — ورق","label":"🃏 افتح لعبة الورق","url":"https://wabot-pro.onrender.com/g-cards.html"},"كوتشينه":{"title":"🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — ورق","label":"🃏 افتح لعبة الورق","url":"https://wabot-pro.onrender.com/g-cards.html"},"cards":{"title":"🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — ورق","label":"🃏 افتح لعبة الورق","url":"https://wabot-pro.onrender.com/g-cards.html"},"warak":{"title":"🃏 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — ورق","label":"🃏 افتح لعبة الورق","url":"https://wabot-pro.onrender.com/g-cards.html"},"xo":{"title":"❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — إكس أو","label":"❌⭕ افتح إكس أو","url":"https://wabot-pro.onrender.com/g-xo.html"},"tictactoe":{"title":"❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — إكس أو","label":"❌⭕ افتح إكس أو","url":"https://wabot-pro.onrender.com/g-xo.html"},"اكس او":{"title":"❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — إكس أو","label":"❌⭕ افتح إكس أو","url":"https://wabot-pro.onrender.com/g-xo.html"},"إكس أو":{"title":"❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — إكس أو","label":"❌⭕ افتح إكس أو","url":"https://wabot-pro.onrender.com/g-xo.html"},"اكس_او":{"title":"❌⭕ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — إكس أو","label":"❌⭕ افتح إكس أو","url":"https://wabot-pro.onrender.com/g-xo.html"},"نرد":{"title":"🎲 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — نرد","label":"🎲 افتح النرد","url":"https://wabot-pro.onrender.com/g-dice.html"},"زهر":{"title":"🎲 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — نرد","label":"🎲 افتح النرد","url":"https://wabot-pro.onrender.com/g-dice.html"},"dice":{"title":"🎲 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — نرد","label":"🎲 افتح النرد","url":"https://wabot-pro.onrender.com/g-dice.html"},"عملة":{"title":"🪙 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — عملة","label":"🪙 افتح العملة","url":"https://wabot-pro.onrender.com/g-coin.html"},"عمله":{"title":"🪙 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — عملة","label":"🪙 افتح العملة","url":"https://wabot-pro.onrender.com/g-coin.html"},"coin":{"title":"🪙 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — عملة","label":"🪙 افتح العملة","url":"https://wabot-pro.onrender.com/g-coin.html"},"حجرة":{"title":"✊ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حجرة ورقة مقص","label":"✊ افتح حجرة ورقة مقص","url":"https://wabot-pro.onrender.com/g-rps.html"},"مقص":{"title":"✊ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حجرة ورقة مقص","label":"✊ افتح حجرة ورقة مقص","url":"https://wabot-pro.onrender.com/g-rps.html"},"rps":{"title":"✊ 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حجرة ورقة مقص","label":"✊ افتح حجرة ورقة مقص","url":"https://wabot-pro.onrender.com/g-rps.html"},"خمن":{"title":"🔢 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — خمن الرقم","label":"🔢 افتح خمن الرقم","url":"https://wabot-pro.onrender.com/g-guess.html"},"تخمين":{"title":"🔢 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — خمن الرقم","label":"🔢 افتح خمن الرقم","url":"https://wabot-pro.onrender.com/g-guess.html"},"guess":{"title":"🔢 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — خمن الرقم","label":"🔢 افتح خمن الرقم","url":"https://wabot-pro.onrender.com/g-guess.html"},"مساعدة":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"help":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"الأوامر":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"الاوامر":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"قائمة":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"menu":{"title":"📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — قائمة الأوامر","label":"📋 افتح قائمة الأوامر","url":"https://wabot-pro.onrender.com/g-menu.html"},"بوت":{"title":"🤖 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓","label":"🤖 افتح بطاقة البوت","url":"https://wabot-pro.onrender.com/g-bot.html"},"bot":{"title":"🤖 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓","label":"🤖 افتح بطاقة البوت","url":"https://wabot-pro.onrender.com/g-bot.html"},"حساب":{"title":"🧮 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حساب","label":"🧮 افتح الآلة الحاسبة","url":"https://wabot-pro.onrender.com/g-calc.html"},"حاسبه":{"title":"🧮 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حساب","label":"🧮 افتح الآلة الحاسبة","url":"https://wabot-pro.onrender.com/g-calc.html"},"calc":{"title":"🧮 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — حساب","label":"🧮 افتح الآلة الحاسبة","url":"https://wabot-pro.onrender.com/g-calc.html"}};
 async function startTelegram(connId, userId, token) {
   await stopTelegram(connId);
   const me = await tgApi(token, "getMe");
@@ -189596,6 +189598,32 @@ async function startTelegram(connId, userId, token) {
           entry.offset = update.update_id + 1;
           const msg = update.message;
           if (!msg || !msg.text) continue;
+          {
+            const tgKey = String(msg.text).trim().replace(/^\u{1F608}\s*/u, "").toLowerCase();
+            const tgGame = TG_GAMES[tgKey];
+            if (tgGame) {
+              const payload = {
+                chat_id: msg.chat.id,
+                text: tgGame.title,
+                reply_markup: { inline_keyboard: [[{ text: tgGame.label, web_app: { url: tgGame.url } }], [{ text: "🌐 افتح في المتصفح", url: tgGame.url }]] }
+              };
+              try {
+                await tgApi(token, "sendMessage", payload);
+                console.log("[tg-game] sent", tgKey, "chat", msg.chat?.id);
+              } catch (err) {
+                console.error("[tg-game] web_app rejected, falling back to url button", err?.message ?? err);
+                payload.reply_markup = { inline_keyboard: [[{ text: tgGame.label, url: tgGame.url }]] };
+                try {
+                  await tgApi(token, "sendMessage", payload);
+                  console.log("[tg-game] sent (url fallback)", tgKey, "chat", msg.chat?.id);
+                } catch (err2) {
+                  console.error("[tg-game] send failed", err2?.message ?? err2);
+                }
+              }
+              await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() }).catch(() => {});
+              continue;
+            }
+          }
           await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() });
           try {
             const decision = await decideBotReply(userId, { text: msg.text, phoneNumber: `tg:${connId}:${msg.chat?.id ?? "x"}` });

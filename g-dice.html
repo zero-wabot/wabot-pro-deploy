@@ -1,0 +1,203 @@
+
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --red-suit: #ff5c7a;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Color Emoji", sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100vh; background:transparent; color:var(--text); font-family:var(--font); user-select:none; }
+.stage {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px 12px; position:relative; overflow:hidden;
+  background: radial-gradient(circle at 50% 0%, #170b30 0%, #08060f 55%, #06050f 100%);
+}
+.stage::before {
+  content:''; position:absolute; inset:0;
+  background-image: linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size:26px 26px; animation:grid-move 8s linear infinite; z-index:0;
+}
+@keyframes grid-move { from { background-position:0 0; } to { background-position:26px 26px; } }
+.card {
+  position:relative; z-index:1; width:100%; max-width:370px; background:var(--card);
+  backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:22px; padding:18px;
+  box-shadow:var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+.header { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+.title { font-size:18px; font-weight:800; color:var(--neon-teal); text-shadow:0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4); letter-spacing:0.5px; }
+.badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neon-violet); font-weight:700; text-shadow:0 0 8px var(--neon-violet); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--neon-violet); box-shadow:0 0 10px var(--neon-violet); animation:blink 1.3s ease-in-out infinite; }
+@keyframes blink { 50% { opacity:.3; } }
+.badges-row { display:flex; gap:6px; margin-bottom:10px; min-height:22px; flex-wrap:wrap; }
+.achievement { font-size:10px; padding:3px 8px; border-radius:20px; background:rgba(255,224,102,0.12); border:1px solid var(--gold); color:var(--gold); animation:badge-in .3s ease; }
+@keyframes badge-in { from { opacity:0; transform:scale(0.6); } to { opacity:1; transform:scale(1); } }
+.scores { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px; text-align:center; }
+.score-box { background:var(--cell); border:1px solid var(--line); border-radius:12px; padding:8px 4px; }
+.score-title { font-size:11px; color:var(--muted); margin-bottom:2px; }
+.score-val { font-size:17px; font-weight:800; }
+.status { text-align:center; font-size:14px; font-weight:700; min-height:20px; margin-bottom:10px; color:var(--neon-teal); text-shadow:0 0 8px rgba(34,224,200,0.4); }
+.status.win { color:var(--gold); text-shadow:0 0 12px var(--gold); }
+.status.lose { color:var(--red-suit); text-shadow:0 0 12px rgba(255,92,122,.6); }
+.verdict { text-align:center; font-size:12px; font-weight:800; min-height:16px; margin-bottom:10px; color:var(--muted); }
+.verdict.v-win { color:var(--gold); text-shadow:0 0 10px rgba(255,209,102,.5); }
+.verdict.v-lose { color:var(--red-suit); }
+.controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btn { border:0; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0; cursor:pointer; transition:transform .1s ease, opacity .2s ease; font-family:inherit; }
+.btn:active { transform:scale(0.96); }
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+.primary { background:linear-gradient(90deg, var(--neon-violet), var(--neon-teal)); color:#0a0518; }
+.ghost { background:transparent; border:1px solid var(--gold); color:var(--gold); }
+.footer { text-align:center; margin-top:12px; font-size:11px; color:var(--muted); }
+</style>
+<main class="stage" dir="rtl">
+  <div class="card">
+    <div class="header">
+      <div class="title">🎲 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 نرد</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+    <div class="badges-row" id="badgesRow"></div>
+
+    <div class="scores">
+      <div class="score-box"><div class="score-title">🎲 رمية</div><div class="score-val" id="rolls">0</div></div>
+      <div class="score-box"><div class="score-title">🔥 أعلى مجموع</div><div class="score-val" id="best">0</div></div>
+      <div class="score-box"><div class="score-title">✨ دبل</div><div class="score-val" id="doubles">0</div></div>
+    </div>
+    <div class="status" id="status">دوس ارمي النرد</div>
+    <div class="dice-row" id="diceRow">
+      <div class="die" id="die1"></div>
+      <div class="die" id="die2"></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="controls">
+      <button class="btn ghost" id="reset">تصفير</button>
+      <button class="btn primary" id="roll">🎲 ارمي</button>
+    </div>
+    <style>
+      .dice-row { display:flex; gap:14px; justify-content:center; margin:6px 0 12px; }
+      .die {
+        width:88px; height:88px; border-radius:18px; background:linear-gradient(160deg, rgba(44,29,84,0.95), rgba(20,13,38,0.95));
+        border:1px solid var(--line); display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr);
+        padding:12px; gap:4px; box-shadow:inset 0 0 22px rgba(168,85,247,.14);
+      }
+      .die.rolling { animation:shake .28s ease-in-out infinite; }
+      @keyframes shake { 0%,100% { transform:rotate(-7deg) translateY(0); } 50% { transform:rotate(7deg) translateY(-5px); } }
+      .pip { border-radius:50%; background:var(--neon-teal); box-shadow:0 0 10px rgba(34,224,200,.7); opacity:0; transition:opacity .1s; }
+      .pip.on { opacity:1; }
+    </style>
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Games Engine</div>
+  </div>
+</main>
+<script>
+
+(() => {
+  const PIPS = {"1":[4],"2":[0,8],"3":[0,4,8],"4":[0,2,6,8],"5":[0,2,4,6,8],"6":[0,2,3,5,6,8]};
+  const die1 = document.getElementById('die1');
+  const die2 = document.getElementById('die2');
+  const statusEl = document.getElementById('status');
+  const verdictEl = document.getElementById('verdict');
+  const rollsEl = document.getElementById('rolls');
+  const bestEl = document.getElementById('best');
+  const doublesEl = document.getElementById('doubles');
+  const badgesRow = document.getElementById('badgesRow');
+  let rolls = 0, best = 0, doubles = 0, busy = false;
+  const unlocked = new Set();
+
+  function badge(key, label) {
+    if (unlocked.has(key)) return;
+    unlocked.add(key);
+    const el = document.createElement('span');
+    el.className = 'achievement';
+    el.textContent = label;
+    badgesRow.appendChild(el);
+  }
+
+  function buildDie(el) {
+    el.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const p = document.createElement('div');
+      p.className = 'pip';
+      el.appendChild(p);
+    }
+  }
+
+  function drawDie(el, value) {
+    const on = PIPS[value] || [];
+    el.querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', on.indexOf(i) > -1));
+  }
+
+  function sound(freq, ms) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.03, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+      o.start(); o.stop(ctx.currentTime + ms / 1000);
+    } catch (e) {}
+  }
+
+  function roll() {
+    if (busy) return;
+    busy = true;
+    statusEl.className = 'status';
+    statusEl.textContent = '🎲 النرد بيتلف...';
+    verdictEl.textContent = '';
+    die1.classList.add('rolling');
+    die2.classList.add('rolling');
+    let ticks = 0;
+    const spin = setInterval(() => {
+      drawDie(die1, 1 + Math.floor(Math.random() * 6));
+      drawDie(die2, 1 + Math.floor(Math.random() * 6));
+      if (++ticks > 8) clearInterval(spin);
+    }, 70);
+
+    setTimeout(() => {
+      clearInterval(spin);
+      const a = 1 + Math.floor(Math.random() * 6);
+      const b = 1 + Math.floor(Math.random() * 6);
+      die1.classList.remove('rolling');
+      die2.classList.remove('rolling');
+      drawDie(die1, a);
+      drawDie(die2, b);
+      const total = a + b;
+      rolls++;
+      if (total > best) best = total;
+      if (a === b) { doubles++; badge('double', '✨ أول دبل'); }
+      if (total === 12) badge('max', '👑 ١٢ — أعلى رمية');
+      if (rolls === 10) badge('ten', '🎲 ١٠ رميات');
+      statusEl.textContent = 'المجموع: ' + total + (a === b ? ' — دبل!' : '');
+      if (total >= 10) statusEl.className = 'status win';
+      else if (total <= 4) statusEl.className = 'status lose';
+      verdictEl.textContent = a === b ? '🤝 الوشين زي بعض' : (total % 2 === 0 ? 'زوجي' : 'فردي');
+      rollsEl.textContent = rolls;
+      bestEl.textContent = best;
+      doublesEl.textContent = doubles;
+      sound(total >= 10 ? 900 : 520, 140);
+      busy = false;
+    }, 620);
+  }
+
+  document.getElementById('roll').addEventListener('click', roll);
+  document.getElementById('reset').addEventListener('click', () => {
+    rolls = 0; best = 0; doubles = 0;
+    rollsEl.textContent = 0; bestEl.textContent = 0; doublesEl.textContent = 0;
+    statusEl.className = 'status';
+    statusEl.textContent = 'دوس ارمي النرد';
+    verdictEl.textContent = '';
+    drawDie(die1, 1); drawDie(die2, 1);
+  });
+
+  buildDie(die1); buildDie(die2); drawDie(die1, 1); drawDie(die2, 1);
+})();
+
+</script>

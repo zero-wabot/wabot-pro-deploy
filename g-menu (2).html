@@ -1,0 +1,105 @@
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Color Emoji", sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100vh; background:transparent; color:var(--text); font-family:var(--font); user-select:none; }
+.stage {
+  min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px 12px; position:relative; overflow:hidden;
+  background: radial-gradient(circle at 50% 0%, #170b30 0%, #08060f 55%, #06050f 100%);
+}
+.stage::before {
+  content:''; position:absolute; inset:0;
+  background-image: linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size:26px 26px; animation:grid-move 8s linear infinite; z-index:0;
+}
+@keyframes grid-move { from { background-position:0 0; } to { background-position:26px 26px; } }
+.card {
+  position:relative; z-index:1; width:100%; max-width:370px; background:var(--card); backdrop-filter:blur(14px);
+  border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+.header { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+.title { font-size:18px; font-weight:800; color:var(--neon-teal); text-shadow:0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4); letter-spacing:0.5px; }
+.badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neon-violet); font-weight:700; text-shadow:0 0 8px var(--neon-violet); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--neon-violet); box-shadow:0 0 10px var(--neon-violet); animation:blink 1.3s ease-in-out infinite; }
+@keyframes blink { 50% { opacity:.3; } }
+.status { text-align:center; font-size:13px; font-weight:700; margin-bottom:12px; color:var(--muted); }
+.section { background:var(--cell); border:1px solid var(--line); border-radius:16px; padding:10px 12px; margin-bottom:8px; }
+.section.hot { border-color:rgba(255,209,102,.45); box-shadow:0 0 18px rgba(255,209,102,.12); }
+.sec-title { font-size:12px; font-weight:800; color:var(--neon-teal); margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; }
+.sec-title .count { font-size:10px; color:var(--muted); font-weight:700; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:11px; font-weight:800; padding:5px 9px; border-radius:20px; background:rgba(168,85,247,.12); border:1px solid var(--line); color:var(--text); }
+.chip b { color:var(--neon-violet); font-weight:900; }
+.section.hot .chip { border-color:rgba(255,209,102,.4); background:rgba(255,209,102,.1); }
+.section.hot .chip b { color:var(--gold); }
+.footer { text-align:center; margin-top:12px; font-size:11px; color:var(--muted); }
+</style>
+
+<main class="stage" dir="rtl">
+  <div class="card">
+    <div class="header">
+      <div class="title">📋 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 الأوامر</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+    <div class="status" id="status">اكتب أي أمر زي ما هو في الشات — بالبادئة 😈</div>
+    <div id="sections"></div>
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Games Engine</div>
+  </div>
+</main>
+<script>
+(() => {
+  const P = '😈';
+  const SECTIONS = [
+    { title: '🎮 ألعاب تفاعلية', hot: true, items: ['ورق', 'xo', 'نرد', 'عملة', 'حجرة', 'خمن', 'حزورة', 'ثقافة', 'كلمة مخفية', 'ذاكرة', 'سرعة', 'عكس', 'روليت', 'أربع صور', 'سودوكو', 'كلمات متقاطعة', 'بلاد', 'اسم حيوان نبات', 'أسماء', 'سلسلة', 'لعبة'] },
+    { title: '😂 ترفيه', items: ['نكتة', 'نكت'] },
+    { title: '💪 تحفيز', items: ['تحفيز', 'اقتباس', 'همة'] },
+    { title: '🌟 أمثال وحكم', items: ['مثل', 'حكمة'] },
+    { title: '🕌 ديني', items: ['دعاء', 'ذكر', 'أذكار الصباح', 'أذكار المساء', 'استغفار', 'صلاة على النبي'] },
+    { title: '🌿 معلومات', items: ['معلومة', 'علم'] },
+    { title: '🏋️ صحة', items: ['صحة', 'نصيحة'] },
+    { title: '🍽 طبخ', items: ['طبخة', 'وصفة'] },
+    { title: '🛠 أدوات', items: ['حساب', 'تاريخ'] },
+    { title: '⚙️ البوت', items: ['بوت', 'مساعدة'] }
+  ];
+
+  const root = document.getElementById('sections');
+  SECTIONS.forEach((sec) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'section' + (sec.hot ? ' hot' : '');
+    const head = document.createElement('div');
+    head.className = 'sec-title';
+    const t = document.createElement('span');
+    t.textContent = sec.title;
+    const c = document.createElement('span');
+    c.className = 'count';
+    c.textContent = sec.items.length + ' أمر';
+    head.appendChild(t);
+    head.appendChild(c);
+    wrap.appendChild(head);
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    sec.items.forEach((item) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      const p = document.createElement('b');
+      p.textContent = P;
+      chip.appendChild(p);
+      chip.appendChild(document.createTextNode(item));
+      chips.appendChild(chip);
+    });
+    wrap.appendChild(chips);
+    root.appendChild(wrap);
+  });
+})();
+</script>

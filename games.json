@@ -1,6 +1,6 @@
 {
-  "build": "games-1",
-  "commit": "40ed9f74",
-  "games": ["ورق"],
-  "note": "interactive HTML games in the bot; this file marks the deploy that carries them"
+  "build": "games-2",
+  "games": ["ورق", "xo", "نرد", "عملة", "حجرة ورقة مقص", "خمن الرقم"],
+  "commands": ["ورق", "كوتشينة", "xo", "اكس_او", "نرد", "زهر", "عملة", "حجرة", "مقص", "خمن", "تخمين"],
+  "note": "interactive HTML games served by the bot through relayMessage; this file marks the deploy that carries them"
 }

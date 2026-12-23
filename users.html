@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>المسجلين · WaBot Pro</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eef8;--mut:#93a4bf;--green:#25D366;--red:#ef4444}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1727;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  main{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  button{background:var(--green);color:#06281a;border:0;border-radius:12px;padding:9px 16px;font:600 13.5px system-ui;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  .status{font-size:13px;color:var(--mut)}
+  .ok{color:var(--green)} .err{color:var(--red)}
+  .badge{font-size:11px;background:#1b2740;color:var(--mut);border-radius:999px;padding:2px 8px;margin-inline-start:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  .empty{color:var(--mut);font-size:13px;padding:10px 0}
+  .num{color:var(--mut);font-size:12px;width:34px}
+  .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .top .spacer{margin-inline-start:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>👥 المسجلين</h1>
+  <span class="status" id="status">جاري التحميل…</span>
+  <a style="margin-inline-start:auto" href="/dashboard">← رجوع للوحة التحكم</a>
+</header>
+<main>
+  <div class="card">
+    <h2>المسجلين في البوت <span class="badge" id="countBadge">0</span></h2>
+    <p class="hint">كل واحد بيسجل اسمه في البوت بيظهر هنا تلقائيًا. الصفحة للقراءة فقط — التسجيل نفسه بيحصل من المحادثة مع البوت.</p>
+    <div class="top">
+      <button id="refresh">🔄 تحديث</button>
+      <span class="status spacer" id="updated"></span>
+    </div>
+    <div id="body">
+      <div class="empty">جاري التحميل…</div>
+    </div>
+  </div>
+</main>
+<script>
+  var API = 'https://zero-bot.zero-wabot.workers.dev/users';
+  var body = document.getElementById('body');
+  var statusEl = document.getElementById('status');
+  var badge = document.getElementById('countBadge');
+  var updated = document.getElementById('updated');
+  var btn = document.getElementById('refresh');
+
+  function maskPhone(p) {
+    var s = String(p || '').trim();
+    if (!s) return '—';
+    if (s.length <= 6) return s;
+    return s.slice(0, 3) + '•••' + s.slice(-3);
+  }
+  function fmtDate(v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    try {
+      return d.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+  }
+  function platformLabel(p) {
+    var s = String(p || '').toLowerCase();
+    if (s === 'telegram') return 'تيليجرام';
+    if (s === 'whatsapp') return 'واتساب';
+    return p || '—';
+  }
+  function render(users) {
+    if (!users.length) {
+      body.innerHTML = '<div class="empty">لسه محدش سجل. أول واحد يكتب اسمه في البوت هيظهر هنا.</div>';
+      return;
+    }
+    var rows = users.map(function (u, i) {
+      return '<tr>' +
+        '<td class="num">' + (i + 1) + '</td>' +
+        '<td>' + esc(u.name || '—') + '</td>' +
+        '<td>' + esc(platformLabel(u.platform)) + '</td>' +
+        '<td dir="ltr" style="text-align:right">' + esc(maskPhone(u.phone)) + '</td>' +
+        '<td>' + esc(fmtDate(u.at)) + '</td>' +
+        '</tr>';
+    }).join('');
+    body.innerHTML = '<table><thead><tr><th class="num">#</th><th>الاسم</th><th>المنصة</th><th>الرقم</th><th>وقت التسجيل</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function load() {
+    btn.disabled = true;
+    statusEl.textContent = 'جاري التحميل…';
+    statusEl.className = 'status';
+    fetch(API + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        var users = (d && d.users) || [];
+        badge.textContent = String(users.length);
+        render(users);
+        statusEl.textContent = 'متصل ✅';
+        statusEl.className = 'status ok';
+        updated.textContent = 'آخر تحديث: ' + fmtDate(new Date().toISOString());
+      })
+      .catch(function (e) {
+        statusEl.textContent = 'مش قادر أجيب البيانات (' + e.message + ')';
+        statusEl.className = 'status err';
+        body.innerHTML = '<div class="empty">تعذر تحميل المسجلين. جرب «تحديث» تاني.</div>';
+      })
+      .then(function () { btn.disabled = false; });
+  }
+  btn.addEventListener('click', load);
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>

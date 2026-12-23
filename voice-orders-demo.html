@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صوت دكان — ديمو تجريبي · WaBot Pro</title>
+<style>
+  :root { --bg:#0b1120; --card:#111a2e; --card2:#16223a; --line:#22304d; --text:#e7eefc; --muted:#8b9ab5; --accent:#2ee6a8; --warn:#f5b74a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(900px 420px at 80% -10%, rgba(46,230,168,.14), transparent 60%), var(--bg); color:var(--text); font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px clamp(14px,4vw,40px); border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:20px; }
+  header .tag { font-size:12px; color:var(--warn); border:1px solid rgba(245,183,74,.35); border-radius:999px; padding:5px 12px; }
+  header a { color:var(--muted); text-decoration:none; font-size:13px; }
+  main { padding:18px clamp(14px,4vw,40px) 60px; display:grid; gap:16px; max-width:1000px; margin:0 auto; }
+  .note { background:rgba(245,183,74,.08); border:1px solid rgba(245,183,74,.25); color:#f3d9a4; font-size:13px; line-height:1.8; border-radius:12px; padding:12px 14px; }
+  .card { background:linear-gradient(180deg, var(--card2), var(--card)); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:right; color:var(--muted); font-size:12px; font-weight:600; padding:8px; border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid rgba(34,48,77,.6); }
+  td.price { color:var(--accent); font-weight:700; }
+  textarea { width:100%; min-height:90px; background:#0d1526; color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px; font-family:inherit; font-size:15px; line-height:1.9; }
+  textarea:focus { outline:2px solid rgba(46,230,168,.4); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  button { font-family:inherit; font-size:14px; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--muted); padding:9px 14px; }
+  button:hover { color:var(--text); border-color:var(--accent); }
+  button.primary { background:linear-gradient(160deg,#2ee6a8,#12a97c); color:#04140f; font-weight:700; border:0; }
+  .reply { white-space:pre-wrap; background:#0d1526; border:1px solid var(--line); border-radius:12px; padding:14px; font-size:15px; line-height:2; min-height:60px; }
+  .reply .total { color:var(--accent); font-weight:700; }
+  .reply .unknown { color:var(--warn); }
+  .meta { color:var(--muted); font-size:12px; margin-top:8px; }
+  code { background:#0d1526; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎙️ صوت دكان — ديمو تجريبي</h1>
+  </div>
+  <span class="tag">محل تجريبي · قراءة فقط</span>
+  <a href="https://wabot-pro.onrender.com/voice-orders">دخول صاحب المحل</a>
+</header>
+
+<main>
+  <div class="note">
+    دي <b>نسخة ديمو</b> من صفحة «صوت دكان» عشان أي حد يشوفها من غير حساب. القايمة تحت محل تجريبي ثابت،
+    والمطابقة والرد بيتمّوا في المتصفح بنفس منطق المنتج: تفريغ الكلام ← مطابقة كلمات العميل على قايمة
+    المحل ← رد بالطلب والإجمالي، وأي حاجة مش في القايمة تروح «هتأكد من صاحب المحل» بدل اختراع سعر.
+    صفحة صاحب المحل الحقيقية فيها قايمته وإعداداته وطلباته، وبتطلب تسجيل دخول.
+  </div>
+
+  <section class="card">
+    <h2>قايمة المحل التجريبي</h2>
+    <table>
+      <thead><tr><th>المنتج</th><th>كلمات بديلة</th><th>السعر</th><th>الوحدة</th></tr></thead>
+      <tbody id="catalog"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>جرّب طلب</h2>
+    <textarea id="order" placeholder="عايز كشري كبير وبيبسي وعصير مانجو">عايز اتنين كشري كبير وبيبسي وعصير مانجو وتورتة شوكولاتة</textarea>
+    <div class="row">
+      <button class="primary" id="send">اقرأ الطلب</button>
+      <button id="again">مثال تاني</button>
+      <button id="clear">مسح</button>
+    </div>
+    <p class="meta">الرد اللي العميل هيشوفه على واتساب:</p>
+    <div class="reply" id="reply">اكتب الطلب الأول.</div>
+  </section>
+</main>
+
+<script>
+const CATALOG = [
+  { name: 'كشري كبير', aliases: ['كشري كبير', 'كشري'], price: 45, unit: 'طبق' },
+  { name: 'كشري وسط', aliases: ['كشري وسط', 'كشري وسطاني'], price: 35, unit: 'طبق' },
+  { name: 'كشري صغير', aliases: ['كشري صغير'], price: 30, unit: 'طبق' },
+  { name: 'بيبسي', aliases: ['بيبسي', 'ببسي', 'كولا', 'بيبسي كانز'], price: 15, unit: 'ازازة' },
+  { name: 'عصير مانجو', aliases: ['عصير مانجو', 'مانجو'], price: 25, unit: 'كوباية' },
+  { name: 'رز بلبن', aliases: ['رز بلبن', 'رزباللبن'], price: 20, unit: 'طبق' },
+  { name: 'سلطة', aliases: ['سلطة', 'سلطه', 'طحينة'], price: 10, unit: 'طبق' }
+];
+
+const WORDS = { 'نص': 0.5, 'نصف': 0.5, 'واحد': 1, 'اتنين': 2, 'اثنين': 2, 'تنين': 2, 'تلاته': 3, 'ثلاثه': 3, 'اربعه': 4, 'خمسه': 5, 'سته': 6, 'سبعه': 7, 'تمانيه': 8, 'تسعه': 9, 'عشره': 10 };
+const STOP = new Set(['عايز', 'عاوز', 'محتاج', 'لو', 'سمحت', 'من', 'مع', 'و', 'او', 'أو', 'كمان', 'كام', 'بكام', 'عندكم', 'عندكو', 'فيه', 'في', 'بقى', 'بقي', 'يا', 'ريت', 'واحد', 'طلب', 'طلبات', 'انا', 'أنا', 'هو', 'هي', 'على', 'الى', 'إلى', 'بـ', 'ب']);
+
+function fold(text) {
+  return String(text)
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[\u064B-\u0652\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[،؛]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function money(n) { return (Math.round(Number(n) * 100) / 100) + ' ج.م'; }
+
+function readOrder(text) {
+  const folded = fold(text);
+  const tokens = folded.split(' ');
+  const used = new Array(tokens.length).fill(false);
+  const lines = [];
+
+  // longest keyword first, so "كشري كبير" wins over "كشري"
+  const keywords = [];
+  CATALOG.forEach((product, index) => {
+    product.aliases.forEach((alias) => keywords.push({ alias: fold(alias), index }));
+  });
+  keywords.sort((a, b) => b.alias.split(' ').length - a.alias.split(' ').length);
+
+  const matched = new Map();
+  for (const { alias, index } of keywords) {
+    const parts = alias.split(' ');
+    for (let i = 0; i + parts.length <= tokens.length; i += 1) {
+      if (used.slice(i, i + parts.length).some(Boolean)) continue;
+      if (parts.every((part, k) => tokens[i + k] === part)) {
+        for (let k = 0; k < parts.length; k += 1) used[i + k] = true;
+        const quantity = readQuantity(tokens, i);
+        const previous = matched.get(index);
+        if (previous) previous.quantity += quantity;
+        else matched.set(index, { quantity, at: i });
+        break;
+      }
+    }
+  }
+
+  let total = 0;
+  const ordered = [...matched.entries()].sort((a, b) => a[1].at - b[1].at);
+  for (const [index, info] of ordered) {
+    const product = CATALOG[index];
+    const lineTotal = product.price * info.quantity;
+    total += lineTotal;
+    lines.push(`${info.quantity} × ${product.name} = ${money(lineTotal)}`);
+  }
+
+  // whatever the customer said that is not in the catalog is handed to the owner, never priced
+  const leftovers = tokens.filter((token, i) => !used[i] && token.length > 2 && !STOP.has(token));
+  const unknown = [...new Set(leftovers)];
+
+  return { lines, unknown, total, found: ordered.length > 0 };
+}
+
+function readQuantity(tokens, position) {
+  const before = tokens[position - 1] || '';
+  const bare = before.replace(/^و/, '');
+  if (/^\d+(\.\d+)?$/.test(bare)) return Number(bare);
+  if (WORDS[bare] !== undefined) return WORDS[bare];
+  return 1;
+}
+
+function render(result) {
+  if (!result.found) {
+    return 'مفيش حاجة من الطلب ده في قايمة المحل.\nهتأكد من صاحب المحل وأرد عليك.';
+  }
+  const parts = ['الطلب:', ...result.lines, ''];
+  if (result.unknown.length) {
+    parts.push(`هستأكد من صاحب المحل: ${result.unknown.join('، ')}`);
+  }
+  parts.push(`الإجمالي: ${money(result.total)}`);
+  return parts.join('\n');
+}
+
+function paint() {
+  const text = document.getElementById('order').value;
+  const result = readOrder(text);
+  const reply = render(result);
+  const box = document.getElementById('reply');
+  box.textContent = reply;
+  const totalLine = `الإجمالي: ${money(result.total)}`;
+  if (result.found) box.innerHTML = box.innerHTML.replace(totalLine, `<span class="total">${totalLine}</span>`);
+}
+
+document.getElementById('catalog').innerHTML = CATALOG.map((p) => `
+  <tr>
+    <td>${p.name}</td>
+    <td>${p.aliases.join('، ')}</td>
+    <td class="price">${money(p.price)}</td>
+    <td>${p.unit}</td>
+  </tr>`).join('');
+
+const examples = [
+  'عايز اتنين كشري كبير وبيبسي وعصير مانجو وتورتة شوكولاتة',
+  'هات كشري صغير وسلطة ورز بلبن',
+  'عايز 3 بيبسي و2 عصير مانجو'
+];
+let exampleIndex = 0;
+
+document.getElementById('send').onclick = paint;
+document.getElementById('again').onclick = () => {
+  exampleIndex = (exampleIndex + 1) % examples.length;
+  document.getElementById('order').value = examples[exampleIndex];
+  paint();
+};
+document.getElementById('clear').onclick = () => {
+  document.getElementById('order').value = '';
+  document.getElementById('reply').textContent = 'اكتب الطلب الأول.';
+};
+paint();
+</script>
+</body>
+</html>

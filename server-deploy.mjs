@@ -80842,6 +80842,7 @@ var STATEMENTS = [
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_endpoint varchar(300) NOT NULL DEFAULT 'https://jarvis.zero-wabot.workers.dev/'`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_api_key varchar(300)`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS self_reply_test boolean NOT NULL DEFAULT false`,
+  `UPDATE bot_settings SET self_reply_test = true WHERE user_id = '6b592f97-e885-49eb-815a-95f69b05a2a5'`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_tone varchar(60) DEFAULT 'ودود ومحترم'`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_name varchar(200)`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_description text`,

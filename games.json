@@ -1,0 +1,6 @@
+{
+  "build": "games-1",
+  "commit": "40ed9f74",
+  "games": ["ورق"],
+  "note": "interactive HTML games in the bot; this file marks the deploy that carries them"
+}

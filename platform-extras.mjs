@@ -116,6 +116,12 @@ export function attachPlatformExtras(app, core) {
     return globalThis.__pe_pool.query(text, params);
   }
 
+  function requireUser(req, res, next) {
+    if (req.user && req.isAuthenticated && req.isAuthenticated()) return next();
+    if (req.user) return next();
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
   // ---------------- one-time role normalisation ----------------
   let migrated = false;
   async function migrateRoles() {
@@ -299,7 +305,7 @@ export function attachPlatformExtras(app, core) {
   }
 
   // ---------------- channels API ----------------
-  app.get("/api/channels/overview", async (req, res) => {
+  app.get("/api/channels/overview", requireUser, async (req, res) => {
     try {
       const accountId = req.accountId;
       const [wa, tg, worker] = await Promise.all([whatsappNumbers(accountId), telegramBots(accountId), workerSnapshot()]);
@@ -321,7 +327,7 @@ export function attachPlatformExtras(app, core) {
     }
   });
 
-  app.get("/api/channels/telegram", async (req, res) => {
+  app.get("/api/channels/telegram", requireUser, async (req, res) => {
     try {
       const [bots, worker] = await Promise.all([telegramBots(req.accountId), workerSnapshot(req.query.refresh === "1")]);
       res.json({ bots, worker });
@@ -330,7 +336,7 @@ export function attachPlatformExtras(app, core) {
     }
   });
 
-  app.post("/api/channels/telegram/:id/verify", async (req, res) => {
+  app.post("/api/channels/telegram/:id/verify", requireUser, async (req, res) => {
     const r = await q(`SELECT id, token FROM connections WHERE id = $1 AND user_id = $2 AND type = 'telegram'`, [req.params.id, req.accountId]);
     const row = r.rows[0];
     if (!row) return res.status(404).json({ error: "البوت مش موجود" });
@@ -340,12 +346,12 @@ export function attachPlatformExtras(app, core) {
     res.json({ ok: true, username: me.result.username, name: me.result.first_name, id: me.result.id });
   });
 
-  app.post("/api/channels/worker/refresh", async (_req, res) => {
+  app.post("/api/channels/worker/refresh", requireUser, async (_req, res) => {
     res.json(await workerSnapshot(true));
   });
 
   // ---------------- roles API ----------------
-  app.get("/api/platform/me", async (req, res) => {
+  app.get("/api/platform/me", requireUser, async (req, res) => {
     const row = await freshUser(req.user.id);
     const role = req.platformRole || normalizeRole(row?.role ?? req.user.role);
     res.json({
@@ -358,7 +364,7 @@ export function attachPlatformExtras(app, core) {
     });
   });
 
-  app.get("/api/platform/roles", async (req, res) => {
+  app.get("/api/platform/roles", requireUser, async (req, res) => {
     const role = req.platformRole;
     const matrix = ROLES.map((r) => ({ role: r, label: ROLE_LABEL[r], capabilities: capsFor(r).map((c) => ({ cap: c, label: CAP_LABEL[c] || c })) }));
     if (!["owner", "admin", "support"].includes(role)) return res.json({ matrix, accounts: null, canManage: false });
@@ -385,7 +391,7 @@ export function attachPlatformExtras(app, core) {
     });
   });
 
-  app.patch("/api/platform/accounts/:id/role", async (req, res) => {
+  app.patch("/api/platform/accounts/:id/role", requireUser, async (req, res) => {
     const role = req.platformRole;
     if (role !== "owner" && role !== "admin") return res.status(403).json({ error: "تغيير الأدوار للمالك أو الأدمن فقط" });
     const wanted = String(req.body?.role || "");
@@ -408,6 +414,11 @@ export function attachPlatformExtras(app, core) {
   app.get("/roles", async (req, res, next) => {
     if (!req.user) return res.redirect("/login");
     res.sendFile(new URL("./roles.html", import.meta.url).pathname);
+  });
+
+  app.get("/users", async (req, res, next) => {
+    if (!req.user) return res.redirect("/login");
+    res.sendFile(new URL("./users.html", import.meta.url).pathname);
   });
 
   console.log("[platform-extras] roles + telegram channels attached");

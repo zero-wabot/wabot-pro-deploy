@@ -2511,6 +2511,9 @@ function loadList(){
   Promise.all([p1,p2]).then(function(res){
     var rows=res[0].connections||[];
     var ov=res[1]||{}; var tgMap={};
+    var canManage=((ov.capabilities)||[]).indexOf("channels.manage")>=0;
+    $("waGo").style.display=canManage?"":"none";
+    $("tgGo").style.display=canManage?"":"none";
     ((ov.telegram&&ov.telegram.bots)||[]).forEach(function(b){tgMap[b.id]=b});
     if(!rows.length){ $("list").className="empty"; $("list").textContent="مفيش اتصالات لسه. ابدأ برقم واتساب أو بوت تليجرام فوق."; return; }
     var html='<table><thead><tr><th>النوع</th><th>الرقم / البوت</th><th>الحالة</th><th>التوكن / بيرد؟</th><th>رسائل</th><th>آخر نشاط</th><th></th></tr></thead><tbody>';
@@ -2521,9 +2524,13 @@ function loadList(){
       var mid = c.type==="telegram" ? (tokenBadge(tg||{tokenState:"missing"})+(tg?('<div class="mut" style="font-size:11px">'+(tg.answers?'✅ بيرد':'⛔ مش بيرد')+'</div>'):'')) : '<span class="mut">—</span>';
       var msgs = tg ? ((tg.messages||0)+' <span class="mut" style="font-size:11px">(24س: '+(tg.messages24h||0)+')</span>') : '<span class="mut">—</span>';
       var acts='';
-      if(c.type==="telegram") acts+='<button class="ghost" data-verify="'+c.id+'">فحص التوكن</button> ';
-      if(c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing")) acts+='<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ';
-      acts+='<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button>';
+      if(canManage){
+        if(c.type==="telegram") acts+='<button class="ghost" data-verify="'+c.id+'">فحص التوكن</button> ';
+        if(c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing")) acts+='<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ';
+        acts+='<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button>';
+      } else {
+        acts='<span class="mut" style="font-size:11.5px">عرض فقط</span>';
+      }
       html+='<tr><td>'+(c.type==="whatsapp"?"واتساب":"تليجرام")+'</td><td>'+name+esc(who)+'</td><td>'+badge(c.status)+(c.detail?'<div style="color:#93a4bf;font-size:11.5px;margin-top:3px">'+esc(c.detail)+'</div>':'')+'</td><td>'+mid+'</td><td>'+msgs+'</td><td>'+fmtDate(c.lastActivity)+'</td><td>'+acts+'</td></tr>';
       if(c.type==="whatsapp" && (c.status==="qr"||c.status==="pairing") ) liveId=c.id;
     });

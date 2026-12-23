@@ -189206,6 +189206,10 @@ async function startBotConnection(userId, isManual = false) {
     });
     sock.ev.on("messages.upsert", async ({ messages }) => {
       for (const msg of messages) {
+        try {
+          console.log("[raw_upsert]", JSON.stringify({ fromMe: msg.key.fromMe, jid: msg.key.remoteJid, id: msg.key.id, hasMsg: !!msg.message, text: (msg.message?.conversation || msg.message?.extendedTextMessage?.text || "").slice(0, 40) }));
+        } catch (e) {
+        }
         if (!msg.message) continue;
         const from = msg.key.remoteJid ?? "";
         const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";

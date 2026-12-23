@@ -80877,6 +80877,7 @@ var STATEMENTS = [
      updated_at timestamp NOT NULL DEFAULT now()
    )`,
   `CREATE INDEX IF NOT EXISTS connections_user_idx ON connections (user_id)`,
+  `ALTER TABLE connections ADD COLUMN IF NOT EXISTS test_mode boolean NOT NULL DEFAULT false`,
   `CREATE TABLE IF NOT EXISTS wa_auth (
      connection_id varchar(36) NOT NULL,
      key varchar(200) NOT NULL,
@@ -189448,6 +189449,26 @@ async function startWhatsApp(connId, userId, opts = {}) {
       browser: ["WaBot Pro", "Chrome", "3.0.0"]
     });
     entry.sock = sock;
+    entry.sentIds = entry.sentIds || /* @__PURE__ */ new Set();
+    if (!entry.rawSendPatched) {
+      entry.rawSendPatched = true;
+      const rawSend = sock.sendMessage.bind(sock);
+      sock.sendMessage = async (...args) => {
+        const out = await rawSend(...args);
+        try {
+          const mid = out?.key?.id;
+          if (mid) {
+            entry.sentIds.add(mid);
+            if (entry.sentIds.size > 200) {
+              const first = entry.sentIds.values().next().value;
+              entry.sentIds.delete(first);
+            }
+          }
+        } catch {
+        }
+        return out;
+      };
+    }
     sock.ev.on("creds.update", saveCreds);
     sock.ev.on("connection.update", async (update) => {
       const { connection, lastDisconnect, qr } = update;
@@ -189503,10 +189524,35 @@ async function startWhatsApp(connId, userId, opts = {}) {
     sock.ev.on("messages.upsert", async ({ messages }) => {
       for (const msg of messages) {
         try {
-          if (msg.key.fromMe || !msg.message) continue;
+          if (!msg.message) continue;
           const from = msg.key.remoteJid ?? "";
-          if (!from.includes("@s.whatsapp.net")) continue;
           const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+          if (msg.key.fromMe) {
+            if (!content) continue;
+            let testMode = false;
+            try {
+              const tr = await connQuery(`SELECT test_mode FROM connections WHERE id = $1`, [connId]);
+              testMode = Boolean(tr.rows[0]?.test_mode);
+            } catch {
+              testMode = false;
+            }
+            if (!testMode) continue;
+            const selfPhone = String(sock?.user?.id || "").split(":")[0].replace(/[^0-9]/g, "");
+            const selfJid = selfPhone ? selfPhone + "@s.whatsapp.net" : "";
+            if (!selfJid || from !== selfJid) continue;
+            if (entry.sentIds && entry.sentIds.has(msg.key.id)) {
+              entry.sentIds.delete(msg.key.id);
+              continue;
+            }
+            if (!entry.testLogged || entry.testLogged < 3) {
+              entry.testLogged = (entry.testLogged || 0) + 1;
+              console.log("[connections] test_mode_self_reply", connId, from, String(content).slice(0, 80));
+            }
+            await touchConnection(connId, { last_activity: /* @__PURE__ */ new Date() });
+            await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
+            continue;
+          }
+          if (!from.includes("@s.whatsapp.net")) continue;
           if (!content) {
             const voiceAudio = msg.message.audioMessage || msg.message.pttMessage || null;
             if (voiceAudio) {
@@ -191413,7 +191459,8 @@ function connShape(row) {
     status: row.status,
     detail: row.detail,
     lastActivity: row.last_activity ?? null,
-    createdAt: row.created_at ?? null
+    createdAt: row.created_at ?? null,
+    testMode: Boolean(row.test_mode)
   };
 }
 
@@ -191458,6 +191505,18 @@ routerC.get("/:id/state", async (req, res) => {
     pairingCode: live?.pairingCode ?? null,
     detail: live?.detail ?? row.detail
   });
+});
+
+routerC.post("/:id/test-mode", async (req, res) => {
+  const userId = req.accountId;
+  const row = await getConnection(userId, req.params["id"]);
+  if (!row) {
+    res.status(404).json({ error: "الاتصال مش موجود" });
+    return;
+  }
+  const on = req.body?.enabled === void 0 ? true : Boolean(req.body.enabled);
+  await touchConnection(row.id, { test_mode: on });
+  res.json({ id: row.id, testMode: on });
 });
 
 routerC.post("/:id/reconnect", async (req, res) => {

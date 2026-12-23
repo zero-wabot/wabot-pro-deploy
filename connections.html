@@ -43,6 +43,24 @@
   .ok{color:var(--green)} .err{color:var(--red)}
   .login{max-width:420px;margin:60px auto;text-align:center}
   .login a{color:var(--green)}
+
+  /* --- القنوات: واتساب وتليجرام على نفس المستوى --- */
+  .chgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.chgrid{grid-template-columns:1fr}}
+  .chcard{background:#0b1424;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .chhead{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}
+  .chhead .badge{margin-inline-start:auto}
+  .chstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .st{background:#0e1727;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .st span{display:block;color:var(--mut);font-size:11px}
+  .st b{font-size:15px}
+  .chact{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .worker{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:#0b1424}
+  .whead{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .r-owner{background:#2b1f3a;color:#d9b3ff}.r-admin{background:#122b3a;color:#8fd4ff}
+  .r-support{background:#2b2410;color:#f7c96b}.r-customer{background:#1b2740;color:#9fb3d1}
+  .s-token-ok{background:#0d2a1c;color:#8ef0b6}.s-token-bad{background:#33141a;color:#ff9d9d}
+  .s-token-missing{background:#2b2410;color:#f7c96b}
 </style>
 </head>
 <body>
@@ -51,6 +69,24 @@
   <a style="margin-inline-start:auto" href="/dashboard">← رجوع للوحة التحكم</a>
 </header>
 <main id="app" hidden>
+
+  <div class="card">
+    <h2>القنوات <span class="badge" id="roleBadge">…</span></h2>
+    <p class="hint">واتساب وتليجرام بقوا على نفس المستوى: نفس الحالة، نفس الأرقام الحية، ونفس الأزرار. أرقام تليجرام بتتقري لحظيًا من الوركر بتاع zero-bot نفسه — مش نسخة مخزّنة هنا تفرق عنه.</p>
+    <div class="chgrid">
+      <div class="chcard">
+        <div class="chhead"><span>🟢</span><b>واتساب</b><span class="badge" id="waPill">…</span></div>
+        <div class="chstats" id="waStats"></div>
+        <div class="chact"><button class="ghost" id="waGo">توصيل رقم جديد</button></div>
+      </div>
+      <div class="chcard">
+        <div class="chhead"><span>🔵</span><b>تليجرام</b><span class="badge" id="tgPill">…</span></div>
+        <div class="chstats" id="tgStats"></div>
+        <div class="chact"><button class="ghost" id="tgGo">توصيل بوت جديد</button><button class="ghost" id="tgRefresh">🔄 تحديث من الوركر</button></div>
+      </div>
+    </div>
+    <div class="worker" id="worker"><span class="mut">بقرأ حالة zero-bot…</span></div>
+  </div>
 
   <div class="card">
     <h2>واتساب</h2>
@@ -2441,19 +2477,54 @@ function renderLive(st){
   else if(st.detail){ $("waLiveBody").innerHTML='<div class="mut">'+esc(st.detail)+'</div>'; }
   else { $("waLiveBody").innerHTML='<div class="empty">استنى لحظة…</div>'; }
 }
+var OVERVIEW=null;
+function chStat(label,value){ return '<div class="st"><span>'+label+'</span><b>'+esc(value)+'</b></div>'; }
+function loadOverview(){
+  return fetch("/api/channels/overview",{credentials:"include",cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    if(!d || d.error) throw new Error((d&&d.error)||"overview");
+    OVERVIEW=d;
+    var wa=d.whatsapp||{}, tg=d.telegram||{}, w=tg.worker||{};
+    $("waPill").className="badge "+(wa.connected?"s-connected":"s-stopped");
+    $("waPill").textContent=(wa.connected||0)+" متوصل / "+(wa.total||0);
+    $("waStats").innerHTML=chStat("أرقام متوصلة",(wa.connected||0)+" / "+(wa.total||0))+chStat("رسائل",(wa.messages||0))+chStat("آخر ٢٤ ساعة",(wa.messages24h||0));
+    $("tgPill").className="badge "+(tg.connected?"s-connected":"s-stopped");
+    $("tgPill").textContent=(tg.connected||0)+" بيرد / "+(tg.total||0);
+    $("tgStats").innerHTML=chStat("بوتات متوصلة",(tg.connected||0)+" / "+(tg.total||0))+chStat("رسائل",(tg.messages||0))+chStat("آخر ٢٤ ساعة",(tg.messages24h||0));
+    var okW=w.reachable===true;
+    $("worker").innerHTML='<div class="whead"><b>zero-bot (الوركر)</b><span class="badge '+(okW?'s-connected':'s-error')+'">'+(okW?'شغال':'مش راد')+'</span><span class="mut" dir="ltr" style="font-size:11.5px">'+esc(w.base||'')+'</span></div>'+
+      '<div class="chstats">'+chStat("أوامر النهاردة",w.commandsToday==null?'—':w.commandsToday)+chStat("مسجلين",w.registeredUsers==null?'—':w.registeredUsers)+
+      chStat("آخر أمر",w.lastCommand?(w.lastCommand.command||'—'):'—')+chStat("آخر رد",w.lastCommand?fmtDate(w.lastCommand.created_at):'—')+
+      chStat("AI",w.ai||'—')+chStat("آخر فحص",fmtDate(w.checkedAt))+'</div>';
+    var RN={owner:"مالك",admin:"أدمن",support:"دعم",customer:"عميل"};
+    if(d.role){ $("roleBadge").textContent=RN[d.role]||d.role; $("roleBadge").className="badge r-"+d.role; }
+    return d;
+  });
+}
+function tokenBadge(b){
+  var m={valid:["s-token-ok","التوكن صالح"],invalid:["s-token-bad","التوكن مرفوض"],missing:["s-token-missing","مفيش توكن"]};
+  var x=m[b.tokenState]||m.missing;
+  return '<span class="badge '+x[0]+'">'+x[1]+'</span>'+(b.token?'<div class="mut" dir="ltr" style="font-size:11px">'+esc(b.token)+'</div>':'');
+}
 function loadList(){
-  fetch("/api/connections",{credentials:"include"}).then(function(r){
-    if(r.status===401){throw new Error("auth")}
-    return r.json();
-  }).then(function(d){
-    var rows=d.connections||[];
+  var p1=fetch("/api/connections",{credentials:"include"}).then(function(r){ if(r.status===401) throw new Error("auth"); return r.json(); });
+  var p2=loadOverview().catch(function(){return null});
+  Promise.all([p1,p2]).then(function(res){
+    var rows=res[0].connections||[];
+    var ov=res[1]||{}; var tgMap={};
+    ((ov.telegram&&ov.telegram.bots)||[]).forEach(function(b){tgMap[b.id]=b});
     if(!rows.length){ $("list").className="empty"; $("list").textContent="مفيش اتصالات لسه. ابدأ برقم واتساب أو بوت تليجرام فوق."; return; }
-    var html='<table><thead><tr><th>النوع</th><th>الرقم / البوت</th><th>الحالة</th><th>آخر نشاط</th><th></th></tr></thead><tbody>';
+    var html='<table><thead><tr><th>النوع</th><th>الرقم / البوت</th><th>الحالة</th><th>التوكن / بيرد؟</th><th>رسائل</th><th>آخر نشاط</th><th></th></tr></thead><tbody>';
     rows.forEach(function(c){
-      var who = c.type==="whatsapp" ? ("+"+(c.phone||"—")) : ("@"+(c.username||"—"));
+      var tg=tgMap[c.id];
+      var who = c.type==="whatsapp" ? ("+"+(c.phone||"—")) : ("@"+(c.username||(tg&&tg.username)||"—"));
       var name = c.label ? esc(c.label)+"<br>" : "";
-      html+='<tr><td>'+(c.type==="whatsapp"?"واتساب":"تليجرام")+'</td><td>'+name+esc(who)+'</td><td>'+badge(c.status)+(c.detail?'<div style="color:#93a4bf;font-size:11.5px;margin-top:3px">'+esc(c.detail)+'</div>':'')+'</td><td>'+fmtDate(c.lastActivity)+'</td>'+
-        '<td>'+((c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing"))?'<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ':'')+'<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button></td></tr>';
+      var mid = c.type==="telegram" ? (tokenBadge(tg||{tokenState:"missing"})+(tg?('<div class="mut" style="font-size:11px">'+(tg.answers?'✅ بيرد':'⛔ مش بيرد')+'</div>'):'')) : '<span class="mut">—</span>';
+      var msgs = tg ? ((tg.messages||0)+' <span class="mut" style="font-size:11px">(24س: '+(tg.messages24h||0)+')</span>') : '<span class="mut">—</span>';
+      var acts='';
+      if(c.type==="telegram") acts+='<button class="ghost" data-verify="'+c.id+'">فحص التوكن</button> ';
+      if(c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing")) acts+='<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ';
+      acts+='<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button>';
+      html+='<tr><td>'+(c.type==="whatsapp"?"واتساب":"تليجرام")+'</td><td>'+name+esc(who)+'</td><td>'+badge(c.status)+(c.detail?'<div style="color:#93a4bf;font-size:11.5px;margin-top:3px">'+esc(c.detail)+'</div>':'')+'</td><td>'+mid+'</td><td>'+msgs+'</td><td>'+fmtDate(c.lastActivity)+'</td><td>'+acts+'</td></tr>';
       if(c.type==="whatsapp" && (c.status==="qr"||c.status==="pairing") ) liveId=c.id;
     });
     html+='</tbody></table>';
@@ -2464,18 +2535,20 @@ function loadList(){
         fetch("/api/connections/"+b.getAttribute("data-del"),{method:"DELETE",credentials:"include"}).then(function(){ loadList(); });
       };
     });
-    Array.prototype.slice.call($("list").querySelectorAll("[data-show]")).forEach(function(b){
+    Array.prototype.slice.call($("list").querySelectorAll("[data-verify]")).forEach(function(b){
       b.onclick=function(){
-        liveId=b.getAttribute("data-show");
-        window.scrollTo({top:0,behavior:"smooth"});
-        pollLive();
+        b.disabled=true; b.textContent="بفحص…";
+        fetch("/api/channels/telegram/"+b.getAttribute("data-verify")+"/verify",{method:"POST",credentials:"include"})
+          .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j})})
+          .then(function(j){ alert("التوكن شغال ✅ @"+(j.username||"")); loadList(); })
+          .catch(function(e){ alert("التوكن مش شغال: "+e.message); loadList(); });
       };
     });
+    Array.prototype.slice.call($("list").querySelectorAll("[data-show]")).forEach(function(b){
+      b.onclick=function(){ liveId=b.getAttribute("data-show"); window.scrollTo({top:0,behavior:"smooth"}); pollLive(); };
+    });
     Array.prototype.slice.call($("list").querySelectorAll("[data-reconnect]")).forEach(function(b){
-      b.onclick=function(){
-        b.disabled=true;
-        fetch("/api/connections/"+b.getAttribute("data-reconnect")+"/reconnect",{method:"POST",credentials:"include"}).then(function(){ setTimeout(loadList,800); });
-      };
+      b.onclick=function(){ b.disabled=true; fetch("/api/connections/"+b.getAttribute("data-reconnect")+"/reconnect",{method:"POST",credentials:"include"}).then(function(){ setTimeout(loadList,800); }); };
     });
     if(liveId){ pollLive(); } else { renderLive(null); }
   }).catch(function(e){
@@ -2515,6 +2588,9 @@ function boot(){
   fetch("/api/auth/user",{credentials:"include"}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.user){ $("loginBox").hidden=false; return; }
     $("app").hidden=false; loadList();
+    $("waGo").onclick=function(){ window.scrollTo({top:0,behavior:"smooth"}); };
+    $("tgGo").onclick=function(){ var el=document.getElementById("tgToken"); if(el){ el.focus(); el.scrollIntoView({behavior:"smooth",block:"center"}); } };
+    $("tgRefresh").onclick=function(){ var b=this; b.disabled=true; fetch("/api/channels/worker/refresh",{method:"POST",credentials:"include"}).then(function(){return loadOverview()}).then(function(){b.disabled=false}).catch(function(){b.disabled=false}); };
     setInterval(function(){ if(!document.hidden) loadList(); }, 2500);
   }).catch(function(){ $("loginBox").hidden=false; });
 }

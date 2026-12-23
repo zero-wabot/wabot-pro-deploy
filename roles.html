@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>الأدوار والصلاحيات · WaBot Pro</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eef8;--mut:#93a4bf;--green:#25D366;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1727;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  main{max-width:1000px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  button{background:var(--green);color:#06281a;border:0;border-radius:12px;padding:9px 16px;font:600 13.5px system-ui;cursor:pointer}
+  button.ghost{background:#1b2740;color:var(--txt);padding:7px 12px;font-size:12.5px}
+  button.on{background:#123024;color:#8ef0b6;border:1px solid #1f6b45}
+  button:disabled{opacity:.5;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  .badge{font-size:11.5px;border-radius:999px;padding:3px 10px;display:inline-block}
+  .r-owner{background:#2b1f3a;color:#d9b3ff}
+  .r-admin{background:#122b3a;color:#8fd4ff}
+  .r-support{background:#2b2410;color:#f7c96b}
+  .r-customer{background:#1b2740;color:#9fb3d1}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}
+  .rolecol{background:#0b1424;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .rolecol h3{margin:0 0 8px;font-size:13.5px}
+  .rolecol ul{margin:0;padding-inline-start:16px;color:var(--mut);font-size:12px;line-height:1.9}
+  .mut{color:var(--mut);font-size:12.5px}
+  .ok{color:var(--green)} .err{color:var(--red)}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ الأدوار والصلاحيات</h1>
+  <span class="badge" id="myRole">…</span>
+  <a style="margin-inline-start:auto" href="/connections">القنوات</a>
+  <a href="/dashboard">← لوحة التحكم</a>
+</header>
+<main>
+  <div class="card">
+    <h2>دورك الحالي</h2>
+    <p class="hint">الصلاحيات دي متطبّقة على السيرفر: كل صفحة وكل طلب API بيترفض لو الدور مش مسموح، مش مجرد إخفاء في الواجهة.</p>
+    <div class="row" style="margin-bottom:12px">
+      <span class="badge" id="myRole2">…</span>
+      <span class="mut" id="myEmail"></span>
+      <button class="ghost" id="refresh">🔄 تحديث</button>
+    </div>
+    <div id="myCaps" class="mut">جاري التحميل…</div>
+  </div>
+
+  <div class="card">
+    <h2>الأدوار الأربعة</h2>
+    <p class="hint">owner ← admin ← support ← customer. المالك بيشوف كل حاجة، وكل دور تحتيه بيشوف أقل.</p>
+    <div class="grid" id="matrix"><div class="mut">جاري التحميل…</div></div>
+  </div>
+
+  <div class="card">
+    <h2>حسابات المنصة</h2>
+    <p class="hint">غيّر دور أي حساب بضغطة. دور المالك مش بيتغير.</p>
+    <div id="accounts" class="mut">جاري التحميل…</div>
+  </div>
+</main>
+<script>
+var ROLE_AR={owner:"مالك",admin:"أدمن",support:"دعم",customer:"عميل"};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function badge(r){return '<span class="badge r-'+r+'">'+(ROLE_AR[r]||r)+'</span>'}
+function fmt(v){if(!v)return "—";try{return new Date(v).toLocaleString("ar-EG")}catch(e){return "—"}}
+
+function loadMe(){
+  return fetch("/api/platform/me",{credentials:"include",cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    $("myRole").textContent=d.roleLabel||d.role;
+    $("myRole").className="badge r-"+d.role;
+    $("myRole2").textContent=d.roleLabel||d.role;
+    $("myRole2").className="badge r-"+d.role;
+    $("myEmail").textContent=(d.user&&d.user.email)||"";
+    var caps=(d.capabilities||[]).map(function(c){return (d.capabilityLabels&&d.capabilityLabels[c])||c});
+    $("myCaps").innerHTML="بتقدر على: "+esc(caps.join(" · "));
+    return d;
+  });
+}
+
+function loadRoles(){
+  return fetch("/api/platform/roles",{credentials:"include",cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+    var m=d.matrix||[];
+    $("matrix").innerHTML=m.map(function(col){
+      return '<div class="rolecol"><h3>'+badge(col.role)+'</h3><ul>'+col.capabilities.map(function(c){return '<li>'+esc(c.label)+'</li>'}).join("")+'</ul></div>';
+    }).join("");
+    if(!d.accounts){ $("accounts").innerHTML='<div class="mut">عرض حسابات المنصة متاح للمالك والأدمن والدعم.</div>'; return; }
+    var html='<table><thead><tr><th>الحساب</th><th>الدور</th><th>آخر ظهور</th><th>تغيير الدور</th></tr></thead><tbody>';
+    d.accounts.forEach(function(a){
+      var btns="";
+      if(d.canManage && a.role!=="owner" && !a.isMe){
+        btns='<div class="actions">'+["admin","support","customer"].map(function(r){
+          return '<button class="ghost'+(a.role===r?" on":"")+'" data-id="'+a.id+'" data-role="'+r+'">'+ROLE_AR[r]+'</button>';
+        }).join("")+'</div>';
+      } else { btns='<span class="mut">'+(a.role==="owner"?"المالك":"—")+'</span>'; }
+      html+='<tr><td>'+esc(a.name)+(a.isMe?' <span class="mut">(أنت)</span>':'')+'<div class="mut" style="font-size:11.5px">'+esc(a.email)+'</div></td><td>'+badge(a.role)+'</td><td class="mut">'+fmt(a.lastSeenAt)+'</td><td>'+btns+'</td></tr>';
+    });
+    html+='</tbody></table>';
+    $("accounts").innerHTML=html;
+    Array.prototype.forEach.call($("accounts").querySelectorAll("[data-role]"),function(b){
+      b.onclick=function(){
+        var id=b.getAttribute("data-id"), role=b.getAttribute("data-role");
+        b.disabled=true;
+        fetch("/api/platform/accounts/"+id+"/role",{method:"PATCH",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({role:role})})
+          .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j})})
+          .then(function(){loadRoles()})
+          .catch(function(e){alert(e.message);b.disabled=false});
+      };
+    });
+  });
+}
+
+$("refresh").onclick=function(){loadMe();loadRoles()};
+loadMe().catch(function(){document.body.innerHTML='<div style="padding:40px;text-align:center"><a href="/login" style="color:#25D366">سجّل دخول الأول</a></div>'});
+loadRoles().catch(function(){});
+</script>
+</body>
+</html>

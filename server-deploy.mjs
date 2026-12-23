@@ -3,6 +3,7 @@ import __bannerPath from 'node:path';
 import __bannerUrl from 'node:url';
 
 globalThis.require = __bannerCrReq(import.meta.url);
+import { attachPlatformExtras } from "./platform-extras.mjs";
 globalThis.__filename = __bannerUrl.fileURLToPath(import.meta.url);
 globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
     
@@ -191598,6 +191599,11 @@ app.use((req, res, next) => {
   next();
 });
 app.use(authMiddleware);
+try {
+  attachPlatformExtras(app, { db, eq, sql, usersTable, messagesTable, connQuery });
+} catch (err) {
+  console.error("[platform-extras] attach failed", err);
+}
 registerRoutes(app);
 app.use("/api/voice-orders", voiceApiHandler);
 var here = path2.dirname(fileURLToPath(import.meta.url));

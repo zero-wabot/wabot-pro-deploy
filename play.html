@@ -1,0 +1,834 @@
+<style>
+:root {
+  --bg: #06050f;
+  --card: rgba(16, 12, 30, 0.85);
+  --cell: rgba(28, 20, 55, 0.7);
+  --line: rgba(168, 85, 247, 0.25);
+  --text: #f2ecff;
+  --muted: #9a8fc2;
+  --neon-violet: #a855f7;
+  --neon-teal: #22e0c8;
+  --gold: #ffd166;
+  --red-suit: #ff5c7a;
+  --shadow: 0 0 60px rgba(168, 85, 247, .25);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, "Noto Sans Arabic", "Noto Color Emoji", sans-serif;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { min-height:100vh; background:transparent; color:var(--text); font-family:var(--font); user-select:none; }
+.stage {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:20px 12px; position:relative; overflow:hidden;
+  background: radial-gradient(circle at 50% 0%, #170b30 0%, #08060f 55%, #06050f 100%);
+}
+.stage::before {
+  content:''; position:absolute; inset:0;
+  background-image: linear-gradient(rgba(168,85,247,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.06) 1px, transparent 1px);
+  background-size:26px 26px; animation:grid-move 8s linear infinite; z-index:0;
+}
+@keyframes grid-move { from { background-position:0 0; } to { background-position:26px 26px; } }
+.card {
+  position:relative; z-index:1; width:100%; max-width:380px; background:var(--card);
+  backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:22px; padding:18px;
+  box-shadow:var(--shadow), inset 0 0 40px rgba(168,85,247,0.05);
+}
+.header { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--line); margin-bottom:12px; }
+.title { font-size:17px; font-weight:800; color:var(--neon-teal); text-shadow:0 0 10px var(--neon-teal), 0 0 20px rgba(34,224,200,0.4); letter-spacing:0.5px; }
+.badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--neon-violet); font-weight:700; text-shadow:0 0 8px var(--neon-violet); }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--neon-violet); box-shadow:0 0 10px var(--neon-violet); animation:blink 1.3s ease-in-out infinite; }
+@keyframes blink { 50% { opacity:.3; } }
+.scores { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px; text-align:center; }
+.score-box { background:var(--cell); border:1px solid var(--line); border-radius:12px; padding:8px 4px; }
+.score-title { font-size:11px; color:var(--muted); margin-bottom:2px; }
+.score-val { font-size:17px; font-weight:800; }
+.status { text-align:center; font-size:14px; font-weight:700; min-height:20px; margin-bottom:10px; color:var(--neon-teal); text-shadow:0 0 8px rgba(34,224,200,0.4); }
+.status.win { color:var(--gold); text-shadow:0 0 12px var(--gold); }
+.status.lose { color:var(--red-suit); text-shadow:0 0 12px rgba(255,92,122,.6); }
+.controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btn { border:0; font-size:14px; font-weight:800; border-radius:14px; padding:12px 0; cursor:pointer; transition:transform .1s ease, opacity .2s ease; font-family:inherit; }
+.btn:active { transform:scale(0.96); }
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+.primary { background:linear-gradient(90deg, var(--neon-violet), var(--neon-teal)); color:#0a0518; }
+.ghost { background:transparent; border:1px solid var(--gold); color:var(--gold); }
+.footer { text-align:center; margin-top:12px; font-size:11px; color:var(--muted); }
+
+/* home grid */
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.tile {
+  background:var(--cell); border:1px solid var(--line); border-radius:16px; padding:14px 10px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; transition:transform .1s ease, border-color .2s ease;
+}
+.tile:active { transform:scale(0.96); }
+.tile:hover { border-color:var(--neon-teal); }
+.tile .ico { font-size:24px; }
+.tile .nm { font-size:12px; font-weight:800; color:var(--text); text-align:center; }
+
+/* quiz */
+.qtext { font-size:15px; font-weight:800; line-height:1.5; margin-bottom:12px; min-height:44px; }
+.opts { display:grid; gap:8px; }
+.opt {
+  background:var(--cell); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+  font-size:14px; font-weight:700; color:var(--text); cursor:pointer; text-align:right; font-family:inherit;
+  transition:transform .1s ease, border-color .2s ease;
+}
+.opt:active { transform:scale(0.98); }
+.opt.correct { border-color:var(--neon-teal); color:var(--neon-teal); box-shadow:0 0 16px rgba(34,224,200,.25); }
+.opt.wrong { border-color:var(--red-suit); color:var(--red-suit); }
+.opt:disabled { cursor:default; }
+
+/* hangman */
+.word { text-align:center; font-size:24px; font-weight:900; letter-spacing:6px; margin:6px 0 14px; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.4); }
+.letters { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; margin-bottom:10px; }
+.ltr {
+  aspect-ratio:1; border-radius:10px; background:var(--cell); border:1px solid var(--line);
+  color:var(--text); font-size:13px; font-weight:800; cursor:pointer; font-family:inherit;
+}
+.ltr:disabled { opacity:.35; }
+.ltr.hit { border-color:var(--neon-teal); color:var(--neon-teal); opacity:1; }
+.ltr.miss { border-color:var(--red-suit); color:var(--red-suit); opacity:.6; }
+
+/* memory */
+.mem { display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; }
+.mcard {
+  aspect-ratio:1; border-radius:12px; background:var(--cell); border:1px solid var(--line);
+  display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; transition:transform .12s ease;
+}
+.mcard.flip { background:rgba(34,224,200,.12); border-color:var(--neon-teal); }
+.mcard.done { opacity:.35; }
+.mcard.hidden-face { color:transparent; }
+
+/* wheel */
+.wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.wheel {
+  width:190px; height:190px; border-radius:50%; border:3px solid var(--neon-violet);
+  background:conic-gradient(#a855f7 0 45deg, #22e0c8 45deg 90deg, #ffd166 90deg 135deg, #ff5c7a 135deg 180deg, #a855f7 180deg 225deg, #22e0c8 225deg 270deg, #ffd166 270deg 315deg, #ff5c7a 315deg 360deg);
+  box-shadow:0 0 40px rgba(168,85,247,.35); transition:transform 2.6s cubic-bezier(.2,.9,.15,1);
+  position:relative;
+}
+.pointer { width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:16px solid var(--gold); filter:drop-shadow(0 0 6px var(--gold)); }
+.wheel-result { font-size:18px; font-weight:900; color:var(--gold); text-shadow:0 0 12px rgba(255,209,102,.5); min-height:26px; text-align:center; }
+
+/* emoji4 */
+.emojis { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:12px; }
+.ebox { background:var(--cell); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; font-size:30px; }
+
+/* sudoku */
+.sud { display:grid; grid-template-columns:repeat(9,1fr); gap:2px; background:var(--line); padding:2px; border-radius:10px; margin-bottom:10px; }
+.scell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; background:var(--cell); font-size:14px; font-weight:800; border-radius:4px; cursor:pointer; }
+.scell.fixed { color:var(--neon-teal); background:rgba(34,224,200,.08); }
+.scell.sel { outline:2px solid var(--gold); }
+.scell.bad { color:var(--red-suit); }
+.numpad { display:grid; grid-template-columns:repeat(9,1fr); gap:4px; }
+.nbtn { padding:10px 0; border-radius:8px; background:var(--cell); border:1px solid var(--line); color:var(--text); font-weight:800; font-family:inherit; }
+/* crossword */
+.cw { display:grid; gap:2px; margin-bottom:10px; }
+.cwcell { aspect-ratio:1; background:var(--cell); border:1px solid var(--line); border-radius:4px; text-align:center; font-size:15px; font-weight:800; color:var(--text); font-family:inherit; width:100%; padding:0; }
+.cwcell.empty { background:transparent; border-color:transparent; }
+.cwcell.ok { border-color:var(--neon-teal); color:var(--neon-teal); }
+.cwcell.no { border-color:var(--red-suit); color:var(--red-suit); }
+.clues { display:flex; flex-direction:column; gap:4px; }
+.clue { font-size:11px; color:var(--muted); background:rgba(28,20,55,.5); border-radius:8px; padding:5px 8px; }
+/* name games */
+.ng { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+.ngrow { display:flex; align-items:center; gap:8px; }
+.ngcat { font-size:12px; font-weight:800; color:var(--neon-teal); width:56px; }
+.nginp { flex:1; background:var(--cell); border:1px solid var(--line); border-radius:10px; padding:10px; color:var(--text); font-family:inherit; font-size:14px; }
+</style>
+
+<main class="stage" dir="rtl">
+  <div class="card">
+    <div class="header">
+      <div class="title" id="ttl">🎮 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 ألعاب</div>
+      <div class="badge"><span class="dot"></span> نيون موود</div>
+    </div>
+    <div id="view"></div>
+    <div class="footer">𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 — Neon Games Engine</div>
+  </div>
+</main>
+
+<script>
+(function () {
+  const view = document.getElementById('view');
+  const ttl = document.getElementById('ttl');
+
+  /* ---------------- data ---------------- */
+  const QUIZ = [
+    { q: 'ما هي عاصمة اليابان؟', a: 'طوكيو', o: ['طوكيو', 'أوساكا', 'سيول', 'بكين'] },
+    { q: 'كم عدد أيام السنة الكبيسة؟', a: '366', o: ['365', '366', '364', '360'] },
+    { q: 'أطول نهر في العالم؟', a: 'النيل', o: ['الأمازون', 'النيل', 'المسيسيبي', 'الدون'] },
+    { q: 'من كتب رواية «مئة عام من العزلة»؟', a: 'غابرييل غارسيا ماركيز', o: ['بابلو نيرودا', 'غابرييل غارسيا ماركيز', 'بورخيس', 'فارغاس يوسا'] },
+    { q: 'أي كوكب أقرب للشمس؟', a: 'عطارد', o: ['الزهرة', 'عطارد', 'الأرض', 'المريخ'] },
+    { q: 'كم عدد أضلاع المسدس؟', a: '6', o: ['5', '6', '7', '8'] },
+    { q: 'ما أكبر محيط في العالم؟', a: 'الهادي', o: ['الأطلسي', 'الهندي', 'الهادي', 'المتجمد'] },
+    { q: 'في أي قارة تقع مصر؟', a: 'أفريقيا', o: ['آسيا', 'أفريقيا', 'أوروبا', 'أوقيانوسيا'] },
+    { q: 'ما هو الرمز الكيميائي للذهب؟', a: 'Au', o: ['Ag', 'Au', 'Gd', 'Fe'] },
+    { q: 'كم دقيقة في ساعة وربع؟', a: '75', o: ['65', '70', '75', '80'] }
+  ];
+
+  const RIDDLES = [
+    { q: 'شيء كلما أخذت منه كبر، ما هو؟', a: 'الحفرة' },
+    { q: 'له أسنان ولا يعض، ما هو؟', a: 'المشط' },
+    { q: 'يمشي بلا رجلين ويبكي بلا عينين، ما هو؟', a: 'السحاب (المطر)' },
+    { q: 'بيت بلا أبواب ولا نوافذ، ما هو؟', a: 'بيت الشعر' },
+    { q: 'كلما زاد نقص، ما هو؟', a: 'العمر' },
+    { q: 'أخضر في الأرض وأسود في السوق وأحمر في البيت، ما هو؟', a: 'الشاي' },
+    { q: 'ما الذي يكتب ولا يقرأ؟', a: 'القلم' },
+    { q: 'له عين ولا يرى، ما هو؟', a: 'الإبرة' }
+  ];
+
+  const WORDS = [
+    { w: 'كوتشينة', h: 'بنلعب بيها ورق' },
+    { w: 'تليفزيون', h: 'بتتفرج عليه في البيت' },
+    { w: 'مدرسة', h: 'بتروحها الصبح' },
+    { w: 'شمس', h: 'بتطلع كل يوم' },
+    { w: 'قهوة', h: 'مشروب صباحي' },
+    { w: 'دراجة', h: 'ليها عجلتين' }
+  ];
+
+  const OPPOSITES = [
+    { w: 'كبير', a: 'صغير', o: ['طويل', 'صغير', 'واسع', 'ثقيل'] },
+    { w: 'سعيد', a: 'حزين', o: ['فرحان', 'حزين', 'غاضب', 'خايف'] },
+    { w: 'سريع', a: 'بطيء', o: ['قوي', 'بطيء', 'خفيف', 'قصير'] },
+    { w: 'نظيف', a: 'متسخ', o: ['لميع', 'متسخ', 'جديد', 'مبلل'] },
+    { w: 'قوي', a: 'ضعيف', o: ['ضعيف', 'كبير', 'صلب', 'سريع'] },
+    { w: 'فاتح', a: 'مغلق', o: ['واسع', 'مغلق', 'قديم', 'عالي'] },
+    { w: 'غني', a: 'فقير', o: ['بخيل', 'فقير', 'كريم', 'جديد'] },
+    { w: 'قريب', a: 'بعيد', o: ['طويل', 'بعيد', 'سريع', 'وسط'] },
+    { w: 'حار', a: 'بارد', o: ['ساقع', 'بارد', 'دافي', 'جاف'] },
+    { w: 'أول', a: 'آخر', o: ['تاني', 'آخر', 'وسط', 'قبل'] }
+  ];
+
+  const EMOJI4 = [
+    { e: ['🌙', '⭐', '🌙', '⭐'], a: 'ليل', o: ['نهار', 'ليل', 'غروب', 'فجر'] },
+    { e: ['🍞', '🧀', '🍅', '🥬'], a: 'ساندويتش', o: ['سلطة', 'ساندويتش', 'بيتزا', 'شوربة'] },
+    { e: ['⚽', '🥅', '👟', '🏟️'], a: 'كورة قدم', o: ['سباحة', 'كورة قدم', 'تنس', 'جري'] },
+    { e: ['💻', '⌨️', '🖱️', '🖥️'], a: 'كمبيوتر', o: ['موبايل', 'كمبيوتر', 'تليفزيون', 'تابلت'] },
+    { e: ['✈️', '🧳', '🗺️', '🏖️'], a: 'سفر', o: ['شغل', 'سفر', 'مذاكرة', 'رياضة'] },
+    { e: ['☕', '🥐', '📰', '🪑'], a: 'فطار', o: ['عشا', 'فطار', 'غدا', 'سحور'] }
+  ];
+
+  const WHEEL_ITEMS = ['ورق', 'إكس أو', 'الزهر', 'العملة', 'حجر ورقة مقص', 'تخمين', 'حزورة', 'سرعة'];
+
+  /* ---------------- helpers ---------------- */
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const shuffle = (arr) => arr.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const setTitle = (t) => { ttl.textContent = t; };
+
+  function home() {
+    setTitle('🎮 𝐒𝐀𝐀𝐃 𝐁𝐎𝐓 ألعاب');
+    const games = [
+      ['quiz', '🧠', 'أسئلة ثقافة'],
+      ['riddles', '🕵️', 'حزورة وفزورة'],
+      ['hangman', '🔤', 'كلمة مخفية'],
+      ['memory', '🃏', 'لعبة ذاكرة'],
+      ['speed', '⚡', 'لعبة سرعة'],
+      ['opposites', '🔁', 'لعبة عكس'],
+      ['wheel', '🎡', 'روليت'],
+      ['emoji4', '🧩', 'أربع صور'],
+      ['sudoku', '🔢', 'سودوكو'],
+      ['crossword', '📰', 'كلمات متقاطعة'],
+      ['countries', '🌍', 'بلاد وعواصم'],
+      ['namegame', '📝', 'اسم حيوان نبات'],
+      ['names', '👥', 'أسماء'],
+      ['chain', '🔗', 'سلسلة كلمات'],
+      ['random', '🎲', 'لعبة عشوائية']
+    ];
+    view.innerHTML = '';
+    const g = el('<div class="grid"></div>');
+    games.forEach(([id, ico, nm]) => {
+      const t = el('<div class="tile"><div class="ico">' + ico + '</div><div class="nm">' + nm + '</div></div>');
+      t.onclick = () => open(id);
+      g.appendChild(t);
+    });
+    view.appendChild(g);
+  }
+
+  function open(id) {
+    const G = GAMES[id];
+    if (!G) return home();
+    setTitle(G.title);
+    view.innerHTML = '';
+    G.mount(view);
+  }
+
+  /* ---------------- games ---------------- */
+  const GAMES = {};
+
+  GAMES.quiz = {
+    title: '🧠 أسئلة ثقافة',
+    mount(root) {
+      let i = 0, score = 0;
+      const draw = () => {
+        if (i >= QUIZ.length) {
+          root.innerHTML = '';
+          root.appendChild(el('<div class="status win">خلصت! نتيجتك ' + score + ' من ' + QUIZ.length + '</div>'));
+          const again = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">العب تاني</button></div>');
+          root.appendChild(again);
+          again.querySelector('#re').onclick = () => { i = 0; score = 0; draw(); };
+          again.querySelector('#home').onclick = home;
+          return;
+        }
+        const q = QUIZ[i];
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">سؤال</div><div class="score-val">' + (i + 1) + '/' + QUIZ.length + '</div></div><div class="score-box"><div class="score-title">نقاط</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">آخر رد</div><div class="score-val" id="fb">—</div></div></div>'));
+        root.appendChild(el('<div class="qtext">' + q.q + '</div>'));
+        const opts = el('<div class="opts"></div>');
+        shuffle(q.o).forEach((o) => {
+          const b = el('<button class="opt">' + o + '</button>');
+          b.onclick = () => {
+            opts.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            const fb = root.querySelector('#fb');
+            if (o === q.a) { b.classList.add('correct'); score += 1; fb.textContent = '✅'; }
+            else { b.classList.add('wrong'); fb.textContent = '❌';
+              [...opts.children].forEach((x) => { if (x.textContent === q.a) x.classList.add('correct'); }); }
+            i += 1;
+            setTimeout(draw, 900);
+          };
+          opts.appendChild(b);
+        });
+        root.appendChild(opts);
+      };
+      draw();
+    }
+  };
+
+  GAMES.riddles = {
+    title: '🕵️ حزورة وفزورة',
+    mount(root) {
+      let i = rnd(RIDDLES.length), shown = false;
+      const draw = () => {
+        const r = RIDDLES[i];
+        root.innerHTML = '';
+        root.appendChild(el('<div class="qtext">' + r.q + '</div>'));
+        const ans = el('<div class="status" id="ans">' + (shown ? '💡 ' + r.a : 'فكر الأول...') + '</div>');
+        root.appendChild(ans);
+        const c = el('<div class="controls"><button class="btn ghost" id="show">' + (shown ? 'حزورة تانية' : '💡 الحل') + '</button><button class="btn primary" id="next">حزورة جديدة</button></div>');
+        root.appendChild(c);
+        c.querySelector('#show').onclick = () => { if (shown) { i = rnd(RIDDLES.length); shown = false; } else { shown = true; } draw(); };
+        c.querySelector('#next').onclick = () => { i = rnd(RIDDLES.length); shown = false; draw(); };
+        root.appendChild(el('<div class="footer" style="margin-top:10px"><button class="btn ghost" id="home" style="width:100%">⬅️ كل الألعاب</button></div>'));
+        root.querySelector('#home').onclick = home;
+      };
+      draw();
+    }
+  };
+
+  GAMES.hangman = {
+    title: '🔤 كلمة مخفية',
+    mount(root) {
+      const pick = () => WORDS[rnd(WORDS.length)];
+      let item = pick(), guessed = new Set(), wrong = 0;
+      const letters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+      const draw = () => {
+        const word = item.w;
+        const shown = word.split('').map((c) => (guessed.has(c) ? c : '_')).join(' ');
+        const won = word.split('').every((c) => guessed.has(c) || c === ' ');
+        const lost = wrong >= 6;
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">أخطاء</div><div class="score-val">' + wrong + '/6</div></div><div class="score-box"><div class="score-title">حروف</div><div class="score-val">' + guessed.size + '</div></div><div class="score-box"><div class="score-title">تلميح</div><div class="score-val" style="font-size:11px">' + item.h + '</div></div></div>'));
+        root.appendChild(el('<div class="word">' + shown + '</div>'));
+        root.appendChild(el('<div class="status ' + (won ? 'win' : lost ? 'lose' : '') + '">' + (won ? '🎉 كسبت!' : lost ? '💀 خسرت — الكلمة: ' + word : 'خمّن حرف') + '</div>'));
+        const grid = el('<div class="letters"></div>');
+        letters.forEach((L) => {
+          const b = el('<button class="ltr">' + L + '</button>');
+          if (guessed.has(L)) b.classList.add(word.includes(L) ? 'hit' : 'miss');
+          b.disabled = guessed.has(L) || won || lost;
+          b.onclick = () => {
+            guessed.add(L);
+            if (!word.includes(L)) wrong += 1;
+            draw();
+          };
+          grid.appendChild(b);
+        });
+        root.appendChild(grid);
+        const c = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">كلمة جديدة</button></div>');
+        root.appendChild(c);
+        c.querySelector('#re').onclick = () => { item = pick(); guessed = new Set(); wrong = 0; draw(); };
+        c.querySelector('#home').onclick = home;
+      };
+      draw();
+    }
+  };
+
+  GAMES.memory = {
+    title: '🃏 لعبة ذاكرة',
+    mount(root) {
+      const faces = ['🃏', '🎲', '💰', '⚡', '🌙', '🔥', '🎯', '🍀'];
+      let deck = shuffle([...faces, ...faces]).map((f, idx) => ({ f: f, i: idx }));
+      let open = [], done = 0, moves = 0, lock = false;
+      const draw = () => {
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">حركات</div><div class="score-val">' + moves + '</div></div><div class="score-box"><div class="score-title">اتطابق</div><div class="score-val">' + (done / 2) + '/8</div></div><div class="score-box"><div class="score-title">حالة</div><div class="score-val" style="font-size:12px">' + (done === 16 ? '🎉 خلصت' : 'لعب') + '</div></div></div>'));
+        const g = el('<div class="mem"></div>');
+        deck.forEach((c, idx) => {
+          const b = el('<div class="mcard' + (c.done ? ' done' : '') + (c.open ? ' flip' : ' hidden-face') + '">' + c.f + '</div>');
+          b.onclick = () => {
+            if (lock || c.done || c.open) return;
+            c.open = true; open.push(c); moves += 1; draw();
+            if (open.length === 2) {
+              lock = true;
+              const [a, b2] = open;
+              if (a.f === b2.f) { a.done = b2.done = true; done += 2; open = []; lock = false; draw(); }
+              else setTimeout(() => { a.open = b2.open = false; open = []; lock = false; draw(); }, 700);
+            }
+          };
+          g.appendChild(b);
+        });
+        root.appendChild(g);
+        const c2 = el('<div class="controls" style="margin-top:10px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">خلط جديد</button></div>');
+        root.appendChild(c2);
+        c2.querySelector('#re').onclick = () => { deck = shuffle([...faces, ...faces]).map((f, idx) => ({ f: f, i: idx })); open = []; done = 0; moves = 0; lock = false; draw(); };
+        c2.querySelector('#home').onclick = home;
+      };
+      draw();
+    }
+  };
+
+  GAMES.speed = {
+    title: '⚡ لعبة سرعة',
+    mount(root) {
+      let score = 0, timeLeft = 30, timer = null, q = null;
+      const mkQ = () => {
+        const a = 2 + rnd(11), b = 2 + rnd(11);
+        const ops = ['+', '-', '×'];
+        const op = ops[rnd(3)];
+        let val = op === '+' ? a + b : op === '-' ? a - b : a * b;
+        return { text: a + ' ' + op + ' ' + b + ' = ?', val: val };
+      };
+      const draw = () => {
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          root.innerHTML = '';
+          root.appendChild(el('<div class="status win">خلص الوقت — نتيجتك ' + score + '</div>'));
+          const c = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">العب تاني</button></div>');
+          root.appendChild(c);
+          c.querySelector('#re').onclick = () => { score = 0; timeLeft = 30; q = mkQ(); start(); };
+          c.querySelector('#home').onclick = home;
+          return;
+        }
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">نقاط</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">الوقت</div><div class="score-val">' + timeLeft + 'ث</div></div><div class="score-box"><div class="score-title">أسرع</div><div class="score-val" id="fb">—</div></div></div>'));
+        root.appendChild(el('<div class="qtext" style="text-align:center;font-size:24px">' + q.text + '</div>'));
+        const opts = el('<div class="opts" style="grid-template-columns:1fr 1fr;display:grid"></div>');
+        const vals = new Set([q.val]);
+        while (vals.size < 4) vals.add(q.val + (rnd(9) - 4) || q.val + 1);
+        shuffle([...vals]).forEach((v) => {
+          const b = el('<button class="opt" style="text-align:center">' + v + '</button>');
+          b.onclick = () => {
+            if (v === q.val) { score += 1; q = mkQ(); draw(); }
+            else { b.classList.add('wrong'); timeLeft = Math.max(0, timeLeft - 2); q = mkQ(); setTimeout(draw, 220); }
+          };
+          opts.appendChild(b);
+        });
+        root.appendChild(opts);
+      };
+      const start = () => {
+        clearInterval(timer);
+        timer = setInterval(() => { timeLeft -= 1; draw(); }, 1000);
+        draw();
+      };
+      q = mkQ();
+      start();
+    }
+  };
+
+  GAMES.opposites = {
+    title: '🔁 لعبة عكس',
+    mount(root) {
+      let i = 0, score = 0;
+      const order = shuffle(OPPOSITES);
+      const draw = () => {
+        if (i >= order.length) {
+          root.innerHTML = '';
+          root.appendChild(el('<div class="status win">خلصت! ' + score + ' من ' + order.length + '</div>'));
+          const c = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">العب تاني</button></div>');
+          root.appendChild(c);
+          c.querySelector('#re').onclick = () => { i = 0; score = 0; draw(); };
+          c.querySelector('#home').onclick = home;
+          return;
+        }
+        const it = order[i];
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">سؤال</div><div class="score-val">' + (i + 1) + '/' + order.length + '</div></div><div class="score-box"><div class="score-title">نقاط</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">المطلوب</div><div class="score-val" style="font-size:12px">العكس</div></div></div>'));
+        root.appendChild(el('<div class="qtext" style="text-align:center;font-size:22px">عكس «' + it.w + '»؟</div>'));
+        const opts = el('<div class="opts"></div>');
+        shuffle(it.o).forEach((o) => {
+          const b = el('<button class="opt" style="text-align:center">' + o + '</button>');
+          b.onclick = () => {
+            opts.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            if (o === it.a) { b.classList.add('correct'); score += 1; }
+            else { b.classList.add('wrong'); [...opts.children].forEach((x) => { if (x.textContent === it.a) x.classList.add('correct'); }); }
+            i += 1;
+            setTimeout(draw, 800);
+          };
+          opts.appendChild(b);
+        });
+        root.appendChild(opts);
+      };
+      draw();
+    }
+  };
+
+  GAMES.wheel = {
+    title: '🎡 روليت',
+    mount(root) {
+      root.innerHTML = '';
+      root.appendChild(el('<div class="status">دوس على الزر وسيب الاختيار علينا</div>'));
+      const wrap = el('<div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wh"></div><div class="wheel-result" id="res">—</div></div>');
+      root.appendChild(wrap);
+      const c = el('<div class="controls" style="margin-top:12px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="spin">🎡 لف</button></div>');
+      root.appendChild(c);
+      c.querySelector('#home').onclick = home;
+      let deg = 0, spinning = false;
+      c.querySelector('#spin').onclick = () => {
+        if (spinning) return;
+        spinning = true;
+        const wh = root.querySelector('#wh');
+        const res = root.querySelector('#res');
+        res.textContent = '...';
+        deg += 1440 + rnd(360);
+        wh.style.transform = 'rotate(' + deg + 'deg)';
+        setTimeout(() => {
+          const pick = WHEEL_ITEMS[rnd(WHEEL_ITEMS.length)];
+          res.textContent = '🎯 ' + pick;
+          spinning = false;
+        }, 2700);
+      };
+    }
+  };
+
+  GAMES.emoji4 = {
+    title: '🧩 أربع صور',
+    mount(root) {
+      let i = 0, score = 0;
+      const order = shuffle(EMOJI4);
+      const draw = () => {
+        if (i >= order.length) {
+          root.innerHTML = '';
+          root.appendChild(el('<div class="status win">خلصت! ' + score + ' من ' + order.length + '</div>'));
+          const c = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">العب تاني</button></div>');
+          root.appendChild(c);
+          c.querySelector('#re').onclick = () => { i = 0; score = 0; draw(); };
+          c.querySelector('#home').onclick = home;
+          return;
+        }
+        const it = order[i];
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">صورة</div><div class="score-val">' + (i + 1) + '/' + order.length + '</div></div><div class="score-box"><div class="score-title">نقاط</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">خمّن</div><div class="score-val" style="font-size:12px">إيه ده؟</div></div></div>'));
+        const g = el('<div class="emojis"></div>');
+        it.e.forEach((e) => g.appendChild(el('<div class="ebox">' + e + '</div>')));
+        root.appendChild(g);
+        const opts = el('<div class="opts"></div>');
+        shuffle(it.o).forEach((o) => {
+          const b = el('<button class="opt" style="text-align:center">' + o + '</button>');
+          b.onclick = () => {
+            opts.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            if (o === it.a) { b.classList.add('correct'); score += 1; }
+            else { b.classList.add('wrong'); [...opts.children].forEach((x) => { if (x.textContent === it.a) x.classList.add('correct'); }); }
+            i += 1;
+            setTimeout(draw, 800);
+          };
+          opts.appendChild(b);
+        });
+        root.appendChild(opts);
+      };
+      draw();
+    }
+  };
+
+  /* ---------------- extra games ---------------- */
+  const LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+
+  const COUNTRIES = [
+    ['مصر', 'القاهرة'], ['السعودية', 'الرياض'], ['المغرب', 'الرباط'], ['الجزائر', 'الجزائر'],
+    ['تونس', 'تونس'], ['ليبيا', 'طرابلس'], ['الأردن', 'عمان'], ['لبنان', 'بيروت'],
+    ['العراق', 'بغداد'], ['سوريا', 'دمشق'], ['الكويت', 'الكويت'], ['قطر', 'الدوحة'],
+    ['الإمارات', 'أبوظبي'], ['البحرين', 'المنامة'], ['عمان', 'مسقط'], ['اليمن', 'صنعاء'],
+    ['السودان', 'الخرطوم'], ['فرنسا', 'باريس'], ['ألمانيا', 'برلين'], ['إيطاليا', 'روما'],
+    ['إسبانيا', 'مدريد'], ['تركيا', 'أنقرة'], ['اليابان', 'طوكيو'], ['الصين', 'بكين'],
+    ['الهند', 'نيودلهي'], ['البرازيل', 'برازيليا'], ['الأرجنتين', 'بوينس آيرس'], ['كينيا', 'نيروبي'],
+    ['نيجيريا', 'أبوجا'], ['جنوب أفريقيا', 'بريتوريا'], ['كندا', 'أوتاوا'], ['أمريكا', 'واشنطن'],
+    ['المكسيك', 'مكسيكو سيتي'], ['روسيا', 'موسكو'], ['اليونان', 'أثينا'], ['البرتغال', 'لشبونة']
+  ];
+
+  const CW_WORDS = [
+    ['كتاب', 'بيتقرا'], ['تلميذ', 'بيروح المدرسة'], ['ملعب', 'بنتلعب فيه كورة'],
+    ['باب', 'بندخل منه'], ['سماء', 'فوقينا'], ['علم', 'بيرفع في المناسبات'],
+    ['قلم', 'بنكتب بيه'], ['نهر', 'مياه جارية'], ['شمس', 'بتطلع الصبح']
+  ];
+
+  const NAMES_REF = ['أحمد', 'محمود', 'منى', 'مريم', 'نور', 'هاني', 'يوسف', 'سارة', 'كريم', 'خالد', 'حسن', 'عمر', 'علي', 'فاطمة', 'زينب', 'طارق', 'شريف', 'عمرو', 'إيمان', 'تامر', 'جمال', 'داليا', 'رشا', 'سامح', 'عبير', 'غادة', 'ماجد', 'وليد', 'هدى', 'يارا'];
+
+  GAMES.sudoku = {
+    title: '🔢 سودوكو',
+    mount(root) {
+      const shuffle = (a) => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+      const pattern = (r, c) => (3 * (r % 3) + Math.floor(r / 3) + c) % 9;
+      const gen = () => {
+        const rows = shuffle([...Array(9).keys()]), cols = shuffle([...Array(9).keys()]), nums = shuffle([...Array(9).keys()]);
+        return rows.map((r) => cols.map((c) => nums[pattern(r, c)] + 1));
+      };
+      const solution = gen();
+      let puzzle = solution.map((row) => row.slice());
+      let holes = 0;
+      while (holes < 45) {
+        const r = rnd(9), c = rnd(9);
+        if (puzzle[r][c] !== 0) { puzzle[r][c] = 0; holes += 1; }
+      }
+      let grid = puzzle.map((row) => row.slice());
+      let sel = null, mistakes = 0;
+      const bad = (r, c, v) => {
+        if (!v) return false;
+        for (let i = 0; i < 9; i += 1) {
+          if (i !== c && grid[r][i] === v) return true;
+          if (i !== r && grid[i][c] === v) return true;
+        }
+        const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+        for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) {
+          if ((br + i !== r || bc + j !== c) && grid[br + i][bc + j] === v) return true;
+        }
+        return false;
+      };
+      const done = () => grid.every((row, r) => row.every((v, c) => v === solution[r][c]));
+      const draw = () => {
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">فاضي</div><div class="score-val">' + grid.flat().filter(v => v === 0).length + '</div></div><div class="score-box"><div class="score-title">غلط</div><div class="score-val">' + mistakes + '</div></div><div class="score-box"><div class="score-title">حالة</div><div class="score-val" style="font-size:12px">' + (done() ? '🎉 خلصت' : 'لعب') + '</div></div></div>'));
+        const g = el('<div class="sud"></div>');
+        for (let r = 0; r < 9; r += 1) for (let c = 0; c < 9; c += 1) {
+          const v = grid[r][c];
+          const fixed = puzzle[r][c] !== 0;
+          const cls = 'scell' + (fixed ? ' fixed' : '') + (sel && sel[0] === r && sel[1] === c ? ' sel' : '') + (bad(r, c, v) ? ' bad' : '') + ((c % 3 === 2 && c !== 8) ? ' br' : '') + ((r % 3 === 2 && r !== 8) ? ' bb' : '');
+          const b = el('<div class="' + cls + '">' + (v || '') + '</div>');
+          b.onclick = () => { if (!fixed) { sel = [r, c]; draw(); } };
+          g.appendChild(b);
+        }
+        root.appendChild(g);
+        const pad = el('<div class="numpad"></div>');
+        for (let n = 1; n <= 9; n += 1) {
+          const b = el('<button class="nbtn">' + n + '</button>');
+          b.onclick = () => {
+            if (!sel) return;
+            const [r, c] = sel;
+            if (puzzle[r][c] !== 0) return;
+            grid[r][c] = n;
+            if (n !== solution[r][c]) mistakes += 1;
+            sel = null;
+            draw();
+          };
+          pad.appendChild(b);
+        }
+        root.appendChild(pad);
+        const ctl = el('<div class="controls" style="margin-top:10px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="erase">مسح الخانة</button></div>');
+        root.appendChild(ctl);
+        ctl.querySelector('#home').onclick = home;
+        ctl.querySelector('#erase').onclick = () => { if (sel) { grid[sel[0]][sel[1]] = 0; draw(); } };
+      };
+      draw();
+    }
+  };
+
+  GAMES.crossword = {
+    title: '🧩 كلمات متقاطعة',
+    mount(root) {
+      const LAYOUT = [
+        { w: 'كتاب', r: 0, c: 0, dir: 'h', clue: 'بيتقرا' },
+        { w: 'تلميذ', r: 0, c: 1, dir: 'v', clue: 'بيروح المدرسة' },
+        { w: 'ملعب', r: 2, c: 1, dir: 'h', clue: 'بنتلعب فيه كورة' },
+        { w: 'باب', r: 2, c: 4, dir: 'v', clue: 'بندخل منه' },
+        { w: 'بيت', r: 4, c: 4, dir: 'h', clue: 'بنسكن فيه' }
+      ];
+      const answer = new Map();
+      LAYOUT.forEach((it) => {
+        for (let i = 0; i < it.w.length; i += 1) {
+          const r = it.r + (it.dir === 'v' ? i : 0), c = it.c + (it.dir === 'h' ? i : 0);
+          answer.set(r + ',' + c, it.w[i]);
+        }
+      });
+      const rows = 5, cols = 7;
+      let checked = false;
+      const draw = () => {
+        root.innerHTML = '';
+        root.appendChild(el('<div class="status">' + (checked ? 'شوف الأخضر والأحمر' : 'املا الخانات بالكلمات') + '</div>'));
+        const g = el('<div class="cw" style="grid-template-columns:repeat(' + cols + ',1fr)"></div>');
+        for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) {
+          const k = r + ',' + c;
+          if (!answer.has(k)) { g.appendChild(el('<div class="cwcell empty"></div>')); continue; }
+          const inp = el('<input class="cwcell" maxlength="1" />');
+          inp.dataset.k = k;
+          if (checked) {
+            inp.classList.add(inp.value === answer.get(k) ? 'ok' : 'no');
+            inp.disabled = true;
+          }
+          g.appendChild(inp);
+        }
+        root.appendChild(g);
+        const clues = el('<div class="clues"></div>');
+        LAYOUT.forEach((it, i) => clues.appendChild(el('<div class="clue">' + (i + 1) + '. ' + it.clue + ' (' + it.w.length + ' حروف)</div>')));
+        root.appendChild(clues);
+        const ctl = el('<div class="controls" style="margin-top:10px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="chk">تحقق</button></div>');
+        root.appendChild(ctl);
+        ctl.querySelector('#home').onclick = home;
+        ctl.querySelector('#chk').onclick = () => { checked = true; draw(); };
+      };
+      draw();
+    }
+  };
+
+  GAMES.countries = {
+    title: '🌍 بلاد وعواصم',
+    mount(root) {
+      let i = 0, score = 0;
+      const order = shuffle(COUNTRIES).slice(0, 12);
+      const draw = () => {
+        if (i >= order.length) {
+          root.innerHTML = '';
+          root.appendChild(el('<div class="status win">خلصت! ' + score + ' من ' + order.length + '</div>'));
+          const c = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="re">العب تاني</button></div>');
+          root.appendChild(c);
+          c.querySelector('#re').onclick = () => { i = 0; score = 0; draw(); };
+          c.querySelector('#home').onclick = home;
+          return;
+        }
+        const [country, cap] = order[i];
+        const opts = new Set([cap]);
+        while (opts.size < 4) opts.add(COUNTRIES[rnd(COUNTRIES.length)][1]);
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">سؤال</div><div class="score-val">' + (i + 1) + '/' + order.length + '</div></div><div class="score-box"><div class="score-title">نقاط</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">دولة</div><div class="score-val" style="font-size:13px">' + country + '</div></div></div>'));
+        root.appendChild(el('<div class="qtext" style="text-align:center;font-size:20px">عاصمة ' + country + '؟</div>'));
+        const box = el('<div class="opts"></div>');
+        shuffle([...opts]).forEach((o) => {
+          const b = el('<button class="opt" style="text-align:center">' + o + '</button>');
+          b.onclick = () => {
+            box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+            if (o === cap) { b.classList.add('correct'); score += 1; }
+            else { b.classList.add('wrong'); [...box.children].forEach((x) => { if (x.textContent === cap) x.classList.add('correct'); }); }
+            i += 1;
+            setTimeout(draw, 800);
+          };
+          box.appendChild(b);
+        });
+        root.appendChild(box);
+      };
+      draw();
+    }
+  };
+
+  GAMES.namegame = {
+    title: '📝 اسم حيوان نبات',
+    mount(root) {
+      const letter = LETTERS[rnd(LETTERS.length)];
+      const cats = ['اسم', 'حيوان', 'نبات', 'جماد'];
+      let results = null;
+      const draw = () => {
+        root.innerHTML = '';
+        root.appendChild(el('<div class="status">الحرف: ' + letter + '</div>'));
+        const box = el('<div class="ng"></div>');
+        cats.forEach((cat) => {
+          const row = el('<div class="ngrow"><span class="ngcat">' + cat + '</span><input class="nginp" placeholder="ابدأ بـ ' + letter + '" /></div>');
+          box.appendChild(row);
+        });
+        root.appendChild(box);
+        if (results) {
+          const sc = el('<div class="status win">مجموعك: ' + results.score + ' نقطة</div>');
+          root.appendChild(sc);
+          root.appendChild(el('<div class="clues">' + results.notes.map(n => '<div class="clue">' + n + '</div>').join('') + '</div>'));
+        }
+        const ctl = el('<div class="controls" style="margin-top:10px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="chk">احسب</button></div>');
+        root.appendChild(ctl);
+        ctl.querySelector('#home').onclick = home;
+        ctl.querySelector('#chk').onclick = () => {
+          const inputs = [...root.querySelectorAll('.nginp')];
+          let score = 0;
+          const notes = [];
+          inputs.forEach((inp, idx) => {
+            const v = inp.value.trim();
+            const ok = v.length >= 2 && v[0] === letter;
+            if (ok) score += 10;
+            notes.push(cats[idx] + ': ' + (v || '—') + ' ' + (ok ? '✅' : '❌ لازم يبدأ بـ ' + letter));
+          });
+          results = { score: score, notes: notes };
+          draw();
+        };
+      };
+      draw();
+    }
+  };
+
+  GAMES.names = {
+    title: '👥 أسماء',
+    mount(root) {
+      const letter = LETTERS[rnd(LETTERS.length)];
+      let list = [];
+      const draw = () => {
+        root.innerHTML = '';
+        root.appendChild(el('<div class="status">اكتب أسماء تبدأ بحرف «' + letter + '»</div>'));
+        const inp = el('<input class="nginp" style="width:100%;margin-bottom:8px" placeholder="اسم..." />');
+        root.appendChild(inp);
+        const addBtn = el('<div class="controls" style="grid-template-columns:1fr"><button class="btn primary" id="add">أضف الاسم</button></div>');
+        root.appendChild(addBtn);
+        const listBox = el('<div class="clues">' + (list.length ? list.map((n, i) => '<div class="clue">' + (i + 1) + '. ' + n + '</div>').join('') : '<div class="clue">لسه مفيش أسماء</div>') + '</div>');
+        root.appendChild(listBox);
+        addBtn.querySelector('#add').onclick = () => {
+          const v = inp.value.trim();
+          if (v.length >= 2 && v[0] === letter && !list.includes(v)) { list.push(v); draw(); }
+          else { inp.value = ''; inp.placeholder = 'لازم يبدأ بـ ' + letter + ' ومش متكرر'; }
+        };
+        const ctl = el('<div class="controls" style="margin-top:10px"><button class="btn ghost" id="home">الألعاب</button><button class="btn ghost" id="ref">أمثلة</button></div>');
+        root.appendChild(ctl);
+        ctl.querySelector('#home').onclick = home;
+        ctl.querySelector('#ref').onclick = () => {
+          const ex = NAMES_REF.filter(n => n[0] === letter);
+          root.appendChild(el('<div class="clues"><div class="clue">أمثلة: ' + (ex.length ? ex.join('، ') : 'فكر انت 😄') + '</div></div>'));
+        };
+      };
+      draw();
+    }
+  };
+
+  GAMES.chain = {
+    title: '🔗 سلسلة كلمات',
+    mount(root) {
+      let chain = ['كتاب'];
+      let score = 0;
+      const draw = () => {
+        const last = chain[chain.length - 1];
+        const need = last[last.length - 1];
+        root.innerHTML = '';
+        root.appendChild(el('<div class="scores"><div class="score-box"><div class="score-title">كلماتك</div><div class="score-val">' + score + '</div></div><div class="score-box"><div class="score-title">آخر حرف</div><div class="score-val">' + need + '</div></div><div class="score-box"><div class="score-title">طول السلسلة</div><div class="score-val">' + chain.length + '</div></div></div>'));
+        root.appendChild(el('<div class="clues" style="max-height:140px;overflow:auto">' + chain.map((w, i) => '<div class="clue">' + (i + 1) + '. ' + w + '</div>').join('') + '</div>'));
+        const inp = el('<input class="nginp" style="width:100%;margin:8px 0" placeholder="كلمة تبدأ بـ ' + need + '" />');
+        root.appendChild(inp);
+        const ctl = el('<div class="controls"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="add">أضف</button></div>');
+        root.appendChild(ctl);
+        ctl.querySelector('#home').onclick = home;
+        ctl.querySelector('#add').onclick = () => {
+          const v = inp.value.trim();
+          if (v.length < 3) { inp.value = ''; inp.placeholder = '٣ حروف على الأقل'; return; }
+          if (v[0] !== need) { inp.value = ''; inp.placeholder = 'لازم تبدأ بـ ' + need; return; }
+          if (chain.includes(v)) { inp.value = ''; inp.placeholder = 'الكلمة اتقالت قبل كده'; return; }
+          chain.push(v); score += 1; draw();
+        };
+      };
+      draw();
+    }
+  };
+
+  GAMES.random = {
+    title: '🎲 لعبة عشوائية',
+    mount(root) {
+      const ids = ['quiz', 'riddles', 'hangman', 'memory', 'speed', 'opposites', 'wheel', 'emoji4', 'sudoku', 'crossword', 'countries', 'namegame', 'names', 'chain'];
+      root.innerHTML = '';
+      root.appendChild(el('<div class="status">بنختار لك لعبة...</div>'));
+      const c = el('<div class="controls" style="margin-top:12px"><button class="btn ghost" id="home">الألعاب</button><button class="btn primary" id="go">🎲 اختار</button></div>');
+      root.appendChild(c);
+      c.querySelector('#home').onclick = home;
+      c.querySelector('#go').onclick = () => { open(ids[rnd(ids.length)]); };
+    }
+  };
+
+  /* ---------------- boot ---------------- */
+  const param = new URLSearchParams(location.search).get('g');
+  if (param && GAMES[param]) open(param);
+  else home();
+})();
+</script>

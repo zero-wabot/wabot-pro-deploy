@@ -101,7 +101,9 @@ function money(n) { return (Math.round(Number(n) * 100) / 100) + ' ج.م'; }
 
 function readOrder(text) {
   const folded = fold(text);
-  const tokens = folded.split(' ');
+  const raw = folded.split(' ');
+  // Egyptians glue the conjunction onto the next word ("وبيبسي", "وتورتة"); match without it.
+  const tokens = raw.map((t) => (t.length > 3 ? t.replace(/^و/, '') : t));
   const used = new Array(tokens.length).fill(false);
   const lines = [];
 
@@ -119,7 +121,7 @@ function readOrder(text) {
       if (used.slice(i, i + parts.length).some(Boolean)) continue;
       if (parts.every((part, k) => tokens[i + k] === part)) {
         for (let k = 0; k < parts.length; k += 1) used[i + k] = true;
-        const quantity = readQuantity(tokens, i);
+        const quantity = readQuantity(tokens, i, used);
         const previous = matched.get(index);
         if (previous) previous.quantity += quantity;
         else matched.set(index, { quantity, at: i });
@@ -138,17 +140,17 @@ function readOrder(text) {
   }
 
   // whatever the customer said that is not in the catalog is handed to the owner, never priced
-  const leftovers = tokens.filter((token, i) => !used[i] && token.length > 2 && !STOP.has(token));
+  const leftovers = raw.filter((token, i) => !used[i] && token.length > 2 && !STOP.has(token.replace(/^و/, '')));
   const unknown = [...new Set(leftovers)];
 
   return { lines, unknown, total, found: ordered.length > 0 };
 }
 
-function readQuantity(tokens, position) {
+function readQuantity(tokens, position, used) {
   const before = tokens[position - 1] || '';
   const bare = before.replace(/^و/, '');
-  if (/^\d+(\.\d+)?$/.test(bare)) return Number(bare);
-  if (WORDS[bare] !== undefined) return WORDS[bare];
+  if (/^\d+(\.\d+)?$/.test(bare)) { used[position - 1] = true; return Number(bare); }
+  if (WORDS[bare] !== undefined) { used[position - 1] = true; return WORDS[bare]; }
   return 1;
 }
 

@@ -80588,6 +80588,7 @@ var botSettingsTable = pgTable("bot_settings", {
   aiEnabled: boolean("ai_enabled").notNull().default(true),
   aiEndpoint: varchar("ai_endpoint", { length: 300 }).notNull().default("https://jarvis.zero-wabot.workers.dev/"),
   aiApiKey: varchar("ai_api_key", { length: 300 }),
+  selfReplyTest: boolean("self_reply_test").notNull().default(false),
   aiTone: varchar("ai_tone", { length: 60 }).default("ودود ومحترم"),
   businessName: varchar("business_name", { length: 200 }),
   businessDescription: text("business_description"),
@@ -80840,6 +80841,7 @@ var STATEMENTS = [
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_enabled boolean NOT NULL DEFAULT true`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_endpoint varchar(300) NOT NULL DEFAULT 'https://jarvis.zero-wabot.workers.dev/'`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_api_key varchar(300)`,
+  `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS self_reply_test boolean NOT NULL DEFAULT false`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS ai_tone varchar(60) DEFAULT 'ودود ومحترم'`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_name varchar(200)`,
   `ALTER TABLE bot_settings ADD COLUMN IF NOT EXISTS business_description text`,
@@ -189139,6 +189141,26 @@ async function startBotConnection(userId, isManual = false) {
       browser: ["WaBot Pro", "Chrome", "3.0.0"]
     });
     session.sock = sock;
+    session.sentIds = session.sentIds || /* @__PURE__ */ new Set();
+    if (!session.rawSendPatched) {
+      session.rawSendPatched = true;
+      const rawSend = sock.sendMessage.bind(sock);
+      sock.sendMessage = async (...args) => {
+        const out = await rawSend(...args);
+        try {
+          const mid = out?.key?.id;
+          if (mid) {
+            session.sentIds.add(mid);
+            if (session.sentIds.size > 200) {
+              const first = session.sentIds.values().next().value;
+              session.sentIds.delete(first);
+            }
+          }
+        } catch {
+        }
+        return out;
+      };
+    }
     sock.ev.on("creds.update", saveCreds);
     sock.ev.on("connection.update", async (update) => {
       const { connection, lastDisconnect, qr } = update;
@@ -189183,10 +189205,34 @@ async function startBotConnection(userId, isManual = false) {
     });
     sock.ev.on("messages.upsert", async ({ messages }) => {
       for (const msg of messages) {
-        if (msg.key.fromMe || !msg.message) continue;
+        if (!msg.message) continue;
         const from = msg.key.remoteJid ?? "";
-        if (!from.includes("@s.whatsapp.net")) continue;
         const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        if (msg.key.fromMe) {
+          if (!content) continue;
+          let selfTest = false;
+          try {
+            const st = await loadBotSettings(userId);
+            selfTest = Boolean(st && st.selfReplyTest);
+          } catch {
+            selfTest = false;
+          }
+          if (!selfTest) continue;
+          const selfPhone = String(sock?.user?.id || "").split(":")[0].replace(/[^0-9]/g, "");
+          const selfJid = selfPhone ? selfPhone + "@s.whatsapp.net" : "";
+          if (!selfJid || from !== selfJid) continue;
+          if (session.sentIds && session.sentIds.has(msg.key.id)) {
+            session.sentIds.delete(msg.key.id);
+            continue;
+          }
+          if (!session.testLogged || session.testLogged < 3) {
+            session.testLogged = (session.testLogged || 0) + 1;
+            console.log("[bot] test_mode_self_reply", userId, from, String(content).slice(0, 80));
+          }
+          await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
+          continue;
+        }
+        if (!from.includes("@s.whatsapp.net")) continue;
         if (!content) {
           const voiceAudio = msg.message.audioMessage || msg.message.pttMessage || null;
           if (voiceAudio) {
@@ -189472,7 +189518,7 @@ async function startWhatsApp(connId, userId, opts = {}) {
     sock.ev.on("creds.update", saveCreds);
     sock.ev.on("connection.update", async (update) => {
       const { connection, lastDisconnect, qr } = update;
-      if (qr && entry.running) {
+      if (qr && entry.running && opts.method !== "pairing") {
         entry.qr = qr;
         entry.status = "qr";
         entry.detail = null;
@@ -189569,7 +189615,7 @@ async function startWhatsApp(connId, userId, opts = {}) {
     });
     if (opts.method === "pairing" && opts.phone) {
       const digits = String(opts.phone).replace(/\D/g, "");
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await new Promise((resolve) => setTimeout(resolve, 200));
       try {
         const code = await sock.requestPairingCode(digits);
         entry.pairingCode = code;

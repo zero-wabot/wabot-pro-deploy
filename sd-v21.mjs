@@ -4,6 +4,7 @@ import __bannerUrl from 'node:url';
 
 globalThis.require = __bannerCrReq(import.meta.url);
 import { attachPlatformExtras } from "./platform-extras.mjs";
+import { attachKeysExtras } from "./keys-extras.mjs";
 globalThis.__filename = __bannerUrl.fileURLToPath(import.meta.url);
 globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
     
@@ -192914,6 +192915,11 @@ try {
   console.error("[platform-extras] attach failed", err);
 }
 registerRoutes(app);
+try {
+  attachKeysExtras(app, { db, eq, sql, usersTable, connQuery });
+} catch (err) {
+  console.error("[keys-extras] attach failed", err);
+}
 app.use("/api/voice-orders", voiceApiHandler);
 var here = path2.dirname(fileURLToPath(import.meta.url));
 app.use("/assets", import_express22.default.static(here, { maxAge: "1h" }));

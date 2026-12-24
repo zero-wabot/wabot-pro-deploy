@@ -188547,6 +188547,23 @@ async function logBotMessage(userId, phoneNumber, contactName, text) {
 }
 var ZERO_WA_URL = process.env.ZERO_WA_URL || "https://zero-bot.zero-wabot.workers.dev/wa";
 var zeroBtnMap = /* @__PURE__ */ new Map();
+function recordSentText(userId, chatId, text) {
+  try {
+    const sess = getSession2(userId);
+    const now = Date.now();
+    const key = String(chatId || "");
+    sess.sentTexts = sess.sentTexts || /* @__PURE__ */ new Map();
+    sess.sentTexts.set(key, { text: String(text || ""), at: now });
+    sess.lastSendAt = sess.lastSendAt || /* @__PURE__ */ new Map();
+    sess.lastSendAt.set(key, now);
+    sess.sentLog = sess.sentLog || /* @__PURE__ */ new Map();
+    const log = sess.sentLog.get(key) || [];
+    log.push({ text: String(text || ""), norm: normalizeForEcho(text), at: now });
+    while (log.length > 20) log.shift();
+    sess.sentLog.set(key, log);
+  } catch (e) {
+  }
+}
 async function tryZeroBridge(from, payload) {
   const key = process.env.ZERO_BRIDGE_KEY || "";
   if (!key) return null;
@@ -188599,6 +188616,7 @@ async function handleBotBrain(userId, sock, from, cleanPhone, contactName, conte
           }).join("\n") + "\n\nابعت رقم الاختيار أو اسمه.";
         }
         await sock.sendMessage(from, { text });
+        recordSentText(userId, from, text);
         await logBotMessage(userId, cleanPhone, contactName, text);
         n += 1;
       }
@@ -188617,12 +188635,14 @@ async function handleBotBrain(userId, sock, from, cleanPhone, contactName, conte
       const last = rows[0]?.awaySentAt ? new Date(rows[0].awaySentAt).getTime() : 0;
       if (Date.now() - last < 6 * 60 * 60 * 1e3) return;
       await sock.sendMessage(from, { text: decision.reply });
+      recordSentText(userId, from, decision.reply);
       await logBotMessage(userId, cleanPhone, contactName, decision.reply);
       await db.update(contactsTable).set({ awaySentAt: /* @__PURE__ */ new Date() }).where(eq(contactsTable.id, contactId)).catch(() => {
       });
       return;
     }
     await sock.sendMessage(from, { text: decision.reply });
+    recordSentText(userId, from, decision.reply);
     await logBotMessage(userId, cleanPhone, contactName, decision.reply);
     if (decision.lead && decision.settings?.leadCaptureEnabled !== false) {
       await captureLead(userId, `${userId}:${cleanPhone}`, cleanPhone, contactName, content, decision.reason);
@@ -189528,7 +189548,7 @@ async function startBotConnection(userId, isManual = false) {
             continue;
           }
           const lockAt = session.replyLockAt ? session.replyLockAt.get(from) : 0;
-          if (lockAt && Date.now() - lockAt < 20e3) {
+          if (lockAt && Date.now() - lockAt < 2e3) {
             console.log("[self_lock_skip]", userId, from, Date.now() - lockAt);
             continue;
           }

@@ -40,16 +40,24 @@ async function load(){
   var u=await (await fetch('/api/auth/user',{credentials:'include'})).json();
   me=u.user||{};
   load();
-  var es=new EventSource('/api/chat/stream',{withCredentials:true});
-  es.onopen=function(){document.getElementById('live').textContent='متصل';};
-  es.onerror=function(){document.getElementById('live').textContent='بيعيد الاتصال…';};
-  es.onmessage=function(e){var d=JSON.parse(e.data); if(d.type==='message'&&d.conversation_id===id&&d.sender_id!==me.id) add(d);};
+  try{
+    var tr=await fetch('/api/chat/ws-token?conv='+id,{credentials:'include'});
+    var tj=await tr.json();
+    if(tj.url){
+      var ws=new WebSocket(tj.url);
+      ws.onopen=function(){document.getElementById('live').textContent='متصل';};
+      ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';setTimeout(function(){location.reload();},3000);};
+      ws.onmessage=function(e){try{var d=JSON.parse(e.data); if(d.sender_id!==me.id) add(d);}catch(_){}};
+      window.__ws=ws;
+    } else { document.getElementById('live').textContent='بدون لحظي'; }
+  }catch(_){ document.getElementById('live').textContent='بدون لحظي'; }
   setInterval(load,5000);
 })();
 document.getElementById('f').addEventListener('submit',async function(e){
   e.preventDefault(); var inp=document.getElementById('in'); var body=inp.value.trim(); if(!body)return;
   inp.value='';
   var r=await fetch('/api/chat/conversations/'+id+'/messages',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({body:body})});
-  if(r.ok) add({sender_id:me.id,body:body,created_at:new Date().toISOString()});
+  if(r.ok){ var now=new Date().toISOString(); add({sender_id:me.id,body:body,created_at:now});
+    try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({sender_id:me.id,body:body,created_at:now})); }catch(_){} }
 });
 </script></body></html>

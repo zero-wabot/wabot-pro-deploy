@@ -31,6 +31,10 @@ function add(m){
   var near = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
   box.appendChild(d); if(near) box.scrollTop=box.scrollHeight;
 }
+function markRead(){
+  var msgs=document.querySelectorAll('#msgs .me .t');
+  for(var i=0;i<msgs.length;i++){ var s=msgs[i].textContent; if(s.indexOf('✓✓')<0) msgs[i].textContent=s.replace('✓','')+' ✓✓'; }
+}
 var typTimer=null;
 function showTyping(){ var el=document.getElementById('typing'); el.style.display='inline'; clearTimeout(typTimer); typTimer=setTimeout(function(){el.style.display='none';},2500); }
 var lastTyping=0;
@@ -45,6 +49,7 @@ async function reconnect(){
     ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
     ws.onmessage=function(e){try{var d=JSON.parse(e.data);
       if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
+      if(d.type==='read'){ if(d.user_id!==me.id){ markRead(); } return; }
       if(d.sender_id!==me.id) add(d);
     }catch(_){}};
     window.__ws=ws;
@@ -70,6 +75,7 @@ async function load(){
       ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
       ws.onmessage=function(e){try{var d=JSON.parse(e.data);
         if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
+        if(d.type==='read'){ if(d.user_id!==me.id){ markRead(); } return; }
         if(d.sender_id!==me.id) add(d);
       }catch(_){}};
       window.__ws=ws;

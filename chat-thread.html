@@ -1,34 +1,59 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>محادثة — WaBot Pro</title>
 <style>
-body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1115;color:#e8eaed;display:flex;flex-direction:column;height:100vh}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1115;color:#e8eaed;display:flex;flex-direction:column;height:100vh;height:100dvh}
 header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #23262d;background:#14171d}
-h1{font-size:16px;margin:0;flex:1}
+h1{font-size:16px;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 a.back{color:#25d366;text-decoration:none;font-weight:700}
-#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.b{max-width:70%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.b{max-width:78%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .me{align-self:flex-start;background:#25d366;color:#08210f;border-bottom-right-radius:4px}
 .them{align-self:flex-end;background:#22262e;border-bottom-left-radius:4px}
+.b img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.b a{color:inherit}
 .t{font-size:11px;opacity:.65;margin-top:3px}
-form{display:flex;gap:8px;padding:12px;border-top:1px solid #23262d;background:#14171d}
-input{flex:1;background:#1b1f27;border:1px solid #2a2f38;border-radius:12px;padding:11px;color:#e8eaed;font-size:14px}
-button{background:#25d366;color:#08210f;border:0;border-radius:12px;padding:0 18px;font-weight:800;cursor:pointer}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid #23262d;background:#14171d;align-items:center;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+input[type=text]{flex:1;background:#1b1f27;border:1px solid #2a2f38;border-radius:12px;padding:12px;color:#e8eaed;font-size:16px;min-width:0}
+button{background:#25d366;color:#08210f;border:0;border-radius:12px;padding:0 16px;height:44px;font-weight:800;cursor:pointer;font-size:15px}
+button.att{background:#1b1f27;color:#e8eaed;border:1px solid #2a2f38;width:44px;padding:0;font-size:18px}
+@media (max-width:640px){
+  header{padding:10px 12px}
+  h1{font-size:15px}
+  #msgs{padding:10px}
+  .b{max-width:88%;font-size:15px}
+}
 </style></head><body>
 <header><a class="back" href="/chat">→</a><h1 id="peer">محادثة</h1><span id="typing" style="font-size:12px;color:#25d366;display:none">بيكتب…</span><span id="live" style="font-size:12px;color:#8b949e">…</span></header>
 <div id="msgs"></div>
-<form id="f"><input id="in" placeholder="اكتب رسالة…" autocomplete="off"><button>إرسال</button></form>
+<form id="f">
+  <button type="button" class="att" id="attBtn" title="صورة أو ملف">📎</button>
+  <input type="file" id="att" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain" style="display:none">
+  <input type="text" id="in" placeholder="اكتب رسالة…" autocomplete="off">
+  <button type="submit">إرسال</button>
+</form>
 <script>
 var id = location.pathname.split('/').filter(Boolean)[1];
 var me = {};
+var QK = 'chatq:' + id;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function add(m){
   var box=document.getElementById('msgs');
+  var near=(box.scrollHeight-box.scrollTop-box.clientHeight)<140;
   var d=document.createElement('div');
   d.className='b '+(m.sender_id===me.id?'me':'them');
+  var head='';
+  if(m.attachment_id){
+    if(String(m.attachment_mime||'').indexOf('image/')===0){
+      head='<img src="/api/chat/attachments/'+m.attachment_id+'" alt="'+esc(m.attachment_name||'')+'">';
+    } else {
+      head='<a href="/api/chat/attachments/'+m.attachment_id+'" target="_blank">📄 '+esc(m.attachment_name||'ملف')+'</a><br>';
+    }
+  }
+  var body=(m.attachment_id && /^\[ملف\]/.test(m.body||''))?'':esc(m.body);
   var tick = m.sender_id===me.id ? (m.read_at ? ' ✓✓' : ' ✓') : '';
-  d.innerHTML=esc(m.body)+'<div class="t">'+new Date(m.created_at).toLocaleTimeString('ar-EG')+tick+'</div>';
-  var near = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+  d.innerHTML=head+body+'<div class="t">'+new Date(m.created_at).toLocaleTimeString('ar-EG')+tick+'</div>';
   box.appendChild(d); if(near) box.scrollTop=box.scrollHeight;
 }
 function markRead(){
@@ -40,21 +65,8 @@ function showTyping(){ var el=document.getElementById('typing'); el.style.displa
 var lastTyping=0;
 function sendTyping(){ var now=Date.now(); if(now-lastTyping<1500) return; lastTyping=now;
   try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({type:'typing',sender_id:me.id})); }catch(_){}}
-async function reconnect(){
-  try{
-    var tr=await fetch('/api/chat/ws-token?conv='+id,{credentials:'include'});
-    var tj=await tr.json(); if(!tj.url){document.getElementById('live').textContent='بدون لحظي';return;}
-    var ws=new WebSocket(tj.url);
-    ws.onopen=function(){document.getElementById('live').textContent='متصل';};
-    ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
-    ws.onmessage=function(e){try{var d=JSON.parse(e.data);
-      if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
-      if(d.type==='read'){ if(d.user_id!==me.id){ markRead(); } return; }
-      if(d.sender_id!==me.id) add(d);
-    }catch(_){}};
-    window.__ws=ws;
-  }catch(_){ setTimeout(reconnect,3000); }
-}
+function pending(){ try{ return JSON.parse(localStorage.getItem(QK)||'[]'); }catch(_){ return []; } }
+function setPending(a){ try{ localStorage.setItem(QK, JSON.stringify(a)); }catch(_){} }
 async function load(){
   var r=await fetch('/api/chat/conversations/'+id+'/messages',{credentials:'include'});
   if(!r.ok){document.getElementById('msgs').innerHTML='<div style="color:#8b949e">مش مسموح.</div>';return;}
@@ -63,38 +75,84 @@ async function load(){
   j.messages.forEach(add);
   try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({type:'read',sender_id:me.id})); }catch(_){}
 }
+function wire(ws){
+  ws.onopen=function(){ document.getElementById('live').textContent='متصل'; flush(); };
+  ws.onclose=function(){ document.getElementById('live').textContent='انقطع — بيعيد'; window.__ws=null; setTimeout(reconnect,1500); };
+  ws.onmessage=function(e){try{var d=JSON.parse(e.data);
+    if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
+    if(d.type==='read'){ if(d.user_id!==me.id){ markRead(); } return; }
+    if(d.sender_id!==me.id) add(d);
+  }catch(_){}};
+}
+async function reconnect(){
+  try{
+    var tr=await fetch('/api/chat/ws-token?conv='+id,{credentials:'include'});
+    var tj=await tr.json(); if(!tj.url){document.getElementById('live').textContent='بدون لحظي';return;}
+    var ws=new WebSocket(tj.url); wire(ws); window.__ws=ws;
+  }catch(_){ setTimeout(reconnect,3000); }
+}
+async function post(body, mid){
+  var r=await fetch('/api/chat/conversations/'+id+'/messages',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({body:body,id:mid})});
+  return r;
+}
+async function flush(){
+  var q=pending(); if(!q.length) return;
+  var left=[];
+  for(var i=0;i<q.length;i++){
+    try{ var r=await post(q[i].body,q[i].id); if(!r.ok && r.status!==400){ left.push(q[i]); } }
+    catch(_){ left.push(q[i]); }
+  }
+  setPending(left);
+  if(!left.length){ load(); }
+}
 (async function(){
   var u=await (await fetch('/api/auth/user',{credentials:'include'})).json();
   me=u.user||{};
   load();
-  try{
-    var tr=await fetch('/api/chat/ws-token?conv='+id,{credentials:'include'});
-    var tj=await tr.json();
-    if(tj.url){
-      var ws=new WebSocket(tj.url);
-      ws.onopen=function(){document.getElementById('live').textContent='متصل';};
-      ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
-      ws.onmessage=function(e){try{var d=JSON.parse(e.data);
-        if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
-        if(d.type==='read'){ if(d.user_id!==me.id){ markRead(); } return; }
-        if(d.sender_id!==me.id) add(d);
-      }catch(_){}};
-      window.__ws=ws;
-    } else { document.getElementById('live').textContent='بدون لحظي'; }
-  }catch(_){ document.getElementById('live').textContent='بدون لحظي'; }
+  reconnect();
   setInterval(function(){ if(!(window.__ws && window.__ws.readyState===1)) load(); },5000);
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ load(); flush(); } });
+  window.addEventListener('online',flush);
+  flush();
 })();
 document.getElementById('in').addEventListener('input',sendTyping);
 document.getElementById('f').addEventListener('submit',async function(e){
   e.preventDefault(); var inp=document.getElementById('in'); var body=inp.value.trim(); if(!body)return;
+  if(body.length>4000){ alert('الرسالة طويلة — الحد 4000 حرف'); return; }
   inp.value='';
-  var r=await fetch('/api/chat/conversations/'+id+'/messages',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({body:body})});
-  if(r.ok){ var now=new Date().toISOString(); add({sender_id:me.id,body:body,created_at:now});
-    try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({sender_id:me.id,body:body,created_at:now})); }catch(_){} }
-  else { var j=null; try{ j=await r.json(); }catch(_){}
-    var box=document.getElementById('msgs'); var e=document.createElement('div');
-    e.className='b them'; e.style.background='#3a1d1d'; e.textContent='مشتبعتتش: '+((j&&j.error)||r.status); box.appendChild(e); box.scrollTop=box.scrollHeight;
-    inp.value=body; }
+  var mid=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));
+  var now=new Date().toISOString();
+  add({sender_id:me.id,body:body,created_at:now});
+  try{
+    var r=await post(body,mid);
+    if(r.ok){ try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({sender_id:me.id,body:body,created_at:now})); }catch(_){} }
+    else { var j=null; try{ j=await r.json(); }catch(_){}
+      var box=document.getElementById('msgs'); var el=document.createElement('div');
+      el.className='b them'; el.style.background='#3a1d1d'; el.textContent='مشتبعتتش: '+((j&&j.error)||r.status); box.appendChild(el); box.scrollTop=box.scrollHeight;
+      inp.value=body; }
+  }catch(_){
+    var q=pending(); q.push({id:mid,body:body}); setPending(q);
+    var box=document.getElementById('msgs'); var el=document.createElement('div');
+    el.className='b them'; el.style.background='#2a2410'; el.textContent='مستنية الشبكة — هتتبعت لوحدها'; box.appendChild(el); box.scrollTop=box.scrollHeight;
+  }
+});
+document.getElementById('attBtn').addEventListener('click',function(){ document.getElementById('att').click(); });
+document.getElementById('att').addEventListener('change',async function(){
+  var f=this.files&&this.files[0]; if(!f) return;
+  var ALLOWED=['image/png','image/jpeg','image/webp','image/gif','application/pdf','text/plain'];
+  if(ALLOWED.indexOf(f.type)<0){ alert('النوع مش مسموح — صور، PDF، أو نص'); this.value=''; return; }
+  if(f.size>5*1024*1024){ alert('الحد 5 ميجا'); this.value=''; return; }
+  var fr=new FileReader();
+  fr.onload=async function(){
+    var b64=String(fr.result).split(',')[1]||'';
+    try{
+      var r=await fetch('/api/chat/upload?conv='+id,{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.name,mime:f.type,data:b64})});
+      var j=await r.json();
+      if(r.ok){ add({sender_id:me.id,body:'[ملف] '+j.name,attachment_id:j.attachment_id,attachment_name:j.name,attachment_mime:j.mime,created_at:j.created_at}); }
+      else { alert('المرفق مشتبعتش: '+(j.error||r.status)); }
+    }catch(_){ alert('المرفق مشتبعتش — الشبكة'); }
+  };
+  fr.readAsDataURL(f);
+  this.value='';
 });
 </script></body></html>

@@ -188595,6 +188595,33 @@ async function tryZeroBridge(from, payload) {
 function waCtxInfo() {
   return { deviceListMetadata: {}, deviceListMetadataVersion: 2 };
 }
+var ZERO_ACKS = globalThis.__zeroAcks || (globalThis.__zeroAcks = /* @__PURE__ */ new Map());
+var ACK_NAMES = { 0: "error", 1: "pending", 2: "server_ack", 3: "delivery_ack", 4: "read", 5: "played" };
+function recordAck(id, jid, status, error, source) {
+  if (!id) return;
+  const prev = ZERO_ACKS.get(id) || {};
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const row = {
+    id,
+    jid: jid || prev.jid || null,
+    status,
+    name: ACK_NAMES[status] || String(status),
+    error: error || null,
+    source: source || "ack",
+    firstSeenAt: prev.firstSeenAt || now,
+    updatedAt: now,
+    history: (prev.history || []).concat([{ name: ACK_NAMES[status] || String(status), at: now, error: error || null }])
+  };
+  ZERO_ACKS.set(id, row);
+  if (ZERO_ACKS.size > 500) {
+    const firstKey = ZERO_ACKS.keys().next().value;
+    ZERO_ACKS.delete(firstKey);
+  }
+  try {
+    console.log("[ack]", JSON.stringify({ id, jid: row.jid, status, name: row.name, error: row.error }));
+  } catch (e) {
+  }
+}
 async function sendWaShape(sock, jid, text, buttons, shape) {
   const btns = (buttons || []).slice(0, 10);
   const qr = btns.map((b) => ({ name: "quick_reply", buttonParamsJson: JSON.stringify({ display_text: String(b.text || "").slice(0, 20), id: String(b.data || b.text || "").slice(0, 200) }) }));
@@ -189600,6 +189627,31 @@ async function startBotConnection(userId, isManual = false) {
         });
       }
     });
+    sock.ev.on("messages.update", (updates) => {
+      try {
+        for (const u of updates || []) {
+          if (!u || !u.key || !u.key.id) continue;
+          const st = u.update ? u.update.status : void 0;
+          if (st === void 0 || st === null) continue;
+          const stubs = u.update && u.update.messageStubParameters;
+          const err = stubs && stubs.length ? String(stubs[0]) : null;
+          recordAck(u.key.id, u.key.remoteJid, st, err, "messages.update");
+        }
+      } catch (e) {
+        console.error("[ack_listener_failed]", String(e));
+      }
+    });
+    sock.ev.on("message-receipt.update", (updates) => {
+      try {
+        for (const u of updates || []) {
+          if (!u || !u.key || !u.key.id) continue;
+          const rec = u.receipt || {};
+          const st = rec.playedTimestamp ? 5 : rec.readTimestamp ? 4 : 3;
+          recordAck(u.key.id, u.key.remoteJid, st, null, "receipt");
+        }
+      } catch (e) {
+      }
+    });
     sock.ev.on("messages.upsert", async ({ messages }) => {
       for (const msg of messages) {
         try {
@@ -190018,6 +190070,31 @@ async function startWhatsApp(connId, userId, opts = {}) {
           entry.running = false;
           await touchConnection(connId, { status: "stopped", detail: "فشل الاتصال — جرّب reconnect" });
         }
+      }
+    });
+    sock.ev.on("messages.update", (updates) => {
+      try {
+        for (const u of updates || []) {
+          if (!u || !u.key || !u.key.id) continue;
+          const st = u.update ? u.update.status : void 0;
+          if (st === void 0 || st === null) continue;
+          const stubs = u.update && u.update.messageStubParameters;
+          const err = stubs && stubs.length ? String(stubs[0]) : null;
+          recordAck(u.key.id, u.key.remoteJid, st, err, "messages.update");
+        }
+      } catch (e) {
+        console.error("[ack_listener_failed]", String(e));
+      }
+    });
+    sock.ev.on("message-receipt.update", (updates) => {
+      try {
+        for (const u of updates || []) {
+          if (!u || !u.key || !u.key.id) continue;
+          const rec = u.receipt || {};
+          const st = rec.playedTimestamp ? 5 : rec.readTimestamp ? 4 : 3;
+          recordAck(u.key.id, u.key.remoteJid, st, null, "receipt");
+        }
+      } catch (e) {
       }
     });
     sock.ev.on("messages.upsert", async ({ messages }) => {
@@ -191393,12 +191470,18 @@ router14.post("/send-as", async (req, res) => {
         return;
       }
     }
-    await sess.sock.sendMessage(jid, { text });
+    const sent = await sess.sock.sendMessage(jid, { text });
     recordSentText(userId, jid, text);
-    res.json({ ok: true, mode: "text" });
+    res.json({ ok: true, mode: "text", id: sent && sent.key ? sent.key.id : null });
   } catch (e) {
     res.status(500).json({ error: String(e) });
   }
+});
+router14.get("/acks", (req, res) => {
+  const ids = String(req.query.ids || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const all = Array.from(ZERO_ACKS.values());
+  const out = ids.length ? all.filter((a) => ids.indexOf(a.id) >= 0) : all.slice(-100);
+  res.json({ count: out.length, now: (/* @__PURE__ */ new Date()).toISOString(), acks: out.reverse() });
 });
 var admin_default = router14;
 

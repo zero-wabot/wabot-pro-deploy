@@ -189120,26 +189120,32 @@ async function handleIncomingMessage(userId, sock, from, contactName, content) {
   if (botHandled) return;
   await handleBotBrain(userId, sock, from, cleanPhone, contactName, content);
 }
-async function mirrorAuthToDb(authKey, authDir) {
+async function mirrorAuthToDb(authKey, authDir, cache) {
   try {
     if (!fs4.existsSync(authDir)) return 0;
     const files = fs4.readdirSync(authDir);
-    let count = 0;
+    let seen = 0;
+    let written = 0;
     for (const f of files) {
       try {
         const raw = fs4.readFileSync(path.join(authDir, f), "utf8");
         JSON.parse(raw);
+        const k = f.replace(/\.json$/, "");
+        seen += 1;
+        if (cache && cache.get(k) === raw.length) continue;
         await connQuery(
           `INSERT INTO wa_auth (connection_id, key, value) VALUES ($1,$2,$3)
            ON CONFLICT (connection_id, key) DO UPDATE SET value = EXCLUDED.value`,
-          [authKey, f.replace(/\.json$/, ""), raw]
+          [authKey, k, raw]
         );
-        count += 1;
-      } catch {
+        if (cache) cache.set(k, raw.length);
+        written += 1;
+      } catch (e) {
+        console.error("[auth_mirror_file_failed]", authKey, f, String(e));
       }
     }
-    console.log("[auth_mirror]", authKey, "files", count);
-    return count;
+    console.log("[auth_mirror]", authKey, "files", seen, "written", written);
+    return written;
   } catch (e) {
     console.error("[auth_mirror_failed]", String(e));
     return 0;
@@ -189166,6 +189172,66 @@ async function restoreAuthFromDb(authKey, authDir) {
   }
 }
 
+function botRateOk(session, chatId) {
+  const now = Date.now();
+  session.rlChat = session.rlChat || /* @__PURE__ */ new Map();
+  session.rlGlobal = session.rlGlobal || [];
+  session.rlGlobal = session.rlGlobal.filter((t) => now - t < 6e4);
+  if (session.rlGlobal.length >= 20) return false;
+  const arr = (session.rlChat.get(chatId) || []).filter((t) => now - t < 6e4);
+  session.rlChat.set(chatId, arr);
+  if (arr.length >= 6) return false;
+  arr.push(now);
+  session.rlGlobal.push(now);
+  return true;
+}
+function enqueueBotReply(userId, sock, chatId, pushName, content) {
+  const session = getSession2(userId);
+  session.q = session.q || /* @__PURE__ */ new Map();
+  let st = session.q.get(chatId);
+  if (!st) {
+    st = { pending: null, running: false, timer: null };
+    session.q.set(chatId, st);
+  }
+  st.pending = { pushName: pushName ?? null, content: String(content || "") };
+  if (st.timer) clearTimeout(st.timer);
+  st.timer = setTimeout(() => {
+    st.timer = null;
+    runBotQueue(userId, sock, chatId, st);
+  }, 1500);
+}
+async function runBotQueue(userId, sock, chatId, st) {
+  if (st.running) return;
+  st.running = true;
+  try {
+    while (st.pending) {
+      const job = st.pending;
+      st.pending = null;
+      if (!job.content) continue;
+      const session = getSession2(userId);
+      if (!botRateOk(session, chatId)) {
+        console.log("[rate_limited]", userId, chatId);
+        continue;
+      }
+      try {
+        await sock.sendPresenceUpdate("composing", chatId);
+      } catch {
+      }
+      await new Promise((r) => setTimeout(r, 800 + Math.floor(Math.random() * 1700)));
+      await handleIncomingMessage(userId, sock, chatId, job.pushName, job.content);
+    }
+  } catch (e) {
+    console.error("[bot_queue_failed]", userId, String(e));
+  } finally {
+    st.running = false;
+    if (st.pending && !st.timer) {
+      st.timer = setTimeout(() => {
+        st.timer = null;
+        runBotQueue(userId, sock, chatId, st);
+      }, 1500);
+    }
+  }
+}
 async function startBotConnection(userId, isManual = false) {
   const session = getSession2(userId);
   if (session.state === "connected") return { success: false, message: "Bot already connected" };
@@ -189197,15 +189263,18 @@ async function startBotConnection(userId, isManual = false) {
       console.error("[auth_restore_error]", String(e));
     }
     const { state: authState, saveCreds } = await useMultiFileAuthState(authDir);
+    session.authCache = session.authCache || /* @__PURE__ */ new Map();
     const saveCredsBoth = async () => {
       try {
         await saveCreds();
-      } catch {
+      } catch (e) {
+        console.error("[save_creds_failed]", String(e));
       }
-      const now = Date.now();
-      if (!session.lastMirror || now - session.lastMirror > 5e3) {
-        session.lastMirror = now;
-        await mirrorAuthToDb(authKey, authDir);
+      session.lastMirror = Date.now();
+      try {
+        await mirrorAuthToDb(authKey, authDir, session.authCache);
+      } catch (e) {
+        console.error("[auth_mirror_failed]", String(e));
       }
     };
     const sock = lib_default({
@@ -189220,6 +189289,20 @@ async function startBotConnection(userId, isManual = false) {
       session.rawSendPatched = true;
       const rawSend = sock.sendMessage.bind(sock);
       sock.sendMessage = async (...args) => {
+        try {
+          const jid0 = String(args[0] || "");
+          const payload = args[1] || {};
+          const txt = typeof payload === "string" ? payload : payload.text ? String(payload.text) : "";
+          if (jid0 && txt) {
+            session.sentTexts = session.sentTexts || /* @__PURE__ */ new Map();
+            session.sentTexts.set(jid0, { text: txt, at: Date.now() });
+            if (session.sentTexts.size > 200) {
+              const firstKey = session.sentTexts.keys().next().value;
+              session.sentTexts.delete(firstKey);
+            }
+          }
+        } catch {
+        }
         const out = await rawSend(...args);
         try {
           const mid = out?.key?.id;
@@ -189236,8 +189319,13 @@ async function startBotConnection(userId, isManual = false) {
       };
     }
     sock.ev.on("creds.update", saveCredsBoth);
-    mirrorAuthToDb(authKey, authDir).catch(() => {
+    mirrorAuthToDb(authKey, authDir, session.authCache).catch(() => {
     });
+    if (session.mirrorTimer) clearInterval(session.mirrorTimer);
+    session.mirrorTimer = setInterval(() => {
+      mirrorAuthToDb(authKey, authDir, session.authCache).catch((e) => console.error("[auth_mirror_timer_failed]", String(e)));
+    }, 45e3);
+    console.log("[auth_mirror_timer_start]", authKey);
     sock.ev.on("connection.update", async (update) => {
       const { connection, lastDisconnect, qr } = update;
       if (qr) {
@@ -189261,7 +189349,7 @@ async function startBotConnection(userId, isManual = false) {
         if (isLoggedOut) {
           session.retryCount = 0;
           cleanupAuth(userId);
-        } else if (session.retryCount < MAX_RETRIES) {
+        } else if (session.retryCount < 1) {
           session.retryCount++;
           const delay2 = Math.min(3e3 * session.retryCount, 3e4);
           session.reconnectTimer = setTimeout(() => startBotConnection(userId), delay2);
@@ -189277,6 +189365,8 @@ async function startBotConnection(userId, isManual = false) {
         session.phoneNumber = me?.id?.split(":")[0] ?? null;
         session.name = me?.name ?? null;
         await updateDbState(userId);
+        mirrorAuthToDb(authKey, authDir, session.authCache).catch(() => {
+        });
       }
     });
     sock.ev.on("messages.upsert", async ({ messages }) => {
@@ -189288,6 +189378,19 @@ async function startBotConnection(userId, isManual = false) {
         if (!msg.message) continue;
         const from = msg.key.remoteJid ?? "";
         const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        const mid0 = msg.key.id || "";
+        session.seenIds = session.seenIds || /* @__PURE__ */ new Set();
+        if (mid0) {
+          if (session.seenIds.has(mid0)) {
+            console.log("[dedupe_skip]", userId, from, mid0);
+            continue;
+          }
+          session.seenIds.add(mid0);
+          if (session.seenIds.size > 500) {
+            const f0 = session.seenIds.values().next().value;
+            session.seenIds.delete(f0);
+          }
+        }
         if (msg.key.fromMe) {
           if (!content) continue;
           let selfTest = false;
@@ -189310,11 +189413,16 @@ async function startBotConnection(userId, isManual = false) {
             session.sentIds.delete(msg.key.id);
             continue;
           }
+          const lastSent = session.sentTexts ? session.sentTexts.get(from) : null;
+          if (lastSent && lastSent.text === content && Date.now() - lastSent.at < 12e4) {
+            console.log("[self_echo_skip]", userId, from);
+            continue;
+          }
           if (!session.testLogged || session.testLogged < 3) {
             session.testLogged = (session.testLogged || 0) + 1;
             console.log("[bot] test_mode_self_reply", userId, from, String(content).slice(0, 80));
           }
-          await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
+          enqueueBotReply(userId, sock, from, msg.pushName ?? null, content);
           continue;
         }
         if (!from.includes("@s.whatsapp.net")) continue;
@@ -189325,7 +189433,7 @@ async function startBotConnection(userId, isManual = false) {
           }
           continue;
         }
-        await handleIncomingMessage(userId, sock, from, msg.pushName ?? null, content);
+        enqueueBotReply(userId, sock, from, msg.pushName ?? null, content);
       }
     });
   } catch (e) {

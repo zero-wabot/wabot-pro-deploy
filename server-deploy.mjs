@@ -188592,6 +188592,88 @@ async function tryZeroBridge(from, payload) {
     clearTimeout(timer);
   }
 }
+function waCtxInfo() {
+  return { deviceListMetadata: {}, deviceListMetadataVersion: 2 };
+}
+async function sendWaShape(sock, jid, text, buttons, shape) {
+  const btns = (buttons || []).slice(0, 10);
+  const qr = btns.map((b) => ({ name: "quick_reply", buttonParamsJson: JSON.stringify({ display_text: String(b.text || "").slice(0, 20), id: String(b.data || b.text || "").slice(0, 200) }) }));
+  let content = null;
+  let extra = { messageId: null };
+  if (shape === "v2") {
+    content = {
+      buttonsMessage: {
+        contentText: String(text || "").slice(0, 1e3),
+        footerText: "ZERO",
+        headerType: 1,
+        buttons: btns.map((b, i) => ({ buttonId: String(b.data || b.text || ("b" + i)), buttonText: { displayText: String(b.text || "").slice(0, 20) }, type: 1 }))
+      }
+    };
+  } else if (shape === "v3") {
+    content = {
+      templateMessage: {
+        hydratedTemplate: {
+          hydratedContentText: String(text || "").slice(0, 1e3),
+          hydratedFooterText: "ZERO",
+          hydratedButtons: btns.map((b) => ({ index: 1, quickReplyButton: { displayText: String(b.text || "").slice(0, 20), id: String(b.data || b.text || "") } }))
+        }
+      }
+    };
+  } else if (shape === "v4") {
+    content = {
+      viewOnceMessage: {
+        message: {
+          messageContextInfo: waCtxInfo(),
+          interactiveMessage: {
+            body: { text: String(text || "").slice(0, 1e3) },
+            footer: { text: "ZERO" },
+            nativeFlowMessage: {
+              buttons: [{ name: "single_select", buttonParamsJson: JSON.stringify({ title: "اختار", sections: [{ title: "الخيارات", rows: btns.map((b) => ({ id: String(b.data || b.text || ""), title: String(b.text || "").slice(0, 24), description: "" })) }] }) }]
+            }
+          }
+        }
+      }
+    };
+  } else {
+    content = {
+      viewOnceMessage: {
+        message: {
+          messageContextInfo: waCtxInfo(),
+          interactiveMessage: {
+            body: { text: String(text || "").slice(0, 1e3) },
+            footer: { text: "ZERO" },
+            nativeFlowMessage: { buttons: qr }
+          }
+        }
+      }
+    };
+  }
+  const msg = generateWAMessageFromContent(jid, content, { userJid: sock.user && sock.user.id });
+  const opts = { messageId: msg.key.id };
+  if (shape === "v1") {
+    opts.additionalNodes = [
+      { tag: "biz", attrs: {}, content: [{ tag: "interactive", attrs: { type: "native_flow", v: "1" } }] },
+      { tag: "bot", attrs: { biz_bot: "1", jid: String(sock.user && sock.user.id || "") } }
+    ];
+  }
+  await sock.relayMessage(jid, msg.message, opts);
+  return msg;
+}
+async function sendWaList(sock, jid, text, buttons) {
+  const rows = (buttons || []).slice(0, 10).map((b) => ({ title: String(b && b.text || "").slice(0, 24), rowId: String(b && b.data || b && b.text || "").slice(0, 200) }));
+  const msg = generateWAMessageFromContent(jid, {
+    listMessage: {
+      title: "ZERO",
+      text: String(text || "").slice(0, 1e3),
+      footerText: "اختار من القائمة",
+      buttonText: "افتح القائمة",
+      listType: 1,
+      sections: [{ title: "الخيارات", rows }]
+    }
+  }, { userJid: sock.user && sock.user.id });
+  await sock.relayMessage(jid, msg.message, { messageId: msg.key.id });
+  return msg;
+}
 async function sendWaButtons(sock, jid, text, buttons) {
   const rows = (buttons || []).slice(0, 10).map((b) => ({
     name: "quick_reply",
@@ -191285,6 +191367,8 @@ router14.post("/send-as", async (req, res) => {
     const jid = String(req.body?.jid || "").trim();
     const text = String(req.body?.text || "").slice(0, 4e3);
     const buttons = Array.isArray(req.body?.buttons) ? req.body.buttons : [];
+    const kind = String(req.body?.type || "buttons");
+    const shape = String(req.body?.shape || "");
     if (!userId || !jid || !text) {
       res.status(400).json({ error: "userId, jid and text are required" });
       return;
@@ -191296,9 +191380,9 @@ router14.post("/send-as", async (req, res) => {
     }
     if (buttons.length) {
       try {
-        const r = await sendWaButtons(sess.sock, jid, text, buttons);
+        const r = shape ? await sendWaShape(sess.sock, jid, text, buttons, shape) : kind === "list" ? await sendWaList(sess.sock, jid, text, buttons) : await sendWaButtons(sess.sock, jid, text, buttons);
         recordSentText(userId, jid, text);
-        res.json({ ok: true, mode: "buttons", id: r && r.key ? r.key.id : null });
+        res.json({ ok: true, mode: shape || kind, id: r && r.key ? r.key.id : null });
         return;
       } catch (e) {
         console.error("[send_as_buttons_failed]", String(e));

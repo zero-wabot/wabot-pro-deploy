@@ -1,1 +1,1 @@
-import "./sd-v23.mjs";
+import "./sd-v24.mjs";

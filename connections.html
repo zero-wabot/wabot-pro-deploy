@@ -2527,6 +2527,7 @@ function loadList(){
       if(canManage){
         if(c.type==="telegram") acts+='<button class="ghost" data-verify="'+c.id+'">فحص التوكن</button> ';
         if(c.type==="whatsapp"&&(c.status==="qr"||c.status==="pairing")) acts+='<button class="ghost" data-show="'+c.id+'">اعرض الكود</button> ';
+        if(c.type==="whatsapp") acts+='<button class="ghost" data-testmode="'+c.id+'" data-on="'+(c.testMode?"false":"true")+'">'+(c.testMode?"وضع التجربة: شغال":"وضع التجربة: مقفول")+'</button> ';
         acts+='<button class="ghost" data-reconnect="'+c.id+'">reconnect</button> <button class="danger" data-del="'+c.id+'">فصل</button>';
       } else {
         acts='<span class="mut" style="font-size:11.5px">عرض فقط</span>';
@@ -2553,6 +2554,15 @@ function loadList(){
     });
     Array.prototype.slice.call($("list").querySelectorAll("[data-show]")).forEach(function(b){
       b.onclick=function(){ liveId=b.getAttribute("data-show"); window.scrollTo({top:0,behavior:"smooth"}); pollLive(); };
+    });
+    Array.prototype.slice.call($("list").querySelectorAll("[data-testmode]")).forEach(function(b){
+      b.onclick=function(){
+        b.disabled=true;
+        var on=b.getAttribute("data-on")==="true";
+        fetch("/api/connections/"+b.getAttribute("data-testmode")+"/test-mode",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({enabled:on})})
+          .then(function(){ setTimeout(loadList,600); })
+          .catch(function(){ b.disabled=false; });
+      };
     });
     Array.prototype.slice.call($("list").querySelectorAll("[data-reconnect]")).forEach(function(b){
       b.onclick=function(){ b.disabled=true; fetch("/api/connections/"+b.getAttribute("data-reconnect")+"/reconnect",{method:"POST",credentials:"include"}).then(function(){ setTimeout(loadList,800); }); };

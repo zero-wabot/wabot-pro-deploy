@@ -27,7 +27,7 @@
         support: ["/dashboard","/analytics","/messages","/contacts","/blocked","/notifications","/settings","/pricing","/connection","/"],
         customer: ["/dashboard","/analytics","/messages","/contacts","/notifications","/settings","/pricing","/"]
       };
-      var role = null, done = false;
+      var role = null;
       function apply() {
         if (!role || role === "owner" || !ALLOWED[role]) return;
         var allowed = ALLOWED[role];
@@ -37,7 +37,7 @@
           var links = nav.querySelectorAll('a[href^="/"]');
           for (var i = 0; i < links.length; i++) {
             var path = (links[i].getAttribute("href") || "").split("?")[0];
-            if (allowed.indexOf(path) === -1 && links[i].style.display !== "none") {
+            if (allowed.indexOf(path) === -1) {
               links[i].style.display = "none";
               links[i].setAttribute("data-role-hidden", "1");
             }

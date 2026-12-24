@@ -189174,6 +189174,31 @@ async function restoreAuthFromDb(authKey, authDir) {
   }
 }
 
+function normalizeForEcho(x) {
+  return String(x || "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+}
+function looksLikeOurEcho(session, chatId, content) {
+  const now0 = Date.now();
+  const lastAt = session.lastSendAt ? session.lastSendAt.get(chatId) : 0;
+  if (lastAt && now0 - lastAt < 15e3) return "cooldown";
+  const nIn = normalizeForEcho(content);
+  if (!nIn) return null;
+  const log0 = session.sentLog ? session.sentLog.get(chatId) || [] : [];
+  for (const item of log0) {
+    if (now0 - item.at > 12e4) continue;
+    const nS = item.norm || normalizeForEcho(item.text);
+    if (!nS) continue;
+    if (nS === nIn) return "exact";
+    const minLen = Math.min(nS.length, nIn.length);
+    let common = 0;
+    for (let i = 0; i < minLen; i++) {
+      if (nS[i] === nIn[i]) common += 1;
+      else break;
+    }
+    if (minLen >= 12 && common / Math.max(nS.length, nIn.length) > 0.6) return "similar";
+  }
+  return null;
+}
 function botRateOk(session, chatId) {
   const now = Date.now();
   session.rlChat = session.rlChat || /* @__PURE__ */ new Map();
@@ -189296,12 +189321,20 @@ async function startBotConnection(userId, isManual = false) {
           const payload = args[1] || {};
           const txt = typeof payload === "string" ? payload : payload.text ? String(payload.text) : "";
           if (jid0 && txt) {
+            const now0 = Date.now();
             session.sentTexts = session.sentTexts || /* @__PURE__ */ new Map();
-            session.sentTexts.set(jid0, { text: txt, at: Date.now() });
+            session.sentTexts.set(jid0, { text: txt, at: now0 });
             if (session.sentTexts.size > 200) {
               const firstKey = session.sentTexts.keys().next().value;
               session.sentTexts.delete(firstKey);
             }
+            session.lastSendAt = session.lastSendAt || /* @__PURE__ */ new Map();
+            session.lastSendAt.set(jid0, now0);
+            session.sentLog = session.sentLog || /* @__PURE__ */ new Map();
+            const log0 = session.sentLog.get(jid0) || [];
+            log0.push({ text: txt, norm: normalizeForEcho(txt), at: now0 });
+            while (log0.length > 20) log0.shift();
+            session.sentLog.set(jid0, log0);
           }
         } catch {
         }
@@ -189418,6 +189451,11 @@ async function startBotConnection(userId, isManual = false) {
           const lastSent = session.sentTexts ? session.sentTexts.get(from) : null;
           if (lastSent && lastSent.text === content && Date.now() - lastSent.at < 12e4) {
             console.log("[self_echo_skip]", userId, from);
+            continue;
+          }
+          const echoWhy = looksLikeOurEcho(session, from, content);
+          if (echoWhy) {
+            console.log("[self_echo_skip]", userId, from, echoWhy);
             continue;
           }
           if (!session.testLogged || session.testLogged < 3) {

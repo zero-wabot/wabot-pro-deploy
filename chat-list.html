@@ -1,21 +1,39 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المحادثات — WaBot Pro</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#0f1115;color:#e8eaed}
-header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #23262d;background:#14171d;position:sticky;top:0}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #23262d;background:#14171d;position:sticky;top:0;z-index:2}
 h1{font-size:18px;margin:0;flex:1}
-a.btn{background:#25d366;color:#08210f;border:0;border-radius:10px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:14px}
+a.btn{background:#25d366;color:#08210f;border:0;border-radius:10px;padding:8px 14px;font-weight:700;text-decoration:none;font-size:14px;white-space:nowrap}
 .wrap{max-width:760px;margin:0 auto;padding:12px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;background:#1b1f27;border:1px solid #2a2f38;border-radius:12px;padding:11px;color:#e8eaed;font-size:16px;min-width:0}
 .row{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#171a21;margin-bottom:8px;text-decoration:none;color:inherit;border:1px solid #22262e}
-.av{width:42px;height:42px;border-radius:50%;background:#25d366;color:#08210f;display:grid;place-items:center;font-weight:800}
+.av{width:42px;height:42px;border-radius:50%;background:#25d366;color:#08210f;display:grid;place-items:center;font-weight:800;flex:none}
 .nm{font-weight:700;font-size:15px}
 .lm{color:#9aa3ad;font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
 .badge{background:#25d366;color:#08210f;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800}
 .empty{color:#8b949e;text-align:center;padding:40px 0}
+.res{padding:10px 12px;border-radius:10px;background:#171a21;border:1px solid #22262e;margin-bottom:8px;text-decoration:none;color:inherit;display:block}
+.res .m{font-size:14px}
+.res .d{font-size:11px;color:#8b949e;margin-top:4px}
+@media (max-width:640px){
+  header{padding:10px 12px;gap:8px}
+  h1{font-size:16px}
+  .wrap{padding:8px}
+  .lm{max-width:56vw}
+  .av{width:38px;height:38px}
+  a.btn{padding:8px 10px;font-size:13px}
+}
 </style></head><body>
 <header><h1>💬 المحادثات <span id="bell" style="display:none;background:#e0245e;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;vertical-align:middle"></span></h1><a class="btn" href="/chat/new">محادثة جديدة</a></header>
-<div class="wrap" id="list"><div class="empty">بيحمّل…</div></div>
+<div class="wrap">
+  <div class="search"><input id="q" placeholder="ابحث في الرسايل…" autocomplete="off"></div>
+  <div id="results"></div>
+  <div id="list"><div class="empty">بيحمّل…</div></div>
+</div>
 <script>
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 async function load(){
@@ -23,8 +41,8 @@ async function load(){
   if(!r.ok){ document.getElementById('list').innerHTML='<div class="empty">محتاج تسجل دخول الأول.</div>'; return; }
   const j = await r.json();
   const el = document.getElementById('list');
-  if(!j.conversations.length){ el.innerHTML='<div class="empty">مفيش محادثات لسه. ابدأ واحدة من «محادثة جديدة».</div>'; return; }
-  el.innerHTML = j.conversations.map(function(c){
+  if(!j.conversations.length){ el.innerHTML='<div class="empty">مفيش محادثات لسه. ابدأ واحدة من «محادثة جديدة».</div>'; }
+  else el.innerHTML = j.conversations.map(function(c){
     const peer = c.peer || {}; const name = peer.name || peer.email || 'مستخدم';
     const last = (c.last_message && c.last_message.body) || '—';
     const unread = Number(c.unread||0);
@@ -36,8 +54,22 @@ async function load(){
   const bell = document.getElementById('bell');
   if(total){ bell.textContent='🔔 '+total; bell.style.display='inline'; document.title='('+total+') المحادثات — WaBot Pro'; }
   else { bell.style.display='none'; document.title='المحادثات — WaBot Pro'; }
-  if(total && window.Notification && Notification.permission==='granted') new Notification('عندك '+total+' رسالة جديدة');
 }
-if(window.Notification && Notification.permission==='default') Notification.requestPermission();
+var tmr=null;
+document.getElementById('q').addEventListener('input',function(){
+  var v=this.value.trim(); clearTimeout(tmr);
+  var out=document.getElementById('results');
+  if(v.length<2){ out.innerHTML=''; return; }
+  tmr=setTimeout(async function(){
+    var r=await fetch('/api/chat/search?q='+encodeURIComponent(v),{credentials:'include'});
+    if(!r.ok){ out.innerHTML='<div class="empty">البحث مش شغال دلوقتي.</div>'; return; }
+    var j=await r.json();
+    if(!j.count){ out.innerHTML='<div class="empty">مفيش نتايج لـ«'+esc(v)+'»</div>'; return; }
+    out.innerHTML=j.results.map(function(m){
+      return '<a class="res" href="/chat/'+m.conversation_id+'"><div class="m">'+esc(m.body).slice(0,200)+'</div><div class="d">'+esc(m.sender_name||'')+' · '+new Date(m.created_at).toLocaleString('ar-EG')+'</div></a>';
+    }).join('');
+  },350);
+});
 load(); setInterval(load,5000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 </script></body></html>

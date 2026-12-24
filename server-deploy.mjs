@@ -189246,6 +189246,13 @@ async function runBotQueue(userId, sock, chatId, st) {
       }
       await new Promise((r) => setTimeout(r, 800 + Math.floor(Math.random() * 1700)));
       await handleIncomingMessage(userId, sock, chatId, job.pushName, job.content);
+      try {
+        const sess2 = getSession2(userId);
+        sess2.replyLockAt = sess2.replyLockAt || /* @__PURE__ */ new Map();
+        sess2.replyLockAt.set(chatId, Date.now());
+        console.log("[reply_lock_set]", userId, chatId);
+      } catch {
+      }
     }
   } catch (e) {
     console.error("[bot_queue_failed]", userId, String(e));
@@ -189456,6 +189463,11 @@ async function startBotConnection(userId, isManual = false) {
           const echoWhy = looksLikeOurEcho(session, from, content);
           if (echoWhy) {
             console.log("[self_echo_skip]", userId, from, echoWhy);
+            continue;
+          }
+          const lockAt = session.replyLockAt ? session.replyLockAt.get(from) : 0;
+          if (lockAt && Date.now() - lockAt < 20e3) {
+            console.log("[self_lock_skip]", userId, from, Date.now() - lockAt);
             continue;
           }
           if (!session.testLogged || session.testLogged < 3) {

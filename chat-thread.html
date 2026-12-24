@@ -61,6 +61,7 @@ async function load(){
   var j=await r.json();
   document.getElementById('msgs').innerHTML='';
   j.messages.forEach(add);
+  try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({type:'read',sender_id:me.id})); }catch(_){}
 }
 (async function(){
   var u=await (await fetch('/api/auth/user',{credentials:'include'})).json();

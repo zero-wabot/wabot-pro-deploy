@@ -18,5 +18,57 @@
     <div id="root"></div>
     <script>if ('serviceWorker' in navigator) { addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }</script>
     <script src="/bot-link.js" defer></script>
+    <script>
+    // Sidebar follows the role. The server refuses the page and the API for a
+    // role that is not allowed; this only stops the dead link from showing.
+    (function () {
+      var ALLOWED = {
+        admin: ["/dashboard","/analytics","/messages","/contacts","/blocked","/notifications","/settings","/pricing","/connection","/commands","/templates","/scheduler","/broadcast","/api-keys","/webhooks","/team","/billing","/"],
+        support: ["/dashboard","/analytics","/messages","/contacts","/blocked","/notifications","/settings","/pricing","/connection","/"],
+        customer: ["/dashboard","/analytics","/messages","/contacts","/notifications","/settings","/pricing","/"]
+      };
+      var role = null, done = false;
+      function apply() {
+        if (!role || role === "owner" || !ALLOWED[role]) return;
+        var allowed = ALLOWED[role];
+        var navs = document.querySelectorAll("nav");
+        for (var n = 0; n < navs.length; n++) {
+          var nav = navs[n];
+          var links = nav.querySelectorAll('a[href^="/"]');
+          for (var i = 0; i < links.length; i++) {
+            var path = (links[i].getAttribute("href") || "").split("?")[0];
+            if (allowed.indexOf(path) === -1 && links[i].style.display !== "none") {
+              links[i].style.display = "none";
+              links[i].setAttribute("data-role-hidden", "1");
+            }
+          }
+          var kids = Array.prototype.slice.call(nav.children);
+          for (var k = 0; k < kids.length; k++) {
+            if (kids[k].tagName !== "P") continue;
+            var group = [], j = k + 1;
+            while (j < kids.length && kids[j].tagName !== "P") {
+              if (kids[j].tagName === "A") group.push(kids[j]);
+              j++;
+            }
+            var visible = group.filter(function (a) { return a.style.display !== "none"; });
+            kids[k].style.display = (group.length && !visible.length) ? "none" : "";
+          }
+        }
+      }
+      function boot() {
+        fetch("/api/platform/me", { credentials: "include", cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            role = d && d.role;
+            apply();
+            var root = document.getElementById("root") || document.body;
+            new MutationObserver(function () { apply(); }).observe(root, { childList: true, subtree: true });
+          })
+          .catch(function () {});
+      }
+      if (document.readyState === "complete") boot();
+      else window.addEventListener("load", boot);
+    })();
+    </script>
   </body>
 </html>

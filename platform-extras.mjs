@@ -60,6 +60,8 @@ const API_RULES = [
   { prefix: "/api/bot", cap: "bot.settings", roles: ["owner", "admin"] },
   { prefix: "/api/connections", cap: "channels", roles: ["owner", "admin", "support"], writeRoles: ["owner", "admin"] },
   { prefix: "/api/channels", cap: "channels", roles: ["owner", "admin", "support"], writeRoles: ["owner", "admin"] },
+  { prefix: "/api/blocked", cap: "inbox", roles: ["owner", "admin", "support"], writeRoles: ["owner", "admin"] },
+  { prefix: "/api/commands", cap: "bot.settings", roles: ["owner", "admin"] },
   { prefix: "/api/messages", cap: "inbox", roles: ["owner", "admin", "support", "customer"] },
   { prefix: "/api/contacts", cap: "inbox", roles: ["owner", "admin", "support", "customer"] },
   { prefix: "/api/stats", cap: "dashboard", roles: ROLES },
@@ -69,11 +71,32 @@ const API_RULES = [
   { prefix: "/api/platform", cap: "dashboard", roles: ROLES }
 ];
 
+// Pages (static + SPA routes). A role that is not listed gets a server-side 403
+// page even if it types the URL by hand; the sidebar hiding in index.html is
+// only the visible half of the same rule.
 const PAGE_RULES = {
   "/connections": ["owner", "admin", "support"],
   "/users": ["owner", "admin", "support"],
   "/roles": ["owner", "admin", "support"],
-  "/voice-orders": ["owner", "admin", "support"]
+  "/voice-orders": ["owner", "admin", "support"],
+  "/connection": ["owner", "admin", "support"],
+  "/blocked": ["owner", "admin", "support"],
+  "/dashboard": ROLES,
+  "/analytics": ROLES,
+  "/messages": ROLES,
+  "/contacts": ROLES,
+  "/notifications": ROLES,
+  "/settings": ROLES,
+  "/pricing": ROLES,
+  "/billing": ["owner", "admin"],
+  "/commands": ["owner", "admin"],
+  "/templates": ["owner", "admin"],
+  "/scheduler": ["owner", "admin"],
+  "/broadcast": ["owner", "admin"],
+  "/api-keys": ["owner", "admin"],
+  "/webhooks": ["owner", "admin"],
+  "/team": ["owner", "admin"],
+  "/admin": ["owner"]
 };
 
 const WORKER_BASE = process.env.ZERO_BOT_WORKER || "https://zero-bot.zero-wabot.workers.dev";

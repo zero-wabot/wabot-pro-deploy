@@ -28,13 +28,28 @@ function add(m){
   d.className='b '+(m.sender_id===me.id?'me':'them');
   var tick = m.sender_id===me.id ? (m.read_at ? ' ✓✓' : ' ✓') : '';
   d.innerHTML=esc(m.body)+'<div class="t">'+new Date(m.created_at).toLocaleTimeString('ar-EG')+tick+'</div>';
-  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  var near = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
+  box.appendChild(d); if(near) box.scrollTop=box.scrollHeight;
 }
 var typTimer=null;
 function showTyping(){ var el=document.getElementById('typing'); el.style.display='inline'; clearTimeout(typTimer); typTimer=setTimeout(function(){el.style.display='none';},2500); }
 var lastTyping=0;
 function sendTyping(){ var now=Date.now(); if(now-lastTyping<1500) return; lastTyping=now;
   try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({type:'typing',sender_id:me.id})); }catch(_){}}
+async function reconnect(){
+  try{
+    var tr=await fetch('/api/chat/ws-token?conv='+id,{credentials:'include'});
+    var tj=await tr.json(); if(!tj.url){document.getElementById('live').textContent='بدون لحظي';return;}
+    var ws=new WebSocket(tj.url);
+    ws.onopen=function(){document.getElementById('live').textContent='متصل';};
+    ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
+    ws.onmessage=function(e){try{var d=JSON.parse(e.data);
+      if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
+      if(d.sender_id!==me.id) add(d);
+    }catch(_){}};
+    window.__ws=ws;
+  }catch(_){ setTimeout(reconnect,3000); }
+}
 async function load(){
   var r=await fetch('/api/chat/conversations/'+id+'/messages',{credentials:'include'});
   if(!r.ok){document.getElementById('msgs').innerHTML='<div style="color:#8b949e">مش مسموح.</div>';return;}
@@ -52,7 +67,7 @@ async function load(){
     if(tj.url){
       var ws=new WebSocket(tj.url);
       ws.onopen=function(){document.getElementById('live').textContent='متصل';};
-      ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';setTimeout(function(){location.reload();},3000);};
+      ws.onclose=function(){document.getElementById('live').textContent='انقطع — بيعيد';window.__ws=null;setTimeout(reconnect,1500);};
       ws.onmessage=function(e){try{var d=JSON.parse(e.data);
         if(d.type==='typing'){ if(d.sender_id!==me.id){ showTyping(); } return; }
         if(d.sender_id!==me.id) add(d);
@@ -60,7 +75,8 @@ async function load(){
       window.__ws=ws;
     } else { document.getElementById('live').textContent='بدون لحظي'; }
   }catch(_){ document.getElementById('live').textContent='بدون لحظي'; }
-  setInterval(load,5000);
+  setInterval(function(){ if(!(window.__ws && window.__ws.readyState===1)) load(); },5000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) load(); });
 })();
 document.getElementById('in').addEventListener('input',sendTyping);
 document.getElementById('f').addEventListener('submit',async function(e){
@@ -69,5 +85,9 @@ document.getElementById('f').addEventListener('submit',async function(e){
   var r=await fetch('/api/chat/conversations/'+id+'/messages',{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({body:body})});
   if(r.ok){ var now=new Date().toISOString(); add({sender_id:me.id,body:body,created_at:now});
     try{ if(window.__ws && window.__ws.readyState===1) window.__ws.send(JSON.stringify({sender_id:me.id,body:body,created_at:now})); }catch(_){} }
+  else { var j=null; try{ j=await r.json(); }catch(_){}
+    var box=document.getElementById('msgs'); var e=document.createElement('div');
+    e.className='b them'; e.style.background='#3a1d1d'; e.textContent='مشتبعتتش: '+((j&&j.error)||r.status); box.appendChild(e); box.scrollTop=box.scrollHeight;
+    inp.value=body; }
 });
 </script></body></html>

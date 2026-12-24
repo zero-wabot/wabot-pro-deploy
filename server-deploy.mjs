@@ -188545,7 +188545,69 @@ async function logBotMessage(userId, phoneNumber, contactName, text) {
   }).catch(() => {
   });
 }
+var ZERO_WA_URL = process.env.ZERO_WA_URL || "https://zero-bot.zero-wabot.workers.dev/wa";
+var zeroBtnMap = /* @__PURE__ */ new Map();
+async function tryZeroBridge(from, payload) {
+  const key = process.env.ZERO_BRIDGE_KEY || "";
+  if (!key) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12e3);
+  try {
+    const body = { from: String(from || "").replace(/[^0-9]/g, "") };
+    if (payload && payload.callback) body.callback = String(payload.callback);
+    else body.text = String(payload && payload.text || "");
+    const res = await fetch(ZERO_WA_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + key },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    if (!data || !data.ok) return null;
+    const items = Array.isArray(data.items) && data.items.length ? data.items : Array.isArray(data.replies) ? data.replies.map((r) => ({ text: r, buttons: [] })) : [];
+    const clean = items.filter((i) => i && String(i.text || "").trim());
+    return clean.length ? clean : null;
+  } catch (e) {
+    console.error("[zero_bridge_failed]", String(e));
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 async function handleBotBrain(userId, sock, from, cleanPhone, contactName, content) {
+  try {
+    const rawText = String(content || "").trim();
+    const numPick = /^[0-9]{1,2}$/.test(rawText) ? Number(rawText) : 0;
+    const savedBtns = zeroBtnMap.get(String(from));
+    let bridged = null;
+    if (numPick && Array.isArray(savedBtns) && savedBtns[numPick - 1]) {
+      bridged = await tryZeroBridge(from, { callback: savedBtns[numPick - 1].data });
+    }
+    if (!bridged) bridged = await tryZeroBridge(from, { text: rawText });
+    if (bridged && bridged.length) {
+      let n = 0;
+      const map = [];
+      for (const item of bridged) {
+        let text = String(item.text || "").slice(0, 4e3);
+        if (!text) continue;
+        const buttons = (Array.isArray(item.buttons) ? item.buttons : []).map((b) => typeof b === "string" ? { text: b, data: b } : { text: String(b && b.text || ""), data: String(b && b.data || b && b.text || "") }).filter((b) => b.text).slice(0, 12);
+        if (buttons.length) {
+          text += "\n\n" + buttons.map((b, i) => {
+            map.push(b);
+            return (i + 1) + ") " + b.text;
+          }).join("\n") + "\n\nابعت رقم الاختيار أو اسمه.";
+        }
+        await sock.sendMessage(from, { text });
+        await logBotMessage(userId, cleanPhone, contactName, text);
+        n += 1;
+      }
+      if (map.length) zeroBtnMap.set(String(from), map);
+      if (n > 0) return;
+    }
+  } catch (e) {
+    console.error("[botBrain] zero bridge failed", String(e));
+  }
   try {
     const decision = await decideBotReply(userId, { text: content, phoneNumber: cleanPhone });
     if (decision.action === "none" || !decision.reply) return;

@@ -188570,7 +188570,7 @@ async function tryZeroBridge(from, payload) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12e3);
   try {
-    const body = { from: String(from || "").replace(/[^0-9]/g, "") };
+    const body = { from: String(from || "").replace(/[^0-9]/g, ""), channel: "whatsapp", platform: "baileys", chat_jid: String(from || "") };
     if (payload && payload.callback) body.callback = String(payload.callback);
     else body.text = String(payload && payload.text || "");
     const res = await fetch(ZERO_WA_URL, {
@@ -188592,28 +188592,53 @@ async function tryZeroBridge(from, payload) {
     clearTimeout(timer);
   }
 }
+async function sendWaButtons(sock, jid, text, buttons) {
+  const rows = (buttons || []).slice(0, 10).map((b) => ({
+    name: "quick_reply",
+    buttonParamsJson: JSON.stringify({ display_text: String(b && b.text || "").slice(0, 20), id: String(b && b.data || b && b.text || "").slice(0, 200) })
+  }));
+  const msg = generateWAMessageFromContent(jid, {
+    viewOnceMessage: {
+      message: {
+        messageContextInfo: { deviceListMetadata: {}, deviceListMetadataVersion: 2 },
+        interactiveMessage: {
+          body: { text: String(text || "").slice(0, 3e3) },
+          footer: { text: "ZERO" },
+          nativeFlowMessage: { buttons: rows }
+        }
+      }
+    }
+  }, { userJid: sock.user && sock.user.id });
+  await sock.relayMessage(jid, msg.message, { messageId: msg.key.id });
+  return msg;
+}
 async function handleBotBrain(userId, sock, from, cleanPhone, contactName, content) {
   try {
     const rawText = String(content || "").trim();
-    const numPick = /^[0-9]{1,2}$/.test(rawText) ? Number(rawText) : 0;
-    const savedBtns = zeroBtnMap.get(String(from));
-    let bridged = null;
-    if (numPick && Array.isArray(savedBtns) && savedBtns[numPick - 1]) {
-      bridged = await tryZeroBridge(from, { callback: savedBtns[numPick - 1].data });
-    }
-    if (!bridged) bridged = await tryZeroBridge(from, { text: rawText });
+    const isCb = rawText.startsWith("__cb__");
+    const bridged = isCb ? await tryZeroBridge(from, { callback: rawText.slice(6) }) : await tryZeroBridge(from, { text: rawText });
     if (bridged && bridged.length) {
       let n = 0;
       const map = [];
       for (const item of bridged) {
         let text = String(item.text || "").slice(0, 4e3);
         if (!text) continue;
-        const buttons = (Array.isArray(item.buttons) ? item.buttons : []).map((b) => typeof b === "string" ? { text: b, data: b } : { text: String(b && b.text || ""), data: String(b && b.data || b && b.text || "") }).filter((b) => b.text).slice(0, 12);
+        const buttons = (Array.isArray(item.buttons) ? item.buttons : []).map((b) => typeof b === "string" ? { text: b, data: b } : { text: String(b && b.text || ""), data: String(b && b.data || b && b.text || "") }).filter((b) => b.text).slice(0, 10);
         if (buttons.length) {
-          text += "\n\n" + buttons.map((b, i) => {
-            map.push(b);
-            return (i + 1) + ") " + b.text;
-          }).join("\n") + "\n\nابعت رقم الاختيار أو اسمه.";
+          try {
+            await sendWaButtons(sock, from, text, buttons);
+            recordSentText(userId, from, text);
+            await logBotMessage(userId, cleanPhone, contactName, text + " [buttons:" + buttons.length + "]");
+            for (const b of buttons) map.push(b);
+            n += 1;
+            continue;
+          } catch (e) {
+            console.error("[wa_buttons_failed]", String(e));
+            text += "\n\n" + buttons.map((b, i) => {
+              map.push(b);
+              return (i + 1) + ") " + b.text;
+            }).join("\n") + "\n\nابعت رقم الاختيار أو اسمه.";
+          }
         }
         await sock.sendMessage(from, { text });
         recordSentText(userId, from, text);
@@ -189501,7 +189526,16 @@ async function startBotConnection(userId, isManual = false) {
         }
         if (!msg.message) continue;
         const from = msg.key.remoteJid ?? "";
-        const content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        let content = msg.message.conversation || msg.message.extendedTextMessage?.text || "";
+        let btnId = msg.message.buttonsResponseMessage?.selectedButtonId || msg.message.templateButtonReplyMessage?.selectedId || "";
+        if (!btnId && msg.message.interactiveResponseMessage) {
+          try {
+            const pj = JSON.parse(msg.message.interactiveResponseMessage.nativeFlowResponseMessage?.paramsJson || "{}");
+            btnId = pj.id || pj.button_id || "";
+          } catch (e) {
+          }
+        }
+        if (btnId && !content) content = "__cb__" + btnId;
         const mid0 = msg.key.id || "";
         session.seenIds = session.seenIds || /* @__PURE__ */ new Set();
         if (mid0) {
@@ -191241,6 +191275,43 @@ router14.post("/self-reply", async (req, res) => {
       set: { selfReplyTest: enabled }
     });
     res.json({ ok: true, userId, enabled });
+  } catch (e) {
+    res.status(500).json({ error: String(e) });
+  }
+});
+router14.post("/send-as", async (req, res) => {
+  try {
+    const userId = String(req.body?.userId || "").trim();
+    const jid = String(req.body?.jid || "").trim();
+    const text = String(req.body?.text || "").slice(0, 4e3);
+    const buttons = Array.isArray(req.body?.buttons) ? req.body.buttons : [];
+    if (!userId || !jid || !text) {
+      res.status(400).json({ error: "userId, jid and text are required" });
+      return;
+    }
+    const sess = getSession2(userId);
+    if (!sess.sock || sess.state !== "connected") {
+      res.status(400).json({ error: "session not connected", state: sess.state });
+      return;
+    }
+    if (buttons.length) {
+      try {
+        const r = await sendWaButtons(sess.sock, jid, text, buttons);
+        recordSentText(userId, jid, text);
+        res.json({ ok: true, mode: "buttons", id: r && r.key ? r.key.id : null });
+        return;
+      } catch (e) {
+        console.error("[send_as_buttons_failed]", String(e));
+        const body = text + "\n\n" + buttons.map((b, i) => (i + 1) + ") " + (b && b.text || b)).join("\n");
+        await sess.sock.sendMessage(jid, { text: body });
+        recordSentText(userId, jid, body);
+        res.json({ ok: true, mode: "text_fallback", error: String(e) });
+        return;
+      }
+    }
+    await sess.sock.sendMessage(jid, { text });
+    recordSentText(userId, jid, text);
+    res.json({ ok: true, mode: "text" });
   } catch (e) {
     res.status(500).json({ error: String(e) });
   }

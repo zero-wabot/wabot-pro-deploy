@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مفاتيح API · WaBot Pro</title>
+<style>
+  :root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--txt:#e8eef8;--mut:#93a4bf;--green:#25D366;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:#0e1727;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header a{color:var(--mut);text-decoration:none;font-size:13px}
+  main{max-width:1040px;margin:0 auto;padding:18px 14px 70px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  button{background:var(--green);color:#06281a;border:0;border-radius:12px;padding:9px 16px;font:600 13.5px system-ui;cursor:pointer}
+  button.ghost{background:#1b2740;color:var(--txt);padding:7px 12px;font-size:12.5px}
+  button.danger{background:#2a1620;color:#ff9db1;border:1px solid #5b2334;padding:7px 12px;font-size:12.5px}
+  button.small{font-size:12px;padding:6px 11px;border-radius:10px}
+  button:disabled{opacity:.5;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--mut);font-weight:500;font-size:12px}
+  .badge{font-size:11.5px;border-radius:999px;padding:3px 10px;display:inline-block;background:#1b2740;color:#9fb3d1}
+  .badge.on{background:#123024;color:#8ef0b6;border:1px solid #1f6b45}
+  .badge.off{background:#2a1620;color:#ff9db1;border:1px solid #5b2334}
+  .mut{color:var(--mut);font-size:12.5px}
+  .ok{color:var(--green)} .err{color:var(--red)} .warn{color:var(--amber)}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+  input[type=text],select{background:#0b1424;border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:9px 12px;font:14px system-ui;width:100%;max-width:420px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#0b1424;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 13px;font:12.5px system-ui;cursor:pointer}
+  .chip.on{background:#123024;border-color:#1f6b45;color:#8ef0b6}
+  .modal{position:fixed;inset:0;background:rgba(3,7,15,.78);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .modal.show{display:flex}
+  .modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 6px;font-size:16px}
+  code.key{display:block;background:#08101d;border:1px dashed #2c4a6e;border-radius:12px;padding:12px;font:13px ui-monospace,Menlo,monospace;word-break:break-all;color:#bfe3ff;margin:10px 0}
+  pre.out{background:#08101d;border:1px solid var(--line);border-radius:12px;padding:12px;font:12px ui-monospace,Menlo,monospace;color:#c9d8ee;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin:10px 0 0}
+  .note{background:#1a1408;border:1px solid #4a3a12;color:#f3d18b;border-radius:12px;padding:10px 12px;font-size:12.5px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔑 مفاتيح API</h1>
+  <span class="badge" id="myRole">…</span>
+  <a style="margin-inline-start:auto" href="/connections">القنوات</a>
+  <a href="/roles">الأدوار</a>
+  <a href="/dashboard">← لوحة التحكم</a>
+</header>
+<main>
+  <div class="card">
+    <h2>مفتاح واحد لكل الإيجنتس</h2>
+    <p class="hint">
+      المفتاح بيتولّد هنا ويتخزن مشفّر (hash) على السيرفر — النص الكامل يظهر مرة واحدة بس.
+      كل مفتاح بيحدد الإيجنتس اللي يقدر يناديها وحد استخدامه في الدقيقة، والقرار كله على السيرفر.
+      البوت بيسأل السيرفر عند كل نداء، فالمفتاح الملغي بيقف فورًا.
+    </p>
+    <div class="row">
+      <button id="newKeyBtn">➕ مفتاح جديد</button>
+      <button class="ghost" id="refreshBtn">🔄 تحديث</button>
+      <span class="mut" id="workerInfo"></span>
+    </div>
+  </div>
+
+  <div class="card" id="createCard" style="display:none">
+    <h2>مفتاح جديد</h2>
+    <p class="hint">سمّي المفتاح، اختار الإيجنتس، وحدد أقصى عدد نداءات في الدقيقة.</p>
+    <div class="field">
+      <label>اسم المفتاح</label>
+      <input type="text" id="keyName" maxlength="120" placeholder="مثال: تطبيقي / n8n / موقع العميل" />
+    </div>
+    <div class="field">
+      <label>الإيجنتس المسموحة <span class="mut">(اضغط على الإيجنت لتفعيله أو إلغائه)</span></label>
+      <div class="chips" id="agentChips"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost small" id="allAgents">كل الإيجنتس</button>
+        <button class="ghost small" id="noAgents">مسح الاختيار</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>حد الاستخدام</label>
+      <select id="rateSel"></select>
+    </div>
+    <div class="row">
+      <button id="createBtn">توليد المفتاح</button>
+      <button class="ghost" id="cancelBtn">إلغاء</button>
+    </div>
+    <div class="note">المفتاح بيظهر مرة واحدة بعد التوليد. انسخه فورًا — مش هيتعرض تاني، ولو ضاع بتدوّر عليه مفتاح جديد.</div>
+  </div>
+
+  <div class="card">
+    <h2>المفاتيح</h2>
+    <p class="hint">آخر استخدام بيتحدث مع كل نداء. الإلغاء بيمنع المفتاح من أول نداء بعده.</p>
+    <div id="keysList" class="mut">جاري التحميل…</div>
+  </div>
+</main>
+
+<div class="modal" id="keyModal">
+  <div class="box">
+    <h3>مفتاحك الجديد</h3>
+    <p class="hint">ده النص الكامل — انسخه دلوقتي. السيرفر مش بيحتفظ بيه.</p>
+    <code class="key" id="keyText"></code>
+    <div class="row">
+      <button id="copyBtn">📋 نسخ</button>
+      <button class="ghost" id="testBtn">🧪 جرّب المفتاح دلوقتي</button>
+      <button class="ghost" id="closeModal" style="margin-inline-start:auto">إغلاق</button>
+    </div>
+    <div id="testOut"></div>
+  </div>
+</div>
+
+<div class="modal" id="usageModal">
+  <div class="box">
+    <h3>آخر الاستخدامات</h3>
+    <p class="hint" id="usageFor"></p>
+    <div id="usageBody" class="mut">جاري التحميل…</div>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="closeUsage" style="margin-inline-start:auto">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var STATE = { keys: [], agents: [], chosen: {}, limits: {}, worker: "" };
+var NEW_KEY = "";
+
+function $(id){ return document.getElementById(id) }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") }
+function fmt(v){ if(!v) return "—"; try { return new Date(v).toLocaleString("ar-EG") } catch(e){ return "—" } }
+function jfetch(url, opts){
+  opts = opts || {};
+  opts.credentials = "include";
+  opts.cache = "no-store";
+  if (opts.body && typeof opts.body !== "string") { opts.body = JSON.stringify(opts.body); opts.headers = Object.assign({"content-type":"application/json"}, opts.headers||{}); }
+  return fetch(url, opts).then(function(r){
+    return r.json().catch(function(){ return {} }).then(function(j){
+      if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+      return j;
+    });
+  });
+}
+
+function chipsHtml(){
+  return STATE.agents.map(function(a){
+    var on = STATE.chosen[a.id] ? " on" : "";
+    return '<button type="button" class="chip'+on+'" data-agent="'+esc(a.id)+'">'+esc(a.label)+'</button>';
+  }).join("");
+}
+
+function rateOptions(){
+  var lo = (STATE.limits && STATE.limits.minRate) || 5;
+  var hi = (STATE.limits && STATE.limits.maxRate) || 600;
+  var def = (STATE.limits && STATE.limits.defaultRate) || 60;
+  var opts = [5,10,20,30,60,120,240,600].filter(function(n){ return n>=lo && n<=hi });
+  if (opts.indexOf(def) < 0) opts.push(def);
+  opts.sort(function(a,b){ return a-b });
+  return opts.map(function(n){
+    return '<option value="'+n+'"'+(n===def?" selected":"")+'>'+n+' نداء في الدقيقة'+(n===def?" (افتراضي)":"")+'</option>';
+  }).join("");
+}
+
+function render(){
+  var keys = STATE.keys || [];
+  if (!keys.length) { $("keysList").innerHTML = '<div class="mut">مفيش مفاتيح لسه. اضغط «مفتاح جديد».</div>'; return; }
+  var html = '<table><thead><tr><th>المفتاح</th><th>الإيجنتس</th><th>الحد</th><th>آخر استخدام</th><th>نداءات ٢٤س</th><th>الحالة</th><th>أوامر</th></tr></thead><tbody>';
+  keys.forEach(function(k){
+    var scopeTxt = (k.scopes||[]).indexOf("*")>=0 ? "كل الإيجنتس" : (k.scopes||[]).map(function(id){
+      var a = STATE.agents.filter(function(x){ return x.id===id })[0];
+      return a ? a.label : id;
+    }).join(" · ");
+    var state = k.active ? '<span class="badge on">شغال</span>' : '<span class="badge off">ملغي</span>';
+    html += '<tr>'
+      + '<td><strong>'+esc(k.name)+'</strong><div class="mut" style="font-size:11.5px">'+esc(k.prefix)+'…</div></td>'
+      + '<td class="mut" style="font-size:12px">'+esc(scopeTxt)+'</td>'
+      + '<td class="mut">'+k.rateLimit+'/د</td>'
+      + '<td class="mut">'+fmt(k.lastUsedAt)+'</td>'
+      + '<td class="mut">'+(k.calls24h||0)+'</td>'
+      + '<td>'+state+'</td>'
+      + '<td><div class="actions">'
+      + '<button class="ghost small" data-rotate="'+esc(k.id)+'">🔄 تدوير</button>'
+      + '<button class="ghost small" data-usage="'+esc(k.id)+'" data-name="'+esc(k.name)+'">📊 الاستخدامات</button>'
+      + (k.active ? '<button class="danger small" data-revoke="'+esc(k.id)+'">✖ إلغاء</button>' : '')
+      + '</div></td></tr>';
+  });
+  html += '</tbody></table>';
+  $("keysList").innerHTML = html;
+  Array.prototype.forEach.call($("keysList").querySelectorAll("[data-revoke]"), function(b){
+    b.onclick = function(){ revoke(b.getAttribute("data-revoke"), b) };
+  });
+  Array.prototype.forEach.call($("keysList").querySelectorAll("[data-rotate]"), function(b){
+    b.onclick = function(){ rotate(b.getAttribute("data-rotate"), b) };
+  });
+  Array.prototype.forEach.call($("keysList").querySelectorAll("[data-usage]"), function(b){
+    b.onclick = function(){ usage(b.getAttribute("data-usage"), b.getAttribute("data-name")) };
+  });
+}
+
+function load(){
+  return jfetch("/api/keys").then(function(d){
+    STATE.keys = d.keys || [];
+    STATE.agents = d.agents || [];
+    STATE.limits = d.limits || {};
+    STATE.worker = d.worker || "";
+    $("myRole").textContent = d.role === "owner" ? "مالك" : (d.role === "admin" ? "أدمن" : d.role);
+    $("myRole").className = "badge";
+    $("workerInfo").textContent = "الإيجنتس بتتقرأ من البوت: " + STATE.agents.length + " إيجنت";
+    if (!$("agentChips").dataset.built) {
+      $("agentChips").innerHTML = chipsHtml();
+      $("agentChips").dataset.built = "1";
+      bindChips();
+    } else {
+      $("agentChips").innerHTML = chipsHtml();
+      bindChips();
+    }
+    $("rateSel").innerHTML = rateOptions();
+    render();
+    return d;
+  });
+}
+
+function bindChips(){
+  Array.prototype.forEach.call($("agentChips").querySelectorAll("[data-agent]"), function(c){
+    c.onclick = function(){
+      var id = c.getAttribute("data-agent");
+      if (STATE.chosen[id]) delete STATE.chosen[id]; else STATE.chosen[id] = true;
+      c.className = "chip" + (STATE.chosen[id] ? " on" : "");
+    };
+  });
+}
+
+function openCreate(){
+  $("createCard").style.display = "block";
+  $("keyName").value = "";
+  STATE.chosen = {};
+  STATE.agents.forEach(function(a){ STATE.chosen[a.id] = true });
+  $("agentChips").innerHTML = chipsHtml();
+  bindChips();
+  $("keyName").focus();
+}
+
+function showKey(raw, title){
+  NEW_KEY = raw;
+  $("keyText").textContent = raw;
+  $("testOut").innerHTML = "";
+  $("keyModal").querySelector("h3").textContent = title || "مفتاحك الجديد";
+  $("keyModal").classList.add("show");
+}
+
+function create(){
+  var name = ($("keyName").value || "").trim();
+  if (!name) { alert("اكتب اسم للمفتاح"); return; }
+  var scopes = Object.keys(STATE.chosen).filter(function(k){ return STATE.chosen[k] });
+  if (!scopes.length) { alert("اختار إيجنت واحد على الأقل"); return; }
+  var rate = Number($("rateSel").value) || 60;
+  $("createBtn").disabled = true;
+  jfetch("/api/keys", { method: "POST", body: { name: name, scopes: scopes, rateLimit: rate } })
+    .then(function(d){
+      $("createCard").style.display = "none";
+      showKey(d.key, "مفتاح «" + name + "»");
+      return load();
+    })
+    .catch(function(e){ alert(e.message) })
+    .then(function(){ $("createBtn").disabled = false });
+}
+
+function revoke(id, btn){
+  if (!confirm("إلغاء المفتاح؟ أي نداء بعده هيرجع 401 فورًا.")) return;
+  btn.disabled = true;
+  jfetch("/api/keys/" + id + "/revoke", { method: "POST", body: {} })
+    .then(load).catch(function(e){ alert(e.message); btn.disabled = false });
+}
+
+function rotate(id, btn){
+  if (!confirm("تدوير المفتاح؟ النص القديم بيقف حالًا والنص الجديد يظهر مرة واحدة.")) return;
+  btn.disabled = true;
+  jfetch("/api/keys/" + id + "/rotate", { method: "POST", body: {} })
+    .then(function(d){ showKey(d.key, "المفتاح الجديد"); return load() })
+    .catch(function(e){ alert(e.message); btn.disabled = false });
+}
+
+function usage(id, name){
+  $("usageFor").textContent = "المفتاح: " + (name || "");
+  $("usageBody").innerHTML = '<div class="mut">جاري التحميل…</div>';
+  $("usageModal").classList.add("show");
+  jfetch("/api/keys/" + id + "/calls").then(function(d){
+    var calls = d.calls || [];
+    if (!calls.length) { $("usageBody").innerHTML = '<div class="mut">مفيش نداءات لسه.</div>'; return; }
+    var html = '<table><thead><tr><th>الوقت</th><th>الإيجنت</th><th>المسار</th><th>الحالة</th><th>مللي</th></tr></thead><tbody>';
+    calls.forEach(function(c){
+      var cls = c.status === 200 ? "ok" : (c.status === 429 ? "warn" : "err");
+      html += '<tr><td class="mut">'+fmt(c.at)+'</td><td class="mut">'+esc(c.agent||"—")+'</td><td class="mut">'+esc(c.path||"—")+'</td><td class="'+cls+'">'+esc(c.status||"—")+'</td><td class="mut">'+esc(c.ms||"—")+'</td></tr>';
+    });
+    html += '</tbody></table>';
+    $("usageBody").innerHTML = html;
+  }).catch(function(e){ $("usageBody").innerHTML = '<div class="err">'+esc(e.message)+'</div>' });
+}
+
+function testKey(){
+  var out = $("testOut");
+  if (!NEW_KEY) { out.innerHTML = '<div class="err">مفيش مفتاح في الذاكرة — ولّد مفتاح جديد الأول.</div>'; return; }
+  out.innerHTML = '<div class="mut">بينادي البوت…</div>';
+  fetch("/api/v1/agents", { headers: { authorization: "Bearer " + NEW_KEY }, cache: "no-store" })
+    .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j } }) })
+    .then(function(x){
+      var html = '<div class="'+(x.s===200?"ok":"err")+'">GET /api/v1/agents → '+x.s+'</div><pre class="out">'+esc(JSON.stringify(x.j, null, 2).slice(0, 1800))+'</pre>';
+      out.innerHTML = html;
+      return fetch("/api/v1/agents/zero?q=" + encodeURIComponent("قول كلمة واحدة: تم"), { headers: { authorization: "Bearer " + NEW_KEY }, cache: "no-store" })
+        .then(function(r){ return r.text().then(function(t){ return { s: r.status, t: t } }) })
+        .then(function(y){
+          out.innerHTML += '<div class="'+(y.s===200?"ok":"err")+'" style="margin-top:10px">نداء إيجنت zero → '+y.s+'</div><pre class="out">'+esc(String(y.t).slice(0, 1200))+'</pre>';
+        });
+    })
+    .catch(function(e){ out.innerHTML = '<div class="err">'+esc(e.message)+'</div>' });
+}
+
+$("newKeyBtn").onclick = openCreate;
+$("refreshBtn").onclick = function(){ load().catch(function(e){ alert(e.message) }) };
+$("cancelBtn").onclick = function(){ $("createCard").style.display = "none" };
+$("createBtn").onclick = create;
+$("allAgents").onclick = function(){ STATE.agents.forEach(function(a){ STATE.chosen[a.id] = true }); $("agentChips").innerHTML = chipsHtml(); bindChips() };
+$("noAgents").onclick = function(){ STATE.chosen = {}; $("agentChips").innerHTML = chipsHtml(); bindChips() };
+$("closeModal").onclick = function(){ $("keyModal").classList.remove("show"); NEW_KEY = "" };
+$("closeUsage").onclick = function(){ $("usageModal").classList.remove("show") };
+$("copyBtn").onclick = function(){
+  var t = $("keyText").textContent || "";
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){ $("copyBtn").textContent = "✓ اتنسخ" }, function(){ $("copyBtn").textContent = "اختار وانسخ يدوي" });
+  else { var r = document.createRange(); r.selectNodeContents($("keyText")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); $("copyBtn").textContent = "اتحدد — انسخ"; }
+};
+$("testBtn").onclick = testKey;
+
+load().catch(function(e){
+  document.querySelector("main").innerHTML = '<div class="card"><h2>محتاج تسجيل دخول</h2><p class="hint">'+esc(e.message)+'</p><a href="/login" style="color:#25D366">سجّل دخول</a></div>';
+});
+</script>
+</body>
+</html>

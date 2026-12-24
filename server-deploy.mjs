@@ -80886,7 +80886,9 @@ var STATEMENTS = [
      key varchar(200) NOT NULL,
      value text NOT NULL,
      PRIMARY KEY (connection_id, key)
-   )`
+   )`,
+  `ALTER TABLE wa_auth ALTER COLUMN connection_id TYPE varchar(120)`,
+  `ALTER TABLE wa_auth ALTER COLUMN key TYPE varchar(200)`
 ];
 async function ensureSchema() {
   for (const statement of STATEMENTS) {
@@ -189396,7 +189398,7 @@ async function startBotConnection(userId, isManual = false) {
           let selfTest = false;
           try {
             const st = await loadBotSettings(userId);
-            selfTest = String(userId) === "6b592f97-e885-49eb-815a-95f69b05a2a5" || Boolean(st && st.selfReplyTest);
+            selfTest = Boolean(st && st.selfReplyTest);
           } catch {
             selfTest = false;
           }
@@ -191090,6 +191092,23 @@ router14.get("/auth-diag", async (_req, res) => {
       });
     }
     res.json({ sessions: out });
+  } catch (e) {
+    res.status(500).json({ error: String(e) });
+  }
+});
+router14.post("/self-reply", async (req, res) => {
+  try {
+    const userId = String(req.body?.userId || "").trim();
+    const enabled = Boolean(req.body?.enabled);
+    if (!userId) {
+      res.status(400).json({ error: "userId required" });
+      return;
+    }
+    await db.insert(botSettingsTable).values({ userId, selfReplyTest: enabled }).onConflictDoUpdate({
+      target: botSettingsTable.userId,
+      set: { selfReplyTest: enabled }
+    });
+    res.json({ ok: true, userId, enabled });
   } catch (e) {
     res.status(500).json({ error: String(e) });
   }

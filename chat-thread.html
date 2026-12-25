@@ -53,6 +53,7 @@ function add(m){
   }
   var body=(m.attachment_id && /^\[ملف\]/.test(m.body||''))?'':esc(m.body);
   var tick = m.sender_id===me.id ? (m.read_at ? ' ✓✓' : ' ✓') : '';
+  if(window.__group && m.sender_id!==me.id && m.sender_name) head='<div style="font-size:11px;font-weight:700;color:#25d366;margin-bottom:2px">'+esc(m.sender_name)+'</div>'+head;
   d.innerHTML=head+body+'<div class="t">'+new Date(m.created_at).toLocaleTimeString('ar-EG')+tick+'</div>';
   box.appendChild(d); if(near) box.scrollTop=box.scrollHeight;
 }
@@ -105,9 +106,17 @@ async function flush(){
   setPending(left);
   if(!left.length){ load(); }
 }
+async function header(){
+  try{
+    var r=await fetch('/api/chat/conversations?limit=100',{credentials:'include'});
+    var j=await r.json(); var c=(j.conversations||[]).filter(function(x){return x.id===id;})[0];
+    if(c && c.kind==='group'){ window.__group=true; document.getElementById('peer').textContent=(c.name||'جروب')+' · '+c.member_count+' عضو'; }
+  }catch(_){}
+}
 (async function(){
   var u=await (await fetch('/api/auth/user',{credentials:'include'})).json();
   me=u.user||{};
+  header();
   load();
   reconnect();
   setInterval(function(){ if(!(window.__ws && window.__ws.readyState===1)) load(); },5000);

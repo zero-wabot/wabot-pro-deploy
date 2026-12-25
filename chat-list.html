@@ -43,11 +43,13 @@ async function load(){
   const el = document.getElementById('list');
   if(!j.conversations.length){ el.innerHTML='<div class="empty">مفيش محادثات لسه. ابدأ واحدة من «محادثة جديدة».</div>'; }
   else el.innerHTML = j.conversations.map(function(c){
-    const peer = c.peer || {}; const name = peer.name || peer.email || 'مستخدم';
+    const peer = c.peer || {}; const isGroup = (c.kind||'direct')==='group';
+    const name = isGroup ? (c.name||'جروب') : (peer.name || peer.email || 'مستخدم');
     const last = (c.last_message && c.last_message.body) || '—';
+    const tag = isGroup ? '<span style="font-size:11px;background:#1f2a33;color:#7dd3fc;border-radius:6px;padding:1px 6px;margin-inline-start:6px">جروب '+(c.member_count||'')+'</span>' : '';
     const unread = Number(c.unread||0);
     return '<a class="row" href="/chat/'+c.id+'"><div class="av">'+esc((name[0]||'?'))+'</div>'+
-      '<div style="flex:1;min-width:0"><div class="nm">'+esc(name)+'</div><div class="lm">'+esc(last)+'</div></div>'+
+      '<div style="flex:1;min-width:0"><div class="nm">'+esc(name)+tag+'</div><div class="lm">'+esc(last)+'</div></div>'+
       (unread?'<span class="badge">'+unread+'</span>':'')+'</a>';
   }).join('');
   const total = j.conversations.reduce(function(s,c){return s+Number(c.unread||0)},0);

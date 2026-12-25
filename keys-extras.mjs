@@ -67,7 +67,12 @@ async function agentsCatalog(force) {
     const r = await fetch(WORKER_BASE + "/health", { headers: { "cache-control": "no-cache" }, signal: AbortSignal.timeout(7000) });
     const h = await r.json();
     const choices = h && h.models && Array.isArray(h.models.choices) ? h.models.choices : [];
-    text = choices.map((m) => ({ id: modelAgentId(m), label: modelLabel(m), kind: "text", path: "/ai", model: m }));
+    // Only models the worker can actually run over HTTP (/ai -> env.AI.run).
+    // The bot's own /health list also carries its Momen agent ids, which have no
+    // HTTP route yet (5007 no such model), so they are not advertised here.
+    text = choices
+      .filter((m) => String(m).indexOf("@cf/") === 0)
+      .map((m) => ({ id: modelAgentId(m), label: modelLabel(m), kind: "text", path: "/ai", model: m }));
   } catch (err) {
     console.error("[keys-extras] worker /health failed:", String(err && err.message || err).slice(0, 120));
   }
@@ -496,6 +501,28 @@ export function attachKeysExtras(app, core) {
     }
   });
 
+  // Hard delete: only for a key that is already revoked, so a live key can never
+  // vanish by accident. Removes its call log too.
+  app.post("/api/keys/:id/purge", async (req, res) => {
+    try {
+      await ensure();
+      const acc = await sessionAccount(req);
+      if (!acc) return res.status(401).json({ error: "Unauthorized" });
+      if (!canManage(acc)) return res.status(403).json({ error: "غير مسموح" });
+      const id = String(req.params.id);
+      const own = await q(`SELECT id, revoked_at FROM api_keys WHERE id = $1 AND user_id = $2`, [id, acc.accountId]);
+      const row = own.rows && own.rows[0];
+      if (!row) return res.status(404).json({ error: "المفتاح مش موجود" });
+      if (!row.revoked_at) return res.status(400).json({ error: "الغي المفتاح الأول وبعدين امسحه" });
+      await q(`DELETE FROM api_key_calls WHERE key_id = $1`, [id]);
+      await q(`DELETE FROM api_keys WHERE id = $1 AND user_id = $2`, [id, acc.accountId]);
+      console.log("[keys-extras] key purged", id, "by", acc.email);
+      res.json({ ok: true, id, purged: true });
+    } catch (err) {
+      res.status(500).json({ error: String(err && err.message || err).slice(0, 200) });
+    }
+  });
+
   app.get("/api/keys/:id/calls", async (req, res) => {
     try {
       await ensure();
@@ -553,8 +580,9 @@ export function attachKeysExtras(app, core) {
     }
   });
 
-  // Proxy: the platform forwards the caller's key to the worker, so the worker
-  // is the one that actually authorises and answers. Same-origin for the page.
+  // Proxy: the platform authorises the key itself (scope + rate), then calls the
+  // worker with its own bridge key. The worker needs no key handling at all, so a
+  // redeploy of the bot cannot break the keys page. Same-origin for the page.
   app.all("/api/v1/agents/:id", async (req, res) => {
     try {
       await ensure();
@@ -565,6 +593,8 @@ export function attachKeysExtras(app, core) {
       if (agent.method === "POST" && req.method !== "POST") {
         return res.status(405).json({ ok: false, error: "use POST with the audio body" });
       }
+      const gate = await authorize(raw, { path: agent.path, model: agent.model || "", mode: agent.mode || "" }, req);
+      if (gate.status !== 200) return res.status(gate.status).json(gate.body);
       const prompt = String((req.query && req.query.q) || (req.body && (req.body.q || req.body.prompt)) || "").slice(0, 4000);
       let target = "";
       let method = "GET";
@@ -582,7 +612,9 @@ export function attachKeysExtras(app, core) {
       } else {
         return res.status(400).json({ ok: false, error: "agent_has_no_http_route" });
       }
-      const headers = { authorization: "Bearer " + raw };
+      const bridge = String(process.env.ZERO_BRIDGE_KEY || "").trim();
+      let headers = bridge ? { "x-zero-key": bridge } : { authorization: "Bearer " + raw };
+      let viaBridge = Boolean(bridge);
       let body;
       if (method === "POST") {
         headers["content-type"] = String(req.headers["content-type"] || "audio/ogg");
@@ -591,11 +623,22 @@ export function attachKeysExtras(app, core) {
         body = Buffer.concat(chunks);
         if (!body.length) return res.status(400).json({ ok: false, error: "empty_audio_body" });
       }
-      const upstream = await fetch(target, { method, headers, body, signal: AbortSignal.timeout(45000) });
+      let upstream = await fetch(target, { method, headers, body, signal: AbortSignal.timeout(45000) });
+      // If the bridge key is ever wrong the worker answers with its plain-text
+      // fallback instead of an agent result; retry once with the caller's key.
+      if (viaBridge && method === "GET") {
+        const ctype = String(upstream.headers.get("content-type") || "");
+        if (ctype.indexOf("json") < 0 && ctype.indexOf("image/") !== 0 && ctype.indexOf("audio/") !== 0) {
+          upstream = await fetch(target, { method, headers: { authorization: "Bearer " + raw }, signal: AbortSignal.timeout(45000) });
+          viaBridge = false;
+        }
+      }
       const ct = upstream.headers.get("content-type") || "application/json";
       res.status(upstream.status);
       res.setHeader("content-type", ct);
       res.setHeader("cache-control", "no-store");
+      res.setHeader("x-wbp-upstream", viaBridge ? "bridge" : "user-key");
+      res.setHeader("x-wbp-agent", agent.id);
       const buf = Buffer.from(await upstream.arrayBuffer());
       res.end(buf);
     } catch (err) {

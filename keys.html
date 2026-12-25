@@ -185,7 +185,7 @@ function render(){
       + '<td><div class="actions">'
       + '<button class="ghost small" data-rotate="'+esc(k.id)+'">🔄 تدوير</button>'
       + '<button class="ghost small" data-usage="'+esc(k.id)+'" data-name="'+esc(k.name)+'">📊 الاستخدامات</button>'
-      + (k.active ? '<button class="danger small" data-revoke="'+esc(k.id)+'">✖ إلغاء</button>' : '')
+      + (k.active ? '<button class="danger small" data-revoke="'+esc(k.id)+'">✖ إلغاء</button>' : '<button class="danger small" data-purge="'+esc(k.id)+'">🗑 حذف نهائي</button>')
       + '</div></td></tr>';
   });
   html += '</tbody></table>';
@@ -198,6 +198,9 @@ function render(){
   });
   Array.prototype.forEach.call($("keysList").querySelectorAll("[data-usage]"), function(b){
     b.onclick = function(){ usage(b.getAttribute("data-usage"), b.getAttribute("data-name")) };
+  });
+  Array.prototype.forEach.call($("keysList").querySelectorAll("[data-purge]"), function(b){
+    b.onclick = function(){ purge(b.getAttribute("data-purge"), b) };
   });
 }
 
@@ -273,6 +276,13 @@ function revoke(id, btn){
   if (!confirm("إلغاء المفتاح؟ أي نداء بعده هيرجع 401 فورًا.")) return;
   btn.disabled = true;
   jfetch("/api/keys/" + id + "/revoke", { method: "POST", body: {} })
+    .then(load).catch(function(e){ alert(e.message); btn.disabled = false });
+}
+
+function purge(id, btn){
+  if (!confirm("حذف نهائي للمفتاح وسجل نداءاته؟ مفيش رجوع.")) return;
+  btn.disabled = true;
+  jfetch("/api/keys/" + id + "/purge", { method: "POST", body: {} })
     .then(load).catch(function(e){ alert(e.message); btn.disabled = false });
 }
 

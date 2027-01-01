@@ -13,9 +13,34 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script type="module" crossorigin src="/assets/index-nwG2gPjk.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-8wAe2Gi8.css">
+    <style>
+      html,body{background:#0b1220;margin:0}
+      #boot{position:fixed;inset:0;display:grid;place-items:center;background:#0b1220;color:#e6edf3;
+            font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;z-index:2147483000}
+      #boot .ring{width:38px;height:38px;border-radius:50%;border:3px solid rgba(37,211,102,.22);
+                  border-top-color:#25D366;animation:bootspin .8s linear infinite;margin:0 auto 14px}
+      @keyframes bootspin{to{transform:rotate(360deg)}}
+      #boot .t{font-size:15px;font-weight:600;letter-spacing:.2px}
+      #boot .s{font-size:12px;opacity:.65;margin-top:6px}
+    </style>
   </head>
   <body>
+    <div id="boot"><div style="text-align:center"><div class="ring"></div><div class="t">WaBot Pro</div><div class="s">جارٍ التحميل…</div></div></div>
     <div id="root"></div>
+    <script>
+    // Keep the branded shell on screen until the app actually paints, so a cold start
+    // never shows a half-styled page.
+    (function () {
+      var b = document.getElementById('boot');
+      var root = document.getElementById('root');
+      function kill() { if (!b) return; b.style.transition = 'opacity .25s'; b.style.opacity = '0'; setTimeout(function () { if (b && b.parentNode) b.remove(); }, 260); }
+      if (root && 'MutationObserver' in window) {
+        var mo = new MutationObserver(function () { if (root.children.length) { mo.disconnect(); kill(); } });
+        mo.observe(root, { childList: true });
+      }
+      setTimeout(kill, 12000);
+    })();
+    </script>
     <script>if ('serviceWorker' in navigator) { addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }</script>
     <script src="/bot-link.js" defer></script>
     <script>

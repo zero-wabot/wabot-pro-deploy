@@ -194310,7 +194310,7 @@ async function voiceDownloadWhatsAppAudio(audio) {
 
 async function voiceRecordIncoming(userId, phoneNumber, contactName) {
   try {
-    void 0;);
+    void 0;
   } catch (err) {
     console.error(VOICE_TAG, "incoming log failed", err && err.message);
   }
@@ -194516,7 +194516,7 @@ async function voiceHandleWhatsApp(userId, sock, from, contactName, msg) {
     if (!result.reply) return;
     await sock.sendMessage(from, { text: result.reply });
     try {
-      void 0;);
+      void 0;
     } catch (err) {
       console.error(VOICE_TAG, "outgoing log failed", err && err.message);
     }

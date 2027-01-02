@@ -193655,6 +193655,18 @@ app.post("/api/dev/try", async (req, res) => {
       { title: "بحث", rowId: "s:1:0", description: "" },
       { title: "صور", rowId: "s:2:0", description: "" }
     ];
+    if (shape === "btnlid") {
+      const pn = String(req.body && req.body.pn || "201070203372").replace(/[^0-9]/g, "") + "@s.whatsapp.net";
+      let lidJid = null;
+      try { lidJid = await sock.signalRepository.lidMapping.getLIDForPN(pn); } catch (eL) { lidJid = null; }
+      const dst = lidJid || pn;
+      const content2 = { buttonsMessage: { contentText: text, headerType: 1, buttons: [ { buttonId: "s:0:0", buttonText: { displayText: "تحميل" }, type: 1 }, { buttonId: "s:1:0", buttonText: { displayText: "بحث" }, type: 1 }, { buttonId: "s:2:0", buttonText: { displayText: "صور" }, type: 1 } ] } };
+      const m2 = generateWAMessageFromContent(dst, content2, { userJid: me });
+      await sock.relayMessage(dst, m2.message, { messageId: m2.key.id, useUserDevicesCache: false });
+      await new Promise((ok) => setTimeout(ok, 7e3));
+      res.json({ ok: true, shape, pn, lid: lidJid, jid: dst, id: m2.key.id, ack: ZERO_ACKS.get(m2.key.id) || null });
+      return;
+    }
     let content = null;
     if (shape === "items") {
       const items = (req.body && req.body.items) || [];
